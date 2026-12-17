@@ -56,13 +56,34 @@ function gallery(){
 const sample=()=>exp.samples[v],idx=()=>method===2?2+seed:method
 let cache=new Map(),paint,stats
 function groupView(){
- let all=exp.groups.concat([{name:'全部 · 12 对',iou:exp.samples.flatMap(q=>q.masks).reduce((a,m)=>a+Number(m.scores[1].iou),0)/(2*exp.samples.length),rows:exp.samples[0].detail.map((r,j)=>({values:r.values.map((_,k)=>exp.samples.reduce((a,q)=>a+q.detail[j].values[k],0)/exp.samples.length)}))}])
- $('viewer').innerHTML='<section><div class="line"><h2>自动识别 vs 已知轮廓</h2><small>每组 4 对图　·　深度误差 ≤ 10 mm 的比例</small></div><div class="scroll"><table><tr><th>布置</th><th>掩码 IoU</th><th>原图</th><th>自动填灰</th><th>自动 SeeClear</th><th>真值填灰</th><th>真值 SeeClear</th></tr>'+all.map(g=>'<tr><td>'+g.name+'</td><td>'+fmt(g.iou,'%')+'</td>'+g.rows.map((r,i)=>'<td class="'+(i===2?'best':'')+'">'+fmt(r.values[0],'%')+'</td>').join('')+'</tr>').join('')+'</table></div><p class="muted">后两列在推理时额外使用仿真真值掩码，仅作辅助对照。掩码交并比（IoU）按每只眼独立计算，再对所有图像等权平均。</p></section>'
+ const eyes=exp.samples.flatMap(q=>q.masks)
+ const mean=(items,fn)=>items.reduce((a,b)=>a+fn(b),0)/items.length
+ const iou=(items,k)=>fmt(mean(items,m=>Number(m.scores[k].iou)),'%')
+ const groups=exp.groups.concat([{name:'全部 · '+exp.samples.length+' 对',rows:exp.samples[0].detail.map((r,j)=>({values:[mean(exp.samples,q=>q.detail[j].values[0])] }))}])
+ const overall=exp.groups.map((g,i)=>[g.name,exp.samples.filter(q=>q.name.split(' · ')[0]===g.name.split(' · ')[0]).flatMap(q=>q.masks)])
+ overall.push(['全部',eyes])
+ $('viewer').innerHTML='<section><h2>分割汇总 · 玻璃区域找得准吗？</h2><p class="muted">交并比（IoU）衡量预测与真实玻璃区域的重合程度，100% 表示完全重合。左右眼分别计算，再按图像等权平均。</p>'+
+ '<div class="scroll"><table><tr><th>布置</th><th>图像数</th><th>初分割 IoU ↑</th><th>细化后 IoU ↑</th><th>细化后召回率 ↑</th></tr>'+
+ overall.map(([name,ms])=>'<tr><td>'+esc(name)+'</td><td>'+ms.length+'</td><td>'+iou(ms,0)+'</td><td>'+iou(ms,1)+'</td><td>'+fmt(mean(ms,m=>+m.scores[1].recall),'%')+'</td></tr>').join('')+'</table></div></section>'+
+ '<section><h2>测距汇总 · 玻璃表面深度达标率</h2><p class="muted">深度误差 ≤ 10 mm 的玻璃像素比例，越高越好。前三列方法只输入左右照片，最后两列额外提供准确的玻璃轮廓。没有任何一组获得真实距离。</p>'+
+ '<div class="scroll"><table><tr><th>布置</th><th>原图</th><th>自动填灰</th><th>自动 SeeClear</th><th>真值掩码填灰</th><th>真值掩码 SeeClear</th></tr>'+
+ groups.map(g=>'<tr><td>'+esc(g.name)+'</td>'+g.rows.map(r=>'<td>'+fmt(r.values[0],'%')+'</td>').join('')+'</tr>').join('')+'</table></div></section>'
 }
 function showMasks(){
  if(!exp.groups)return
- let o=sample()
- $('masks').innerHTML='<h3>分割检查　·　'+o.name+'</h3><small>每行从左到右为初分割、细化结果和评分用的真值。白色为玻璃，黑色为背景。</small>'+o.masks.map((m,j)=>'<div class="imgs">'+m.imgs.map((url,i)=>'<figure><figcaption>'+(j?'右眼':'左眼')+' · '+['Trans4Trans','+ SAM 3','仿真真值'][i]+(i<2?'　IoU '+fmt(+m.scores[i].iou,'%'):'')+'</figcaption><img alt="玻璃掩码" src="'+url+'"></figure>').join('')+'</div>').join('')+'<div class="scroll"><table><tr><th>当前视角</th><th>达标率</th><th>玻璃误差</th><th>背景误差</th></tr>'+o.detail.map(r=>'<tr><td>'+r.name+'</td><td>'+fmt(r.values[0],'%')+'</td><td>'+fmt(r.values[1],'mm')+'</td><td>'+fmt(r.values[4],'mm')+'</td></tr>').join('')+'</table></div>'
+ const o=sample()
+ const labels=['Trans4Trans','SAM 3 细化','仿真真值']
+ $('masks').innerHTML='<h3>'+esc(o.name)+'　·　玻璃位置</h3><small>白色为玻璃。将前两列与第三列的标准轮廓比较，观察漏检和误检。</small>'+
+ o.masks.map((m,j)=>'<div class="imgs">'+m.imgs.map((url,i)=>'<figure><figcaption>'+(j?'右眼':'左眼')+' · '+labels[i]+(i<2?'　IoU '+fmt(+m.scores[i].iou,'%'):'')+'</figcaption><img alt="玻璃掩码" src="'+url+'"></figure>').join('')+'</div>').join('')+
+ '<div class="scroll"><table><tr><th>眼别及阶段</th><th>交并比 IoU ↑</th><th>精确率 ↑</th><th>召回率 ↑</th></tr>'+
+ o.masks.map((m,j)=>m.scores.map((r,i)=>'<tr><td>'+(j?'右眼':'左眼')+' · '+labels[i]+'</td><td>'+fmt(+r.iou,'%')+'</td><td>'+(Number(r.detected)?fmt(+r.precision,'%'):'未检出')+'</td><td>'+fmt(+r.recall,'%')+'</td></tr>').join('')).join('')+
+ '</table></div><p class="muted">精确率看预测出的区域中有多少是玻璃，召回率看真实玻璃中有多少被找到。没有检出时精确率无定义。</p>'
+ $('depthTitle').textContent='02　双目测距　·　'+o.name
+}
+function depthRows(){
+ const rows=sample().detail
+ return '<table><tr><th>当前视角 · 方法</th><th>玻璃深度达标率 ↑<br>误差 ≤ 10 mm</th><th>玻璃平均绝对误差 ↓</th><th>背景平均绝对误差 ↓</th><th>玻璃视差错误率 ↓<br>误差 > 3 px</th></tr>'+
+ rows.map((r,j)=>(j===3?'<tr><th colspan="5">辅助对照 · 额外提供仿真玻璃轮廓</th></tr>':'')+'<tr class="'+(method===j?'best':'')+'"><td>'+esc(r.name.replace('真值','真值掩码'))+'</td>'+[0,1,4,2].map(k=>'<td>'+fmt(r.values[k],exp.metrics[k][1])+'</td>').join('')+'</tr>').join('')+'</table>'
 }
 function stereo(){
  if(exp.groups)groupView()
@@ -73,7 +94,7 @@ function stereo(){
  '<div class="line" style="margin:10px 0"><small>点击左目或右侧图层取点，用方向键微调</small><small id="legend"></small></div><div class="pixel" id="pixel">正在读取像素…</div><div id="per" class="scroll"></div><p class="muted" id="hint"></p></section>'
  if(exp.groups){
  $('seed').parentElement.style.display='none'
- $('methods').parentElement.insertAdjacentHTML('beforebegin','<details open id="maskBox"><summary>预测与真值掩码</summary><div id="masks"></div></details>')
+ $('methods').parentElement.insertAdjacentHTML('beforebegin','<details open id="maskBox"><summary>01　玻璃分割　·　预测与真值掩码</summary><div id="masks"></div></details><h2 id="depthTitle"></h2><p class="muted">选一种方法查看左右输入与左目误差图，表格高亮当前选择。深度真值仅用于评分。</p>')
  }
  document.querySelectorAll('.thumb').forEach(b=>b.onclick=()=>{v=+b.dataset.j;loadView()})
  document.querySelectorAll('#methods button').forEach(b=>b.onclick=()=>{method=+b.dataset.j;render()})
@@ -129,7 +150,7 @@ function render(){
  for(let k=0;k<3;k++)paint.data[4*i+k]=mode===3?(arr[arr.length-N+i]?250:23):!(z>0&&sample().fb/z>0&&sample().fb/z<=i%640)?135:pal[j][k]*(1-f)+pal[j+1][k]*f
  paint.data[4*i+3]=255
  }
- $('per').innerHTML='<table><tr><th>当前视角 · 玻璃区</th><th>深度达标率 ↑</th><th>平均绝对误差 ↓</th><th>视差错误率 ↓</th></tr>'+[0,1,2+seed].map((j,i)=>'<tr class="'+(method===i?'best':'')+'"><td>'+exp.rows[i].name+'</td>'+stats[j].slice(0,3).map((n,k)=>'<td>'+fmt(n,exp.metrics[k][1])+'</td>').join('')+'</tr>').join('')+'</table>'
+ $('per').innerHTML=exp.groups?depthRows():'<table><tr><th>当前视角 · 玻璃区</th><th>深度达标率 ↑</th><th>平均绝对误差 ↓</th><th>视差错误率 ↓</th></tr>'+[0,1,2+seed].map((j,i)=>'<tr class="'+(method===i?'best':'')+'"><td>'+exp.rows[i].name+'</td>'+stats[j].slice(0,3).map((n,k)=>'<td>'+fmt(n,exp.metrics[k][1])+'</td>').join('')+'</tr>').join('')+'</table>'
  $('hint').textContent=sample().id+'　·　'+stats[0][3].toLocaleString()+' 个有效玻璃像素。达标指深度误差 ≤ 10 mm。种子只影响 SeeClear。'
  inspect()
 }
