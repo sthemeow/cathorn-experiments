@@ -7,6 +7,20 @@ button,select,input{font:inherit;border:1px solid #d7dfe9;color:inherit;backgrou
 .thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}.thumb{display:flex;align-items:center;gap:12px;padding:6px;text-align:left}.thumb img{width:38%;max-width:94px;border-radius:4px}.thumb.active{border-color:#235fd1;background:#f1f6ff;box-shadow:0 0 0 1px #235fd1}.thumb b{display:block;font-size:14px}.imgs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.imgs img,canvas{display:block;width:100%;aspect-ratio:5/3;border-radius:7px;background:#e4eaf2}canvas{cursor:crosshair}figcaption{margin:6px 0;font-size:13px;color:#40516b;font-weight:600}.controls{border-top:1px solid #e3e8ee;padding:14px 0 6px}.pixel{background:#12253d;color:white;padding:14px 18px;border-radius:9px;margin-top:12px;display:grid;grid-template-columns:1.3fr repeat(3,1fr);gap:16px}.pixel small{display:block;color:#c1d1e5}.pixel b{font-size:20px}.pixel span{font-size:13px;color:#a9c9ff}.legend{display:inline-block;width:64px;height:9px;border-radius:4px;background:linear-gradient(90deg,#142941,#10b9bd,#ffb740,#f34850)}.dot{display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:50%}.entry{width:100%;padding:20px;text-align:left;margin:8px 0;border-radius:10px}.entry b{display:block;font-size:19px;margin:6px 0}.entry:hover{background:#f7faff}.search{width:100%;margin:16px 0;cursor:text}footer{font-size:12px;color:#596d84;margin-top:22px}svg{max-width:100%}#chart{max-width:860px;margin:auto}label{font-size:13px;color:#445972}label select{margin-left:4px}#issue{color:#ae2f35}
 @media(max-width:900px){.hero{grid-template-columns:1fr;gap:19px}.insight{border:0;padding:0}.thumb{flex-direction:column;gap:3px}.thumb img{max-width:100%;width:100%}.thumb small{display:none}.pixel{grid-template-columns:1fr 1fr}.imgs{grid-template-columns:1fr 1fr}.imgs figure:last-child{grid-column:1/-1;max-width:640px;margin:auto;width:100%}nav small{display:none}}
 @media(max-width:600px){section{padding:13px}.thumb b,.tools button{font-size:12px}.thumb{padding:3px}.thumbs,.imgs{gap:6px}.bar span{width:76px}.bar b{min-width:66px}.bar{gap:5px}.brand{font-size:15px}.pixel{padding:12px;gap:10px}.pixel b{font-size:17px}.tools button,select{padding:6px}.line{gap:7px}.insight h2{font-size:18px}nav{height:54px}.imgs figcaption{font-size:12px}#chart svg{min-width:540px}}
+
+.inspector{display:grid;grid-template-columns:192px minmax(0,1fr);gap:20px;align-items:start;margin-top:16px}
+.inspector section{margin:0;min-width:0}
+.rail{position:sticky;top:12px;z-index:3;background:white;border:1px solid #dde4ed;border-radius:13px;padding:12px;display:flex;flex-direction:column;max-height:calc(100dvh - 24px);box-shadow:0 3px 8px #12233a08}
+.rail .thumbs{display:flex;flex-direction:column;overflow:auto;gap:6px;margin:10px -4px 0;padding:3px 4px}
+.rail .thumb{gap:8px;flex:none;padding:4px}.rail .thumb img{width:54px;aspect-ratio:5/3}.rail .active{color:#164bb5}
+.stepper{display:flex;gap:6px;margin-top:9px}.stepper button{flex:1;font-size:13px;padding:6px 3px}
+.stepper button:disabled{opacity:.45;cursor:default}#pick{display:none}
+@media(max-width:900px){
+.inspector{display:block}.rail{top:4px;padding:7px;margin-bottom:10px}
+.rail .thumbs,.rail .line{display:none}.stepper{margin:0;align-items:center}
+#pick{display:block;min-width:0;flex:2;text-align:center;font-weight:600;color:#164bb5}
+.stepper button,#pick{height:40px}
+}
 </style></head><body>
 <header><nav><div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 9L16 2L29 9L16 16Z" fill="#79ecdb"/><path d="M3 15L16 22L29 15M3 21L16 28L29 21" fill="none" stroke="#82aaff" stroke-width="3"/></svg>Cathorn <span style="color:#a7bfdc">Experiments</span></div><small>实验工作台</small><button id="home">▦　实验库</button></nav></header>
 <main><div id="app">正在载入实验目录…</div><p id="issue" role="alert"></p><footer>Cathorn Experiments　·　数据快照</footer></main>
@@ -88,15 +102,22 @@ function depthRows(){
 function stereo(){
  if(exp.groups)groupView()
  v=1;method=2;seed=0;mode=0
- $('viewer').innerHTML+='<section><div class="line"><h2>样本检查</h2><small>'+exp.samples.length+' 个视角　·　640 × 384　·　玻璃区域</small></div><div class="thumbs">'+exp.samples.map((o,j)=>'<button class="thumb" data-j="'+j+'"><img src="'+o.pairs[0][0]+'" alt=""><div><b>'+esc(o.name)+'</b><small class="mono">'+esc(o.id)+'</small></div></button>').join('')+'</div>'+
+ $('viewer').innerHTML+='<div class="inspector"><aside class="rail" aria-label="样本选择"><div class="line"><b>样本</b><small id="counter"></small></div>'+
+ '<div class="stepper"><button id="prev">上一张</button><select id="pick" aria-label="选择样本">'+opts(exp.samples.map(o=>o.name),v)+'</select><button id="next">下一张</button></div>'+
+ '<div class="thumbs">'+exp.samples.map((o,j)=>'<button class="thumb" data-j="'+j+'" title="'+esc(o.id)+'"><img src="'+o.pairs[0][0]+'" alt=""><b>'+esc(o.name)+'</b></button>').join('')+'</div></aside>'+
+ '<section><div class="line"><h2 id="current"></h2><small>640 × 384　·　玻璃区域</small></div>'+
  '<div class="line controls"><div class="tools" id="methods">'+exp.rows.map((r,j)=>'<button data-j="'+j+'">'+esc(r.name)+'</button>').join('')+'</div><div class="tools"><label>生成种子<select id="seed">'+opts(exp.seeds,0)+'</select></label><select id="mode" aria-label="显示图层">'+opts(['深度绝对误差','预测深度','真值深度','玻璃掩码'],0)+'</select></div></div>'+
  '<div class="imgs"><figure><figcaption>左目输入 · L</figcaption><img id="left" alt="左目输入"></figure><figure><figcaption>右目输入 · R</figcaption><img id="right" alt="右目输入"></figure><figure><figcaption id="caption"></figcaption><canvas id="map" tabindex="0" aria-label="左目像素检查，使用方向键移动" width="640" height="384"></canvas></figure></div>'+
- '<div class="line" style="margin:10px 0"><small>点击左目或右侧图层取点，用方向键微调</small><small id="legend"></small></div><div class="pixel" id="pixel">正在读取像素…</div><div id="per" class="scroll"></div><p class="muted" id="hint"></p></section>'
+ '<div class="line" style="margin:10px 0"><small>点击左目或右侧图层取点，用方向键微调</small><small id="legend"></small></div><div class="pixel" id="pixel">正在读取像素…</div><div id="per" class="scroll"></div><p class="muted" id="hint"></p></section></div>'
  if(exp.groups){
  $('seed').parentElement.style.display='none'
  $('methods').parentElement.insertAdjacentHTML('beforebegin','<details open id="maskBox"><summary>01　玻璃分割　·　预测与真值掩码</summary><div id="masks"></div></details><h2 id="depthTitle"></h2><p class="muted">选一种方法查看左右输入与左目误差图，表格高亮当前选择。深度真值仅用于评分。</p>')
  }
- document.querySelectorAll('.thumb').forEach(b=>b.onclick=()=>{v=+b.dataset.j;loadView()})
+ const choose=i=>{if(i>=0&&i<exp.samples.length){v=i;loadView()}}
+ $('prev').onclick=()=>choose(v-1)
+ $('next').onclick=()=>choose(v+1)
+ $('pick').onchange=e=>choose(+e.target.value)
+ document.querySelectorAll('.thumb').forEach(b=>b.onclick=()=>choose(+b.dataset.j))
  document.querySelectorAll('#methods button').forEach(b=>b.onclick=()=>{method=+b.dataset.j;render()})
  $('seed').onchange=()=>{seed=+$('seed').value;render()};$('mode').onchange=()=>{mode=+$('mode').value;render()}
  for(let el of [$('left'),$('map')])el.onclick=e=>{
@@ -108,8 +129,25 @@ function stereo(){
 }
 const N=640*384
 async function loadView(){
+ // Reserve the results space while fetching so switching near the footer keeps the viewport stable.
+ for(const id of ['per','pixel','hint']){
+   const el=$(id)
+   if(el.offsetHeight)el.style.minHeight=el.offsetHeight+'px'
+ }
  showMasks();let token=++version,o=sample();arr=null;$('issue').textContent='';$('pixel').textContent='正在读取像素…';$('per').innerHTML='';$('hint').textContent='';$('map').getContext('2d').clearRect(0,0,640,384)
- document.querySelectorAll('.thumb').forEach((b,i)=>b.classList.toggle('active',v===i))
+ $('counter').textContent=(v+1)+' / '+exp.samples.length
+ $('current').textContent='样本检查　·　'+o.name
+ $('prev').disabled=v===0
+ $('next').disabled=v===exp.samples.length-1
+ $('pick').value=v
+ document.querySelectorAll('.thumb').forEach((b,i)=>{
+   b.classList.toggle('active',v===i)
+   b.setAttribute('aria-current',String(v===i))
+ })
+ const active=document.querySelector('.thumb.active'),list=active.parentElement
+ const item=active.getBoundingClientRect(),box=list.getBoundingClientRect()
+ if(item.top<box.top)list.scrollTop+=item.top-box.top-3
+ else if(item.bottom>box.bottom)list.scrollTop+=item.bottom-box.bottom+3
  render()
  try{
  if(!cache.has(o.blob)){
@@ -133,6 +171,7 @@ async function loadView(){
  stats.push([100*good/count,mae/count,100*bad/count,count])
  }
  render()
+ for(const id of ['per','pixel','hint'])$(id).style.minHeight=''
  }catch(err){if(token===version){$('pixel').textContent='无法读取像素数据，请重新选择视角。';$('issue').textContent='请使用支持 gzip 解压的现代浏览器。'}}
 }
 function render(){
