@@ -1,0 +1,146 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cathorn · 实验室</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f8;color:#172740;font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+header{background:#102139;color:white}nav,main{max-width:1320px;margin:auto;padding:0 4%}nav,.line,.brand,.tools,.bar,summary,.value{display:flex;align-items:center;gap:12px}nav{height:62px}.brand{font-weight:680;font-size:18px;letter-spacing:.3px}nav button{color:white;border:1px solid #4d6077;background:#21364f;margin-left:auto}nav small{color:#adc1d9}
+button,select,input{font:inherit;border:1px solid #d7dfe9;color:inherit;background:white;border-radius:7px;padding:7px 12px;cursor:pointer}button:hover,select:hover{border-color:#5985eb}button:focus-visible,select:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid #70a7ff}button.on{background:#205ad3;color:white;border-color:#205ad3}small,.muted{font-size:13px;color:#52647b}main{padding-bottom:48px}.line{justify-content:space-between;flex-wrap:wrap}.tools{gap:7px;flex-wrap:wrap}h1,h2,h3,p,figure{margin:0}h1{font-size:clamp(23px,3vw,31px);letter-spacing:-.7px;margin:4px 0}h2{font-size:19px}h3{font-size:16px}p{margin-top:7px}section,details{padding:22px;margin:16px 0;background:white;border:1px solid #dde4ed;border-radius:13px}section{box-shadow:0 2px 3px #12233a04}.intro{margin-top:24px}.tag{font-size:12px;color:#1f56b5;background:#e9f1ff;padding:4px 9px;border-radius:6px;font-weight:600}.mono{font:13px ui-monospace,monospace;letter-spacing:.3px}
+.hero{display:grid;grid-template-columns:0.9fr 1.25fr;gap:32px;align-items:center}.insight{border-right:1px solid #e3e8ef;padding-right:24px}.insight h2{font-size:21px;line-height:1.45;margin-top:10px}.insight p{font-size:14px;color:#506179}.green{color:#007c6b;font-weight:650;font-size:13px}.bar{margin-top:12px}.track{flex:1;background:#edf1f6;border-radius:4px;overflow:hidden;height:13px}.track i{display:block;height:100%;border-radius:4px}.bar span{width:116px;font-size:14px}.bar b{min-width:92px;text-align:right}.bar em{font-style:normal;font-size:12px;color:#087460}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap;margin-top:12px}td,th{padding:9px 12px;text-align:right;border-bottom:1px solid #e7ecf2}td:first-child,th:first-child{text-align:left}th{font-weight:500;color:#52657d;background:#f4f7fb}.best{color:#007965;font-weight:700;background:#edfaf6}summary{cursor:pointer;font-weight:600;justify-content:space-between}summary:after{content:'＋'}details[open] summary:after{content:'−'}details{padding:14px 20px}details p{font-size:14px;color:#53637b}
+.thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}.thumb{display:flex;align-items:center;gap:12px;padding:6px;text-align:left}.thumb img{width:38%;max-width:94px;border-radius:4px}.thumb.active{border-color:#235fd1;background:#f1f6ff;box-shadow:0 0 0 1px #235fd1}.thumb b{display:block;font-size:14px}.imgs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.imgs img,canvas{display:block;width:100%;aspect-ratio:5/3;border-radius:7px;background:#e4eaf2}canvas{cursor:crosshair}figcaption{margin:6px 0;font-size:13px;color:#40516b;font-weight:600}.controls{border-top:1px solid #e3e8ee;padding:14px 0 6px}.pixel{background:#12253d;color:white;padding:14px 18px;border-radius:9px;margin-top:12px;display:grid;grid-template-columns:1.3fr repeat(3,1fr);gap:16px}.pixel small{display:block;color:#c1d1e5}.pixel b{font-size:20px}.pixel span{font-size:13px;color:#a9c9ff}.legend{display:inline-block;width:64px;height:9px;border-radius:4px;background:linear-gradient(90deg,#142941,#10b9bd,#ffb740,#f34850)}.dot{display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:50%}.entry{width:100%;padding:20px;text-align:left;margin:8px 0;border-radius:10px}.entry b{display:block;font-size:19px;margin:6px 0}.entry:hover{background:#f7faff}.search{width:100%;margin:16px 0;cursor:text}footer{font-size:12px;color:#596d84;margin-top:22px}svg{max-width:100%}#chart{max-width:860px;margin:auto}label{font-size:13px;color:#445972}label select{margin-left:4px}#issue{color:#ae2f35}
+@media(max-width:900px){.hero{grid-template-columns:1fr;gap:19px}.insight{border:0;padding:0}.thumb{flex-direction:column;gap:3px}.thumb img{max-width:100%;width:100%}.thumb small{display:none}.pixel{grid-template-columns:1fr 1fr}.imgs{grid-template-columns:1fr 1fr}.imgs figure:last-child{grid-column:1/-1;max-width:640px;margin:auto;width:100%}nav small{display:none}}
+@media(max-width:600px){section{padding:13px}.thumb b,.tools button{font-size:12px}.thumb{padding:3px}.thumbs,.imgs{gap:6px}.bar span{width:76px}.bar b{min-width:66px}.bar{gap:5px}.brand{font-size:15px}.pixel{padding:12px;gap:10px}.pixel b{font-size:17px}.tools button,select{padding:6px}.line{gap:7px}.insight h2{font-size:18px}nav{height:54px}.imgs figcaption{font-size:12px}#chart svg{min-width:540px}}
+</style></head><body>
+<header><nav><div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 9L16 2L29 9L16 16Z" fill="#79ecdb"/><path d="M3 15L16 22L29 15M3 21L16 28L29 21" fill="none" stroke="#82aaff" stroke-width="3"/></svg>Cathorn <span style="color:#a7bfdc">Experiments</span></div><small>实验工作台</small><button id="home">▦　实验库</button></nav></header>
+<main><div id="app">正在载入实验目录…</div><p id="issue" role="alert"></p><footer>Cathorn Experiments　·　数据快照</footer></main>
+<script>
+const $=id=>document.getElementById(id), app=$('app'), colors=['#788faa','#078579','#4269df','#9f60ba','#b56c32']
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const opts=(arr,id)=>arr.map((v,i)=>'<option value="'+i+'" '+(i===id?'selected':'')+'>'+esc(v)+'</option>').join('')
+const fmt=(n,u)=>n.toFixed(2)+(u==='%'?'%':' '+esc(u))
+let catalog,exp,metric,v,method,seed,mode,x,y,arr,version=0
+function library(){
+ version++;$('issue').textContent=''
+ app.innerHTML='<div class="intro"><h1>实验库</h1><small>按项目、实验名称或编号查找分析</small></div><input class="search" id="search" placeholder="搜索实验…" aria-label="搜索实验"><div id="entries"></div>'
+ function list(){
+ $('entries').innerHTML=catalog.map((e,i)=>[e.project,e.kind,e.title,e.id].join(' ').toLowerCase().includes($('search').value.toLowerCase())?
+ '<button class="entry" data-i="'+i+'"><div class="line"><small>'+esc(e.id+'　/　'+e.project)+'</small><span class="tag">'+esc(e.kind)+'</span></div><b>'+esc(e.title)+'　→</b>'+esc(e.summary)+'<p class="muted">'+esc(e.date+'　·　'+e.scope)+'</p></button>':'').join('')||'<p>没有匹配实验，请更换关键词。</p>'
+ document.querySelectorAll('.entry').forEach(b=>b.onclick=()=>openExp(+b.dataset.i))}
+ $('search').oninput=list;list();window.scrollTo(0,0)
+}
+function openExp(i){
+ version++;exp=catalog[i];metric=exp.metric||0;let e=exp;$('issue').textContent=''
+ app.innerHTML='<div class="intro line"><div><div class="tools"><span class="tag">'+esc(e.kind)+'</span><small class="mono">'+esc(e.id+' / '+e.project)+'</small></div><h1>'+esc(e.title)+'</h1><small>'+esc(e.scope+'　·　'+e.date)+'</small></div><select id="switch" aria-label="切换实验">'+opts(catalog.map(t=>t.id+' · '+t.kind),i)+'</select></div>'+
+ '<section class="hero"><div class="insight"><div class="green">●　实验结论</div><h2>'+esc(e.summary)+'</h2><p>'+esc(e.description)+'</p></div><div><div class="line"><select id="metric" aria-label="比较指标">'+opts(e.metrics.map(m=>m[0]),metric)+'</select><small id="direction"></small></div><div id="bars"></div></div></section>'+
+ '<details><summary>全部指标与实验设置</summary><div id="stats" class="scroll"></div><p>'+esc(e.notes)+'</p></details><div id="viewer"></div>'
+ $('switch').onchange=()=>openExp(+$('switch').value);$('metric').onchange=()=>{metric=+$('metric').value;bars()};bars()
+ if(e.series)chart()
+ if(e.samples?.length && e.viewer==='stereo')stereo()
+ if(e.samples?.length && e.viewer!=='stereo') gallery()
+ window.scrollTo(0,0)
+}
+function bars(){
+ let [name,u,up]=exp.metrics[metric],vals=exp.rows.map(r=>r.values[metric]),best=(up?Math.max:Math.min)(...vals),max=name==="深度达标率"?100:Math.max(...vals.map(Math.abs))||1
+ $('direction').textContent=(up?'↑ 越高越好':'↓ 越低越好')+(name==='深度达标率'?' · ≤ 10 mm':'')+' · 组均值'
+ $('bars').innerHTML=exp.rows.map((r,j)=>'<div class="bar"><span>'+esc(r.name)+'</span><div class="track"><i style="background:'+colors[j%5]+';width:'+Math.abs(vals[j])/max*100+'%"></i></div><b>'+fmt(vals[j],u)+'</b><em>'+(vals[j]===best?'最优':'　　')+'</em></div>').join('')
+ $('stats').innerHTML='<table><tr><th>组别</th>'+exp.metrics.map(m=>'<th>'+esc(m[0])+(m[2]?' ↑':' ↓')+'</th>').join('')+'</tr>'+exp.rows.map(r=>'<tr><td>'+esc(r.name)+'</td>'+r.values.map((n,k)=>'<td class="'+(k===metric&&n===best?'best':'')+'">'+fmt(n,exp.metrics[k][1])+'</td>').join('')+'</tr>').join('')+'</table>'
+}
+function chart(){
+ const s=exp.series,low=Math.min(0,...s.lines.flat()),high=Math.max(...s.lines.flat(),0)||1,X=i=>78+595*i/Math.max(1,s.labels.length-1),Y=z=>243-211*(z-low)/(high-low)
+ let g='<svg viewBox="0 0 730 290" role="img" aria-label="'+esc(s.title)+'">'
+ for(let j=0;j<=4;j++){let z=low+(high-low)*j/4;g+='<path d="M64 '+Y(z)+'H712" stroke="#e4e8ef"/><text x="4" y="'+(Y(z)+5)+'" font-size="13">'+fmt(z,s.unit)+'</text>'}
+ s.labels.forEach((t,i)=>g+='<text text-anchor="middle" x="'+X(i)+'" y="273" font-size="14">'+esc(t)+'</text>')
+ s.lines.forEach((line,j)=>{let c=colors[j%5];g+='<polyline fill="none" stroke="'+c+'" stroke-width="2.5" points="'+line.map((z,i)=>X(i)+','+Y(z)).join(' ')+'"/>';line.forEach((z,i)=>g+='<circle cx="'+X(i)+'" cy="'+Y(z)+'" r="5" fill="'+c+'"><title>'+esc(exp.rows[j].name)+' '+fmt(z,s.unit)+'</title></circle>')})
+ $('viewer').innerHTML+='<section><div class="line"><h2>'+esc(s.title)+'</h2><div class="tools">'+exp.rows.map((r,j)=>'<small><i class="dot" style="background:'+colors[j%5]+'"></i>'+esc(r.name)+'</small>').join('')+'</div></div><div id="chart" class="scroll">'+g+'</svg></div><article class="scroll"><table><tr><th>组别</th>'+s.labels.map(t=>'<th>'+esc(t)+'</th>').join('')+'</tr>'+s.lines.map((l,j)=>'<tr><td>'+esc(exp.rows[j].name)+'</td>'+l.map(z=>'<td>'+fmt(z,s.unit)+'</td>').join('')+'</tr>').join('')+'</table></article></section>'
+}
+function gallery(){
+ $('viewer').innerHTML+='<section><h2>样本检查</h2><div class="imgs">'+exp.samples.map(o=>'<figure><img src="'+esc(o.image)+'" alt="'+esc(o.name)+'"><figcaption>'+esc(o.name)+' · '+esc(o.note||'')+'</figcaption></figure>').join('')+'</div></section>'
+}
+const sample=()=>exp.samples[v],idx=()=>method===2?2+seed:method
+let cache=new Map(),paint,stats
+function groupView(){
+ let all=exp.groups.concat([{name:'全部 · 12 对',iou:exp.samples.flatMap(q=>q.masks).reduce((a,m)=>a+Number(m.scores[1].iou),0)/(2*exp.samples.length),rows:exp.samples[0].detail.map((r,j)=>({values:r.values.map((_,k)=>exp.samples.reduce((a,q)=>a+q.detail[j].values[k],0)/exp.samples.length)}))}])
+ $('viewer').innerHTML='<section><div class="line"><h2>自动识别 vs 已知轮廓</h2><small>每组 4 对图　·　深度误差 ≤ 10 mm 的比例</small></div><div class="scroll"><table><tr><th>布置</th><th>掩码 IoU</th><th>原图</th><th>自动填灰</th><th>自动 SeeClear</th><th>真值填灰</th><th>真值 SeeClear</th></tr>'+all.map(g=>'<tr><td>'+g.name+'</td><td>'+fmt(g.iou,'%')+'</td>'+g.rows.map((r,i)=>'<td class="'+(i===2?'best':'')+'">'+fmt(r.values[0],'%')+'</td>').join('')+'</tr>').join('')+'</table></div><p class="muted">后两列在推理时额外使用仿真真值掩码，仅作辅助对照。掩码交并比（IoU）按每只眼独立计算，再对所有图像等权平均。</p></section>'
+}
+function showMasks(){
+ if(!exp.groups)return
+ let o=sample()
+ $('masks').innerHTML='<h3>分割检查　·　'+o.name+'</h3><small>每行从左到右为初分割、细化结果和评分用的真值。白色为玻璃，黑色为背景。</small>'+o.masks.map((m,j)=>'<div class="imgs">'+m.imgs.map((url,i)=>'<figure><figcaption>'+(j?'右眼':'左眼')+' · '+['Trans4Trans','+ SAM 3','仿真真值'][i]+(i<2?'　IoU '+fmt(+m.scores[i].iou,'%'):'')+'</figcaption><img alt="玻璃掩码" src="'+url+'"></figure>').join('')+'</div>').join('')+'<div class="scroll"><table><tr><th>当前视角</th><th>达标率</th><th>玻璃误差</th><th>背景误差</th></tr>'+o.detail.map(r=>'<tr><td>'+r.name+'</td><td>'+fmt(r.values[0],'%')+'</td><td>'+fmt(r.values[1],'mm')+'</td><td>'+fmt(r.values[4],'mm')+'</td></tr>').join('')+'</table></div>'
+}
+function stereo(){
+ if(exp.groups)groupView()
+ v=1;method=2;seed=0;mode=0
+ $('viewer').innerHTML+='<section><div class="line"><h2>样本检查</h2><small>'+exp.samples.length+' 个视角　·　640 × 384　·　玻璃区域</small></div><div class="thumbs">'+exp.samples.map((o,j)=>'<button class="thumb" data-j="'+j+'"><img src="'+o.pairs[0][0]+'" alt=""><div><b>'+esc(o.name)+'</b><small class="mono">'+esc(o.id)+'</small></div></button>').join('')+'</div>'+
+ '<div class="line controls"><div class="tools" id="methods">'+exp.rows.map((r,j)=>'<button data-j="'+j+'">'+esc(r.name)+'</button>').join('')+'</div><div class="tools"><label>生成种子<select id="seed">'+opts(exp.seeds,0)+'</select></label><select id="mode" aria-label="显示图层">'+opts(['深度绝对误差','预测深度','真值深度','玻璃掩码'],0)+'</select></div></div>'+
+ '<div class="imgs"><figure><figcaption>左目输入 · L</figcaption><img id="left" alt="左目输入"></figure><figure><figcaption>右目输入 · R</figcaption><img id="right" alt="右目输入"></figure><figure><figcaption id="caption"></figcaption><canvas id="map" tabindex="0" aria-label="左目像素检查，使用方向键移动" width="640" height="384"></canvas></figure></div>'+
+ '<div class="line" style="margin:10px 0"><small>点击左目或右侧图层取点，用方向键微调</small><small id="legend"></small></div><div class="pixel" id="pixel">正在读取像素…</div><div id="per" class="scroll"></div><p class="muted" id="hint"></p></section>'
+ if(exp.groups){
+ $('seed').parentElement.style.display='none'
+ $('methods').parentElement.insertAdjacentHTML('beforebegin','<details open id="maskBox"><summary>预测与真值掩码</summary><div id="masks"></div></details>')
+ }
+ document.querySelectorAll('.thumb').forEach(b=>b.onclick=()=>{v=+b.dataset.j;loadView()})
+ document.querySelectorAll('#methods button').forEach(b=>b.onclick=()=>{method=+b.dataset.j;render()})
+ $('seed').onchange=()=>{seed=+$('seed').value;render()};$('mode').onchange=()=>{mode=+$('mode').value;render()}
+ for(let el of [$('left'),$('map')])el.onclick=e=>{
+ if(!arr)return
+ let rect=el.getBoundingClientRect();x=Math.min(639,Math.max(0,Math.floor((e.clientX-rect.left)/rect.width*640)));y=Math.min(383,Math.max(0,Math.floor((e.clientY-rect.top)/rect.height*384)));inspect();$('map').focus({preventScroll:true})}
+ $('left').style.cursor='crosshair'
+ $('map').onkeydown=e=>{if(!arr||!e.key.startsWith('Arrow'))return;e.preventDefault();x=Math.min(639,Math.max(0,x+(e.key==='ArrowRight')-(e.key==='ArrowLeft')));y=Math.min(383,Math.max(0,y+(e.key==='ArrowDown')-(e.key==='ArrowUp')));inspect()}
+ loadView()
+}
+const N=640*384
+async function loadView(){
+ showMasks();let token=++version,o=sample();arr=null;$('issue').textContent='';$('pixel').textContent='正在读取像素…';$('per').innerHTML='';$('hint').textContent='';$('map').getContext('2d').clearRect(0,0,640,384)
+ document.querySelectorAll('.thumb').forEach((b,i)=>b.classList.toggle('active',v===i))
+ render()
+ try{
+ if(!cache.has(o.blob)){
+ if(cache.size>4)cache.delete(cache.keys().next().value);
+ const res=await fetch(o.blob);if(!res.ok)throw Error('data')
+ const raw=Uint8Array.from(atob(await res.json()),c=>c.charCodeAt(0))
+ const stream=new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))
+ const data=new Float32Array(await new Response(stream).arrayBuffer())
+ if(data.length!==N*(4+exp.seeds.length))throw Error('size')
+ cache.set(o.blob,data)}
+ if(token!==version)return
+ arr=cache.get(o.blob);stats=[];let nearest=Infinity
+ for(let j=1;j<=2+exp.seeds.length;j++){
+ let count=0,good=0,bad=0,mae=0
+ for(let i=0;i<N;i++){
+ let z=arr[i],d=o.fb/z,p=arr[j*N+i]
+ if(!arr[arr.length-N+i]||!(z>0&&d>0&&d<=i%640))continue
+ let e=Math.abs(o.fb/p-z)*1000;count++;mae+=e;good+=e<=10;bad+=Math.abs(d-p)>3||!(p>0&&Number.isFinite(p))
+ if(j===1){let a=i%640,b=Math.floor(i/640),r=(a-330)**2+(b-240)**2;if(r<nearest){nearest=r;x=a;y=b}}
+ }
+ stats.push([100*good/count,mae/count,100*bad/count,count])
+ }
+ render()
+ }catch(err){if(token===version){$('pixel').textContent='无法读取像素数据，请重新选择视角。';$('issue').textContent='请使用支持 gzip 解压的现代浏览器。'}}
+}
+function render(){
+ let pair=sample().pairs[idx()]
+ $('left').src=pair[0];$('right').src=pair[1]
+ document.querySelectorAll('#methods button').forEach((b,j)=>b.classList.toggle('on',method===j))
+ $('caption').textContent='左目 · '+$('mode').selectedOptions[0].text
+ $('legend').innerHTML=mode===3?'白色为玻璃 · 深色为背景':'0　<i class="legend"></i>　'+(mode===0?'≥ 30 mm':'≥ 1.2 m')+'　·　灰色不计分'
+ if(!arr)return
+ let ctx=$('map').getContext('2d');paint=ctx.createImageData(640,384)
+ let pal=[[20,41,65],[16,185,189],[255,183,64],[243,72,80]]
+ for(let i=0;i<N;i++){
+ let z=arr[i],pred=sample().fb/arr[N*(1+idx())+i],val=mode===0?Math.abs(pred-z)/.03:mode===1?pred/1.2:z/1.2
+ let t=Math.max(0,Math.min(2.9999,val*3)),j=Math.floor(t),f=t-j
+ for(let k=0;k<3;k++)paint.data[4*i+k]=mode===3?(arr[arr.length-N+i]?250:23):!(z>0&&sample().fb/z>0&&sample().fb/z<=i%640)?135:pal[j][k]*(1-f)+pal[j+1][k]*f
+ paint.data[4*i+3]=255
+ }
+ $('per').innerHTML='<table><tr><th>当前视角 · 玻璃区</th><th>深度达标率 ↑</th><th>平均绝对误差 ↓</th><th>视差错误率 ↓</th></tr>'+[0,1,2+seed].map((j,i)=>'<tr class="'+(method===i?'best':'')+'"><td>'+exp.rows[i].name+'</td>'+stats[j].slice(0,3).map((n,k)=>'<td>'+fmt(n,exp.metrics[k][1])+'</td>').join('')+'</tr>').join('')+'</table>'
+ $('hint').textContent=sample().id+'　·　'+stats[0][3].toLocaleString()+' 个有效玻璃像素。达标指深度误差 ≤ 10 mm。种子只影响 SeeClear。'
+ inspect()
+}
+function inspect(){
+ const ctx=$('map').getContext('2d');ctx.putImageData(paint,0,0)
+ for(let c of ['#102139','white']){ctx.strokeStyle=c;ctx.lineWidth=c==='white'?2:5;ctx.beginPath();ctx.arc(x+.5,y+.5,10,0,7);ctx.moveTo(x-16,y);ctx.lineTo(x+16,y);ctx.moveTo(x,y-16);ctx.lineTo(x,y+16);ctx.stroke()}
+ let i=640*y+x,z=arr[i],fb=sample().fb,ok=z>0&&fb/z>0&&fb/z<=x
+ $('pixel').innerHTML='<div><small>左目 ('+x+', '+y+') · '+(arr[arr.length-N+i]?'玻璃':'背景')+'</small><b>'+(ok?(z*1000).toFixed(1)+' mm':'不计分')+'</b> <span>真值</span></div>'+[0,1,2+seed].map((j,k)=>{
+ let p=arr[(j+1)*N+i],d=fb/p,err=Math.abs(d-z)*1000
+ return '<div><small>'+exp.rows[k].name+' · 预测</small><b>'+(d*1000).toFixed(1)+' mm</b><br><span style="color:'+(ok&&err>10?'#ffbf87':'#80e7d7')+'">'+(ok?'误差 '+err.toFixed(1)+' mm':'—')+'</span></div>'
+ }).join('')
+}
+fetch('catalog.json').then(r=>r.json()).then(c=>{catalog=c;$('home').onclick=library;openExp(0)}).catch(()=>app.textContent='实验目录载入失败，请刷新重试。')
+</script></body></html>

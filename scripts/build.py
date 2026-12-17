@@ -1,0 +1,50 @@
+"""Assemble a static site from the checked-out UI and a private data directory."""
+
+from pathlib import Path
+import json, sys, subprocess, shutil, hashlib
+
+root = Path(__file__).resolve().parents[1]
+data = Path(sys.argv[1]).resolve()
+dest = Path(sys.argv[2]).resolve()
+catalog = json.loads((data / "catalog.json").read_text())
+if not catalog or len(set(e["id"] for e in catalog)) != len(catalog):
+    raise ValueError("Empty catalog or duplicate experiment id")
+assets = {"catalog.json"}
+for e in catalog:
+    for row in e["rows"]:
+        if len(e["metrics"]) != len(row["values"]):
+            raise ValueError("Metric count mismatch")
+    for sample in e.get("samples", []):
+        if e.get("viewer") == "stereo":
+            assets.add(sample["blob"])
+            for pair in sample["pairs"]:
+                assets.update(pair)
+        else:
+            assets.add(sample["image"])
+for name in ("depths.csv", "masks.csv"):
+    if (data / name).is_file():
+        assets.add(name)
+for a in assets:
+    src = (data / a).resolve()
+    if (
+        not src.is_relative_to(data)
+        or not src.is_file()
+        or Path(a).is_absolute()
+        or ".." in Path(a).parts
+        or src.suffix.lower() not in {".png", ".jpg", ".webp", ".json", ".csv"}
+    ):
+        raise ValueError("Invalid or missing data file: " + a)
+rev = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
+dest.mkdir(parents=True, exist_ok=False)
+shutil.copyfile(root / "dashboard/index.html", dest / "index.html")
+for a in sorted(assets):
+    (dest / a).parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(data / a, dest / a)
+files = {
+    a: hashlib.sha256((dest / a).read_bytes()).hexdigest()
+    for a in sorted(assets | {"index.html"})
+}
+(dest / "release.json").write_text(
+    json.dumps({"commit": rev, "sha256": files}, indent=2)
+)
+print(rev, len(files), "files")

@@ -1,0 +1,11 @@
+__pycache__/
+.venv/
+*.pyc
+dist/
+data/
+.raft-artifact.json
+stereo/.*/
+stereo/*/
+dashboard/*.json
+dashboard/*.csv
+dashboard/*.png
