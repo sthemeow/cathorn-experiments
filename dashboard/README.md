@@ -11,3 +11,6 @@
 
 ## CV-002
 当前默认页展示 12 对图的 RGB 主实验。仅有种子 42，每个像素文件依次存储真值 Z、原图预测、自动填灰预测、自动 SeeClear 预测与真值掩码。masks.csv 和 depths.csv 为逐图评价表，真值输入仅用于单独的对照。CV-001 为历史真值辅助实验。新增 lab_003 同样由 LabUtopia 资产移植，台面按原网格尺寸简化为长方体。Trans4Trans 使用 Tiny，保留各类面积至少 1000 像素的连通域，SAM 3 使用掩码提示细化。没有检出时原样保留对应视图。
+
+## 杯口定位复核
+viewer 取 rim，folder 为本实验相对目录。runs 按测量顺序保存 runs.csv 的行，scenes 用场景编号索引 scenes.csv 的行。assets 列出两张 CSV、左右 JPEG 和非空的 overlay 路径，均相对于站点根。测量与场景记录里的图像路径相对于 folder。打分按杯口中心三维误差严格小于 1 mm，可信判断和达标分别显示。

@@ -21,6 +21,9 @@ button,select,input{font:inherit;border:1px solid #d7dfe9;color:inherit;backgrou
 #pick{display:block;min-width:0;flex:2;text-align:center;font-weight:600;color:#164bb5}
 .stepper button,#pick{height:40px}
 }
+#rim .tools,#rim .line{display:flex;flex-wrap:wrap;gap:9px}#rim a{color:#1857a1}#rim figure{margin:14px 0 0}#rim img{width:100%;display:block;border-radius:8px}#rim select{max-width:100%}
+.rphotos,.rnumbers{display:grid;grid-template-columns:1fr 1fr;gap:12px}.rnumbers{grid-template-columns:repeat(4,1fr);gap:6px}.rnumbers div,.missing{padding:12px;border-radius:8px;background:#eff5f8}.missing{color:#9e4514;background:#fff2e3}
+@media(max-width:750px){.rnumbers{grid-template-columns:1fr 1fr}.rnumbers div{padding:7px}.rphotos{grid-template-columns:1fr}#rim .tools{font-size:13px}}
 </style></head><body>
 <header><nav><div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 9L16 2L29 9L16 16Z" fill="#79ecdb"/><path d="M3 15L16 22L29 15M3 21L16 28L29 21" fill="none" stroke="#82aaff" stroke-width="3"/></svg>Cathorn <span style="color:#a7bfdc">Experiments</span></div><small>实验工作台</small><button id="home">▦　实验库</button></nav></header>
 <main><div id="app">正在载入实验目录…</div><p id="issue" role="alert"></p><footer>Cathorn Experiments　·　数据快照</footer></main>
@@ -45,14 +48,52 @@ function openExp(i){
  '<section class="hero"><div class="insight"><div class="green">●　实验结论</div><h2>'+esc(e.summary)+'</h2><p>'+esc(e.description)+'</p></div><div><div class="line"><select id="metric" aria-label="比较指标">'+opts(e.metrics.map(m=>m[0]),metric)+'</select><small id="direction"></small></div><div id="bars"></div></div></section>'+
  '<details><summary>全部指标与实验设置</summary><div id="stats" class="scroll"></div><p>'+esc(e.notes)+'</p></details><div id="viewer"></div>'
  $('switch').onchange=()=>openExp(+$('switch').value);$('metric').onchange=()=>{metric=+$('metric').value;bars()};bars()
+ if(e.viewer==='rim')rim(e)
  if(e.series)chart()
  if(e.samples?.length && e.viewer==='stereo')stereo()
  if(e.samples?.length && e.viewer!=='stereo') gallery()
  window.scrollTo(0,0)
 }
+function rim(e){
+ const dev=e.id==='CV-005-D',root=e.folder+'/'
+ const error=r=>+r.lip_centre_error_3d_mm
+ const trusted=r=>r.trusted==='1'
+ const filters=[
+  ['全部记录',()=>true],['可信但未达标',r=>trusted(r)&&error(r)>=1],
+  ['三维误差 ≥ 1 mm',r=>error(r)>=1],['判为不可信',r=>!trusted(r)],
+  ['夹角 < 10°',r=>+r.lip_view_angle_deg<10],['缺少叠加图',r=>!r.overlay]]
+ const groups=filters.map(([label,test])=>e.runs.filter(test))
+ $('viewer').innerHTML=`<section id="rim"><div class="line"><h2>逐次复核 · ${dev?'开发重跑':'第二轮验证'}</h2>
+ <div class="tools"><a download href="${esc(root)}runs.csv">测量 CSV</a><a download href="${esc(root)}scenes.csv">场景 CSV</a></div></div>
+ <p class="muted">${dev?'18 条均为第二轮算法重跑。':'117 条事后重跑结果与原记录一致，另 3 条受 10 秒时限影响，仅展示当时数值。'} 输入图为裁剪区域的 JPEG 预览，算法使用无损图。</p>
+ <div class="tools"><select id="rf" aria-label="筛选测量"></select><button id="rp">上一条</button><select id="rr" aria-label="测量编号"></select><button id="rn">下一条</button><small id="rc"></small></div>
+ <div id="record" aria-live="polite"></div></section>`
+ filters.forEach(([label],i)=>{const o=new Option(label+' · '+groups[i].length,i);o.disabled=!groups[i].length;$('rf').add(o)})
+ const fig=(path,caption)=>`<figure><a href="${esc(root+path)}" target="_blank" rel="noopener"><img src="${esc(root+path)}" alt="${esc(caption)}"></a><figcaption>${esc(caption)}</figcaption></figure>`
+ function show(){
+  const rows=groups[+$('rf').value],i=$('rr').selectedIndex,r=rows[i],s=e.scenes[r.scene]
+  $('rp').disabled=i===0;$('rn').disabled=i===rows.length-1;$('rc').textContent=(i+1)+' / '+rows.length
+  const pass=error(r)<1
+  const cells=[['杯口三维误差',error(r)+' mm'],['杯口深度偏差',r.lip_centre_depth_error_mm+' mm'],['视线与杯口夹角',r.lip_view_angle_deg+'°'],['测量耗时',r.seconds+' s'],['粗位置误差',r.coarse_position_error_mm+' mm'],['轴倾角误差',r.axis_tilt_error_deg+'°'],['杯身深度偏差 · 标称',r.body_centre_depth_error_nominal_cad_mm+' mm'],['杯身深度偏差 · 台面',r.body_centre_depth_error_with_bench_plane_mm+' mm']]
+  $('record').innerHTML=`<h3 style="color:${pass?'#007565':'#ae3524'}">${esc(r.run_id)}　${pass?'达标':'未达标'} · 算法判为${trusted(r)?'可信':'不可信'}</h3>
+  <div class="rnumbers">${cells.map(([k,v])=>'<div><small>'+k+'</small><br><b>'+esc(v)+'</b></div>').join('')}</div>
+  <p class="muted">达标指杯口中心三维误差严格小于 1 mm。深度偏差为正表示测得偏远。点击图像查看原尺寸。</p>
+  ${r.overlay?fig(r.overlay,'左右杯口放大 · 绿线为真实轮廓，红线为拟合轮廓'):'<p class="missing">重跑受 10 秒时限影响，未能复现原结果，无对应叠加图。</p>'}
+  <div class="rphotos">${fig(s.input_left,'左相机 · '+r.scene)}${fig(s.input_right,'右相机 · '+r.scene)}</div>`
+ }
+ $('rf').onchange=()=>{
+  const rows=groups[+$('rf').value]
+  $('rr').innerHTML=opts(rows.map(r=>r.run_id+' · '+error(r).toFixed(3)+' mm'),0);show()
+ }
+ $('rr').onchange=show
+ $('rp').onclick=()=>{$('rr').selectedIndex--;show()}
+ $('rn').onclick=()=>{$('rr').selectedIndex++;show()}
+ $('rf').onchange()
+}
+
 function bars(){
- let [name,u,up]=exp.metrics[metric],vals=exp.rows.map(r=>r.values[metric]),best=(up?Math.max:Math.min)(...vals),max=name==="深度达标率"?100:Math.max(...vals.map(Math.abs))||1
- $('direction').textContent=(up?'↑ 越高越好':'↓ 越低越好')+(name==='深度达标率'?' · ≤ 10 mm':'')+' · 组均值'
+ let [name,u,up]=exp.metrics[metric],vals=exp.rows.map(r=>r.values[metric]),best=(up?Math.max:Math.min)(...vals),max=u==='%'?100:Math.max(...vals.map(Math.abs))||1
+ $('direction').textContent=(up?'↑ 越高越好':'↓ 越低越好')+(name==='深度达标率'?' · ≤ 10 mm':'')+(exp.viewer==='rim'?'':' · 组均值')
  $('bars').innerHTML=exp.rows.map((r,j)=>'<div class="bar"><span>'+esc(r.name)+'</span><div class="track"><i style="background:'+colors[j%5]+';width:'+Math.abs(vals[j])/max*100+'%"></i></div><b>'+fmt(vals[j],u)+'</b><em>'+(vals[j]===best?'最优':'　　')+'</em></div>').join('')
  $('stats').innerHTML='<table><tr><th>组别</th>'+exp.metrics.map(m=>'<th>'+esc(m[0])+(m[2]?' ↑':' ↓')+'</th>').join('')+'</tr>'+exp.rows.map(r=>'<tr><td>'+esc(r.name)+'</td>'+r.values.map((n,k)=>'<td class="'+(k===metric&&n===best?'best':'')+'">'+fmt(n,exp.metrics[k][1])+'</td>').join('')+'</tr>').join('')+'</table>'
 }

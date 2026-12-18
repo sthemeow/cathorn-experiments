@@ -14,6 +14,16 @@ for e in catalog:
     for row in e["rows"]:
         if len(e["metrics"]) != len(row["values"]):
             raise ValueError("Metric count mismatch")
+    if e.get("viewer") == "rim":
+        paths = {e["folder"] + "/" + name for name in ("runs.csv", "scenes.csv")}
+        for run in e["runs"]:
+            scene = e["scenes"][run["scene"]]
+            for name in (scene["input_left"], scene["input_right"], run["overlay"]):
+                if name:
+                    paths.add(e["folder"] + "/" + name)
+        if paths != set(e["assets"]):
+            raise ValueError("Inconsistent rim review files")
+        assets.update(paths)
     for sample in e.get("samples", []):
         if e.get("viewer") == "stereo":
             assets.add(sample["blob"])
