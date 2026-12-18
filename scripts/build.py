@@ -18,7 +18,8 @@ for e in catalog:
         assets.update({"cup/summary.csv", "cup/per_run.csv"})
         for group in e["surface"].values():
             for run in group["rows"]:
-                assets.add("cup/" + run["id"] + ".png")
+                if not run["map"].startswith("data:image/png;base64,"):
+                    raise ValueError("Expected inline PNG depth map")
     if e.get("viewer") == "rim":
         paths = {e["folder"] + "/" + name for name in ("runs.csv", "scenes.csv")}
         for run in e["runs"]:

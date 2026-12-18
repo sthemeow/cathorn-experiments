@@ -80,7 +80,7 @@ function wholeCup(e){
  function show(){
   const r=sets[group()].rows[$('cupRow').selectedIndex]
   $('cupDetail').innerHTML=table(r,esc(r.id))
-  $('cupMap').src='cup/'+r.id+'.png'
+  $('cupMap').src=r.map
   $('coverage').textContent='本次覆盖了真实可见区域的 '+(100*r.depth.n/r.truth_pixels).toFixed(2)+'%，漏掉 '+(r.truth_pixels-r.depth.n)+' 像素，多出 '+(r.pred_pixels-r.depth.n)+' 像素。'
  }
  $('cupGroup').onchange=()=>{
