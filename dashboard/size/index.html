@@ -1,0 +1,123 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CV-004-CAD · 尺寸偏差与测距</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif;color:#162e44;background:#f2f5f8;font-variant-numeric:tabular-nums}
+header{background:#102b41;color:white}nav,main{width:min(96%,1500px);margin:auto;padding:0 14px}nav,.row,.ticks,.tabs{display:flex;align-items:center;justify-content:space-between;gap:8px}nav{height:58px;font-size:17px}nav span{font-size:13px;color:#bad6e6}nav b:before{content:"◈";color:#62e2c8;margin-right:10px}
+h1,h2,p,figure{margin:0}h1{font-size:clamp(22px,2vw,31px);margin:24px 0 6px}h2{font-size:18px}small,figcaption,.note{font-size:13px;color:#53697d}p{margin-top:8px}#summary{max-width:1060px;margin-bottom:20px}
+.layout{display:grid;grid-template-columns:360px minmax(0,1fr);gap:18px;align-items:start}
+aside{position:sticky;top:12px;max-height:calc(100dvh - 24px);overflow:auto}
+aside,section,details{background:white;border:1px solid #dce6ed;border-radius:14px;padding:20px}section,details{margin-bottom:16px}
+label{font-weight:600;font-size:14px}output,#score,strong{color:#007968;font-weight:700}output{font-size:18px}
+input{width:100%;margin:6px 0 0;cursor:pointer;accent-color:#007d70}.ticks{margin:0 -4px 12px}
+button,select{background:white;border:1px solid #cfdbe4;border-radius:7px;color:inherit;padding:7px 10px;font:inherit;font-size:14px;cursor:pointer}
+button:hover,select:hover{border-color:#047768}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #4288ee}
+.ticks button{padding:0 4px;font-size:12px;border:none;color:#45617b}.ticks button:hover{text-decoration:underline}
+hr{margin:16px 0;border:none;border-top:1px solid #dde7ed}
+#matrix{display:grid;grid-template-columns:35px repeat(4,minmax(0,1fr));gap:5px;text-align:center;align-items:center;font-size:12px;margin:14px 0;color:#45617b}
+#matrix button{padding:10px 0;border:0;font-size:13px;font-weight:600}#matrix button[aria-pressed=true]{outline:2px solid #1f58d1;outline-offset:1px}
+#matrix button:hover{box-shadow:inset 0 0 0 2px #1f58d1}
+.tabs,.row{flex-wrap:wrap}.tabs{justify-content:flex-start;margin:14px 0}.tabs button[aria-pressed=true]{background:#164f84;color:white;border-color:#164f84}
+.trio,.pair{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.pair{grid-template-columns:1fr 1fr}img{width:100%;display:block;aspect-ratio:5/3;background:#e7eef4;border-radius:7px}figcaption{margin:5px 0;font-weight:600}
+#score{font-size:24px}.legend{display:inline-block;width:80px;background:linear-gradient(90deg,black,red);height:9px;border-radius:3px;margin:0 5px}
+.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:right;font-size:14px;margin:12px 0}th,td{padding:9px;border-bottom:1px solid #e1e9f0}th{font-size:13px;font-weight:500;color:#4f6376;background:#f1f6fa}td:first-child,th:first-child{text-align:left}tr.active{color:#085b55;background:#e4f7f2;font-weight:600}td button{background:none;border:0;padding:0;color:inherit;font-weight:inherit}td button:hover{text-decoration:underline}
+summary{cursor:pointer;font-weight:600}details p{font-size:14px;color:#495f73}main{padding-bottom:36px}
+@media(max-width:1080px){.layout{grid-template-columns:325px minmax(0,1fr);gap:12px}aside,section{padding:14px}.trio{grid-template-columns:1fr 1fr}.trio figure:last-child{grid-column:1/-1;width:80%;margin:auto}}
+@media(max-width:810px){main,nav{padding:0 6px}.layout{display:block}aside{position:static;max-height:none;margin-bottom:12px;overflow:visible;background:none;border:0;padding:0;display:contents}.controls{position:sticky;top:0;z-index:2;display:grid;grid-template-columns:1fr 1fr;gap:16px;background:white;padding:9px 13px 1px;border:1px solid #dce6ed;border-radius:10px;box-shadow:0 2px 8px #1232}.heat{background:white;margin:10px 0;padding:15px;border-radius:10px}.ticks{margin-bottom:3px}aside hr{display:none}output{font-size:15px}.controls .row{gap:3px}label{font-size:13px}nav{font-size:14px}nav span{font-size:11px}.tabs{gap:4px}.tabs button{padding:6px;font-size:12px}.trio figure:last-child{width:100%}figcaption{font-size:12px}#score{font-size:20px}}
+dialog{width:min(90vw,1000px);border:0;border-radius:14px;padding:14px;color:inherit}dialog::backdrop{background:#101d33cc}dialog img{max-height:75vh;object-fit:contain;background:white;margin-top:8px}figure img{cursor:zoom-in}figure img:focus-visible{outline:3px solid royalblue}
+
+#angles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:10px 0}
+#angles button{padding:7px 1px}#angles button span{display:block;font-size:15px;font-weight:650}
+#performance{scroll-margin-top:115px}.timing{font-size:13px;border-left:3px solid #158877;background:#eef7f5;padding:9px 12px;margin:10px 0;color:#254458}
+#summary{margin-bottom:8px}#context{margin-bottom:16px}a{color:#155c93}
+#viewtitle{margin-top:18px;padding-top:14px;border-top:1px solid #dde7ed}
+#loadError{color:#ac342b}figcaption{min-height:20px}
+@media(max-width:810px){.controls{padding:8px 9px;gap:8px}.ticks button{padding:0;font-size:11px}#angles button span{font-size:12px}#matrix{gap:3px}#matrix button{font-size:11px}.heat{padding:10px}.row output{font-size:13px}}
+tfoot td{font-weight:650;background:#eff6f9}#dt,#bt{gap:1px}
+@media(max-width:410px){.controls{grid-template-columns:repeat(2,minmax(0,1fr));padding:7px 10px}.controls .ticks button{font-size:10px}.controls .row{gap:2px;font-size:12px}#matrix button{letter-spacing:-.35px}}
+
+.maps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.mini{display:grid;grid-template-columns:24px repeat(6,minmax(0,1fr));gap:3px;text-align:center;font-size:12px;align-items:center;margin-top:6px}
+.mini button{padding:6px 0;border:0;border-radius:4px;font-size:12px;letter-spacing:-.3px}
+.mini button[aria-pressed=true]{outline:2px solid #2163ff;outline-offset:0}
+.mini button:hover{outline:2px solid #121b36}
+#overview h3{font-size:15px;margin:16px 0 6px}
+#overview .ticks{max-width:520px;margin:0}
+#overview .ramp{max-width:520px;height:10px;border-radius:3px;margin:5px 0}
+#overview{padding:16px}
+#real{margin-top:16px}#real select{font-weight:600;margin-bottom:6px}
+@media(max-width:740px){#real{grid-template-columns:1fr}}
+@media(min-width:950px){.mini button{font-size:14px;padding:9px 0}.mini{gap:5px}}
+</style></head>
+<body><header><nav><a style="color:white" href="../?library">← 返回实验库</a><select id="switch" style="color:#18344c;max-width:58%;min-width:0" aria-label="切换实验"><option>CV-004-CAD</option></select></nav></header>
+<main>
+<h1>CAD 的高度或半径偏差，会让玻璃测距差多少？</h1>
+<p id="summary"></p>
+<section><div class="row"><h2>全量结果 · 每种尺寸 168 对图</h2><a href="summary.csv" download>下载汇总 CSV</a></div>
+<p class="note">每行只改一个尺寸。正数表示提供给算法的 CAD 比实际器皿大，负数表示小。挑一行查看各拍摄距离的差别。</p>
+<div class="scroll"><table><thead><tr><th>CAD 偏差</th><th>像素达标率</th><th>比准确 CAD</th><th>平均误差 mm</th><th>深度偏差 mm</th><th>逐件通过 / 504</th><th>型号正确 / 504</th></tr></thead><tbody id="overall"></tbody></table></div>
+<p class="note">深度偏差是预测减真值的平均数，正数表示测得偏远。平均误差取绝对值。每对图先在左目真实可见玻璃像素上算，再等权平均。逐件通过按每件绝对误差中位数 ≤10 mm 算。</p>
+</section>
+<section id="overview"><div class="row"><h2>按拍摄距离和相机间距比较</h2><div class="tabs"><button id="acc">达标率 ↑</button><button id="mae">平均绝对误差 ↓</button></div></div>
+<p class="note" id="explain"></p><div class="ramp"></div><div class="ticks" id="marks"></div>
+<div class="maps" id="real"><div><b>尺寸准确</b><div class="mini" id="map0"></div></div><div><select id="choice" aria-label="选择尺寸偏差"></select><div class="mini" id="map1"></div></div></div>
+<p class="note">行是拍摄距离（m），列是相机间距（mm），每格平均四个视角。点击色块查看每个视角的变化。</p>
+<h3 id="config"></h3>
+<div class="scroll"><table><thead><tr><th>视角</th><th>准确 CAD</th><th id="picked"></th><th>变化</th><th>CAD 替换像素占比</th></tr></thead><tbody id="anglesTable"></tbody></table></div>
+<div class="row"><a href="pairs.csv" download>逐对数据 CSV</a><a href="objects.csv" download>逐件数据 CSV</a><a href="../rimgrid/index.html">查看原图与准确 CAD 的结果 →</a></div></section>
+<section><h2>如何隔离尺寸偏差？</h2>
+<p>固定 CV-004 场景、168 对双目图、相机标定、Grounding DINO 检测、SAM 2.1 实例掩码和原始 FoundationStereo 深度。把七款候选 CAD 全部沿自身高度方向缩放，或同时沿两个水平方向缩放。每次都从双目配对重新开始，重选型号、拟合位姿、执行深度回退。真实器皿、评分网格和相机保持不变。</p>
+<p>简报方法复测先让 CAD 贴合左右两眼的整体轮廓，再用模型表面深度替换重合区域，未替换处保留原始双目深度。算法把候选尺寸当作已知量。模型过大时，把它放远也能缩小投影，双目视差与深度约束只能部分限制这种补偿。</p>
+<p>这项实验测的是所有候选都有相同百分比的尺寸偏差。只有两只锥形瓶和一只量筒反复拍摄。结果不能直接当成实物公差，也没有测试同时改变高度和半径。CV-005 的杯口拟合允许半径变化，属于另一种方法。</p>
+<p class="note">场景源自 Rui Li 等 LabUtopia，重摆后由 Mitsuba 渲染。<a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a></p></section>
+</main>
+<script>
+const menu=document.getElementById('switch')
+fetch('../catalog.json').then(r=>r.json()).then(entries=>{
+ menu.replaceChildren(...entries.map(e=>new Option(e.id+' · '+e.kind,e.id)))
+ menu.value='CV-004-CAD'
+ menu.onchange=()=>{
+  const e=entries.find(x=>x.id===menu.value)
+  location.href=['grid','sweep','rimgrid','size'].includes(e.viewer)?'../'+e.viewer+'/index.html':'../?experiment='+encodeURIComponent(e.id)
+ }
+ window.addEventListener('pageshow',()=>menu.value='CV-004-CAD')
+})
+</script>
+
+<script type="module">
+const $=x=>document.getElementById(x),{rows,groups}=await fetch('size.json').then(r=>r.json())
+const label=r=>r.pct===0?'尺寸准确':(r.case==='height'?'高度 ':'半径 ')+(r.pct>0?'+':'')+r.pct+'%',f=n=>n.toFixed(2),sign=n=>(n>0?'+':'')+f(n),mean=a=>a.reduce((s,x)=>s+x,0)/a.length
+let pick=6,metric='acc',ix=3
+const summary=(a,b)=>f(Math.min(a.acc,b.acc))+'%–'+f(Math.max(a.acc,b.acc))+'%'
+$('summary').innerHTML='尺寸准确时，<strong>'+f(rows[0].acc)+'%</strong> 的可见玻璃像素深度误差在 10 mm 内。CAD 高度偏小或偏大 5% 时，达标率为 <strong>'+summary(rows[1],rows[6])+'</strong>，半径偏差 5% 时为 <strong>'+summary(rows[7],rows[12])+'</strong>。'
+rows.forEach((r,i)=>{
+ if(i)$('choice').add(new Option(label(r),i))
+ const tr=document.createElement('tr')
+ tr.innerHTML='<td><button>'+label(r)+'</button></td><td style="background:linear-gradient(90deg,#b9ebdf '+r.acc+'%,transparent '+r.acc+'%)">'+f(r.acc)+'%</td><td>'+sign(r.acc-rows[0].acc)+' 点</td><td>'+f(r.mae)+'</td><td>'+sign(r.bias)+'</td><td>'+r.passed+'</td><td>'+r.correct+'</td>'
+ tr.querySelector('button').onclick=()=>{if(i)pick=i;draw();$('overview').scrollIntoView()}
+ $('overall').append(tr)
+})
+$('choice').onchange=()=>{pick=+$('choice').value;draw()}
+for(let k of ['acc','mae'])$(k).onclick=()=>{metric=k;draw()}
+function draw(){
+ const err=metric==='mae',unit=err?' mm':'%',all=groups.map(g=>Array.from({length:42},(_,j)=>mean(g.slice(j*4,j*4+4).map(x=>x[metric])))),max=Math.max(...all.flat())
+ $('choice').value=pick
+ ;[...$('overall').children].forEach((row,i)=>row.className=pick===i?'active':'')
+ $('acc').setAttribute('aria-pressed',!err);$('mae').setAttribute('aria-pressed',err)
+ $('explain').textContent='13 种尺寸共用全局线性色标（0–'+f(max)+unit+'），越深越好。'
+ document.querySelector('.ramp').style.background='linear-gradient(to right,'+(err?'#660e1b,#fff5e4':'#effbf7,#004145')+')'
+ $('marks').innerHTML=[0,.25,.5,.75,1].map(v=>'<span>'+f(max*v)+'</span>').join('')
+ ;[0,pick].forEach((k,h)=>{
+ const map=$('map'+h);map.innerHTML='<b>'+(err?'mm':'%')+'</b>'+[30,55,80,105,130,155].map(b=>'<span>'+b+'</span>').join('')
+ all[k].forEach((v,i)=>{
+ if(i%6===0)map.insertAdjacentHTML('beforeend','<b>'+groups[k][i*4].d+'</b>')
+ const t=err?1-v/max:v/max,b=document.createElement('button')
+ b.textContent=f(v);b.setAttribute('aria-pressed',i===ix);b.style.background='hsl('+(err?354:176)+',66%,'+(97-t*82)+'%)';b.style.color=t>.57?'white':'#102b41'
+ b.onclick=()=>{ix=i;draw()};map.append(b)
+ })})
+ const a=groups[pick].slice(ix*4,ix*4+4)
+ $('config').textContent=a[0].d+' m 拍摄距离 · '+a[0].b+' mm 相机间距'
+ $('picked').textContent=label(rows[pick])
+ $('anglesTable').innerHTML=a.map((r,i)=>{const x=groups[0][ix*4+i][metric];return '<tr><td>'+r.angle+'°</td><td>'+f(x)+unit+'</td><td>'+f(r[metric])+unit+'</td><td>'+sign(r[metric]-x)+(err?' mm':' 点')+'</td><td>'+f(r.replaced)+'%</td></tr>'}).join('')
+}
+draw()
+</script></body></html>

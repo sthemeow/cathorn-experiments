@@ -24,6 +24,8 @@ for e in catalog:
     if e.get("viewer") == "rimgrid":
         assets.update(f"rimgrid/p{i}.json" for i in range(21))
         assets.update("rimgrid/" + n for n in ("data.json","pairs.csv","objects.csv"))
+    if e.get("viewer") == "size":
+        assets.update("size/" + n for n in ("size.json","pairs.csv","objects.csv","summary.csv"))
     for row in e["rows"]:
         if len(e["metrics"]) != len(row["values"]):
             raise ValueError("Metric count mismatch")
@@ -79,6 +81,9 @@ if "grid/data.json" in assets:
 if "rimgrid/data.json" in assets:
     pages.add("rimgrid/index.html")
     shutil.copyfile(root / "dashboard/rimgrid/index.html", dest / "rimgrid/index.html")
+if "size/size.json" in assets:
+    pages.add("size/index.html")
+    shutil.copyfile(root / "dashboard/size/index.html", dest / "size/index.html")
 files = {
     a: hashlib.sha256((dest / a).read_bytes()).hexdigest()
     for a in sorted(assets | pages)
