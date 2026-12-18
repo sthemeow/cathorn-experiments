@@ -116,5 +116,41 @@ async function paint(id,methods,token){
  }
  const both=await Promise.all(methods.map(frame));if(token===seq)root.replaceChildren(...both)
 }
+if(depth){
+ $('subset').innerHTML='<h2>相同交并比下，测距表现如何变化？</h2><p>每个点代表一个视角的一次掩码扰动。横轴是双眼平均的掩码指标，纵轴是左目玻璃区域的深度表现。点击点可查看该对图，或用下方表格定位同向和反向差异最大的样本。</p><div class="tabs"><select id="xmetric" aria-label="横轴"><option value="iou">交并比 %</option><option value="bf">边界 F1 %</option><option value="precision">精确率 %</option><option value="recall">召回率 %</option><option value="bias">面积偏差 %</option></select><select id="ymetric" aria-label="纵轴"><option value="acc">≤10 mm %</option><option value="mae">平均绝对误差 mm</option></select><select id="filter" aria-label="扰动幅度"><option value="">全部幅度</option><option value="1">1 像素</option><option value="4">4 像素</option></select></div><div id="plot"></div><div id="legend36" class="tabs"></div><p class="note" id="tip36">悬停或点击查看数值。散点同时包含不同拍摄距离与相机间距，不能将相关性当成因果关系。</p><div id="delta36" class="scroll"></div>'
+ const types=['same','opposite','erode','dilate'],palette=['#00776a','#c73820','#7952b3','#246bc4']
+ $('legend36').innerHTML=types.map((t,j)=>'<span style="color:'+palette[j]+'">● '+labels[t+'1'].split(' ')[0]+'</span>').join('')
+ function locate(r){
+  i=dist.indexOf(r.d)*6+space.indexOf(r.b);a=angle.indexOf(r.angle)
+  let n=r.method.slice(-1)
+  compare=r.method.startsWith('same')||r.method.startsWith('opposite')?['same'+n,'opposite'+n]:['truth',r.method]
+  metric=$('ymetric').value;$('metric').value=metric
+  draw();$('sample').scrollIntoView()
+ }
+ function chart(){
+  const x=$('xmetric').value,y=$('ymetric').value,h=$('filter').value
+  const samples=data.filter(r=>r.method!=='truth'&&r.method!=='raw'&&r.method.endsWith(h))
+  const w=Math.max(280,Math.round($('plot').clientWidth)),ht=w>700?330:245
+  const lo=Math.floor(Math.min(...samples.map(r=>r[x]))),hi=Math.ceil(Math.max(...samples.map(r=>r[x]))),max=y==='acc'?100:Math.ceil(Math.max(...samples.map(r=>r[y])))
+  const X=v=>43+(w-65)*(v-lo)/Math.max(.001,hi-lo),Y=v=>ht-30-(ht-47)*v/max
+  let svg='<svg width="100%" height="'+ht+'" viewBox="0 0 '+w+' '+ht+'" style="display:block;touch-action:pan-y" role="img" aria-label="掩码指标与深度误差散点图">'
+  for(let j=0;j<=4;j++){
+   let v=max*j/4,t=lo+(hi-lo)*j/4
+   svg+='<path d="M43 '+Y(v)+' H'+(w-20)+'" stroke="#d6e1ea"/><g font-size="11" fill="#425970"><text x="35" y="'+(Y(v)+4)+'" text-anchor="end">'+v.toFixed(1)+'</text><text x="'+X(t)+'" y="'+(ht-8)+'" text-anchor="middle">'+t.toFixed(1)+'</text></g>'
+  }
+  samples.forEach((r,j)=>svg+='<circle cx="'+X(r[x])+'" cy="'+Y(r[y])+'" r="3" fill="'+palette[types.indexOf(r.method.slice(0,-1))]+'" opacity=".55" data-j="'+j+'" style="cursor:pointer"/>')
+  $('plot').innerHTML=svg+'</svg>'
+  $('plot').onpointerover=e=>{const r=samples[e.target.dataset.j];if(r)$('tip36').textContent=labels[r.method]+' · '+r.d+' m / '+r.b+' mm / '+r.angle+'° ｜ '+units[x]+' '+num(r[x],x)+' ｜ '+units[y]+' '+num(r[y],y)}
+  $('plot').onclick=e=>{const r=samples[e.target.dataset.j];if(r)locate(r)}
+  const shifts=samples.filter(r=>r.method.startsWith('same'))
+  const pairs=shifts.map(r=>[r,samples.find(v=>v.id===r.id&&v.method==='opposite'+r.method.slice(-1))])
+  pairs.sort(([u,v],[r,s])=>Math.abs(r[y]-s[y])-Math.abs(u[y]-v[y]))
+  $('delta36').innerHTML=table(['最大差异 · 点击查看',units[x],'同向 '+units[y],'反向 '+units[y]],pairs.slice(0,4).map(([r,s],j)=>['<button data-j="'+j+'">'+r.d+' m · '+r.b+' mm · '+r.angle+'° · '+r.method.slice(-1)+' px</button>',num(r[x],x),num(r[y],y),num(s[y],y)]))
+  $('delta36').onclick=e=>{if(e.target.dataset.j!==undefined)locate(pairs[e.target.dataset.j][0])}
+ }
+ for(const h of ['xmetric','ymetric','filter'])$(h).onchange=chart
+ new ResizeObserver(chart).observe($('plot'));chart()
+}
+
 draw()
 </script></body></html>
