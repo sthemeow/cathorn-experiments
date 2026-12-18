@@ -42,9 +42,9 @@ $('csv').href=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv;charse
 const [head,...records]=csv.trim().split('\n'),keys=head.trim().split(',')
 const data=records.map(t=>Object.fromEntries(t.trim().split(',').map((v,i)=>[keys[i],['id','method','eye'].includes(keys[i])?v:v===''?null:Number(v)])))
 const names=Object.keys(labels),complete=names.filter(n=>!['mixed','pair'].includes(n)),dist=[.5,1,1.5,2,2.5,3,5],space=[30,55,80,105,130,155],angle=[-24,-8,8,24],avg=a=>a.reduce((u,v)=>u+v,0)/a.length
-const units={iou:'交并比 %',precision:'精确率 %',recall:'召回率 %',bf:'边界 F1 %',bias:'面积偏差 %',acc:'≤10 mm %',acc1:'<1 mm %',mae:'平均绝对误差 mm',median:'中位 mm',minimum:'最小 mm',maximum:'最大 mm',p95:'P95 mm',signed:'深度偏差 mm',edit:'改图 s',fs:'双目 s',seconds_pair:'秒 / 对'}
+const units={iou:'交并比 %',precision:'精确率 %',recall:'召回率 %',bf:'边界 F1 %',bias:'面积偏差 %',acc:'≤10 mm %',acc1:'<1 mm %',mae:'平均绝对误差 mm',median:'中位 mm',minimum:'最小 mm',maximum:'最大 mm',p95:'P95 mm',signed:'深度偏差 mm',edit:'改图 s',fs:'双目 s',detect_s:'找框 s',segment_s:'分割 s',fit_s:'CAD 拟合 s',boxes:'本眼框数',paired:'配对数',accepted:'采用数',seconds_pair:'秒 / 对'}
 const fields=depth?['iou','bf','acc','acc1','mae','signed','edit','fs','seconds_pair']:['iou','precision','recall','bf','bias','seconds_pair']
-const num=(v,k)=>v==null?'—':v.toFixed(['edit','fs','seconds_pair'].includes(k)?3:2)
+const num=(v,k)=>v==null?'—':v.toFixed(['edit','fs','seconds_pair','detect_s','segment_s','fit_s'].includes(k)?3:2)
 const table=(h,rows)=>'<table><thead><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(a=>'<tr>'+a.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
 const score=(a,k)=>a[0][k]==null?null:avg(a.map(r=>r[k]))
 const group=(a,methods)=>table(['方法',...fields.map(k=>units[k])],methods.map(n=>[labels[n],...fields.map(k=>num(score(a.filter(x=>x.method===n),k),k))]))
@@ -53,7 +53,7 @@ if(!depth){
  $('subset').innerHTML='<h2>同图小样本 · 仅 1.5 m / 105 mm 的 8 张图</h2><p class="note">Astra 仅测这 4 对。点击按钮在下方查看同一视角的两种输入方式。其余参数组合未测，不参与全量热图。</p><button id="astra">查看两种 Astra 掩码</button><div class="scroll">'+group(data.filter(r=>r.d===1.5&&r.b===105),names)+'</div>'
  $('astra').onclick=()=>{i=15;a=0;compare=['mixed','pair'];draw();$('sample').scrollIntoView()}
 }
-let i=15,a=0,compare=depth?['same4','opposite4']:['dino2','dino3'],metric=depth?'acc':'iou',seq=0
+let i=15,a=0,compare=depth?['same4','opposite4']:['cadedge','cadsam'],metric=depth?'acc':'iou',seq=0
 const blocks=Object.fromEntries(complete.map(n=>[n,Array.from({length:42},(_,j)=>data.filter(r=>r.method===n&&r.d===dist[Math.floor(j/6)]&&r.b===space[j%6]))]))
 for(const k of (depth?['acc','acc1','mae','iou','bf','recall','precision']:['iou','bf','precision','recall']))$('metric').add(new Option(units[k],k))
 $('metric').onchange=e=>{metric=e.target.value;draw()}
@@ -65,7 +65,7 @@ $('dist').oninput=$('space').oninput=()=>{i=6*+$('dist').value+ +$('space').valu
 function draw(){
  const d=dist[Math.floor(i/6)],b=space[i%6]
  $('dist').value=Math.floor(i/6);$('space').value=i%6;$('d').textContent=d+' m';$('b').textContent=b+' mm'
- if(i!==15)compare=compare.map((n,j)=>complete.includes(n)?n:['dino2','dino3'][j])
+ if(i!==15)compare=compare.map((n,j)=>complete.includes(n)?n:['cadedge','cadsam'][j])
  const values=Object.fromEntries(complete.map(n=>[n,blocks[n].map(r=>score(r,metric))]))
  const hi=Math.max(...Object.values(values).flat().filter(x=>x!=null)),err=metric==='mae'
  $('legend').innerHTML='行是拍摄距离（m），列是相机间距（mm）。全量方法统一色标 0–'+num(hi,metric)+'<span class="ramp"></span>越深越好。灰色表示未测或不适用。'
@@ -83,7 +83,7 @@ function draw(){
  const select=(n,ang)=>data.filter(x=>x.method===n&&x.d===d&&x.b===b&&x.angle===ang)
  $('angles').innerHTML=table(['视角 · '+units[metric],...compare.map(n=>labels[n]),'右减左'],angle.map(ang=>{const [l,r]=compare.map(n=>score(select(n,ang),metric));return [ang+'°',num(l,metric),num(r,metric),num(l==null||r==null?null:r-l,metric)]}))
  $('tabs').replaceChildren(...angle.map((v,j)=>{const btn=document.createElement('button');btn.textContent=v+'°';btn.setAttribute('aria-pressed',a===j);btn.onclick=()=>{a=j;draw()};return btn}))
- const sel=compare.flatMap(n=>select(n,angle[a])),id=sel[0].id,cols=depth?[...fields,'minimum','maximum','median','p95','bias']:fields
+ const sel=compare.flatMap(n=>select(n,angle[a])),id=sel[0].id,cols=depth?[...fields,'minimum','maximum','median','p95','bias']:sel.some(x=>x.detect_s!=null)?[...fields,'detect_s','segment_s','fit_s','boxes','paired','accepted']:fields
  $('sample').textContent=d+' m · '+b+' mm · '+angle[a]+'° · '+id
  $('detail').innerHTML=table(['方法',...cols.map(k=>units[k])],sel.map(x=>[labels[x.method]+(depth?'':x.eye==='L'?' · 左':' · 右'),...cols.map(k=>num(x[k],k))]))
  $('key').textContent=depth?'每组依次展示左右输入预览和深度绝对误差。绿 ≤10 mm，橙 ≤30 mm，红 ≤100 mm，暗红 >100 mm，灰色为评分区外。':'每组依次展示左、右眼掩码。青色为正确，黄色为漏检，红色为误检。点击图片放大。'
