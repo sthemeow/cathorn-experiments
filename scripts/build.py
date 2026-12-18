@@ -18,6 +18,9 @@ for e in catalog:
             raise ValueError("Incomplete sweep")
         assets.update("sweep/" + g + ".json" for g in groups)
         assets.update("sweep/" + n for n in ("data.json","batch.json","depths.csv","masks.csv","performance.csv"))
+    if e.get("viewer") == "grid":
+        assets.update(f"grid/grid_{i:04}.json" for i in range(16))
+        assets.update("grid/" + n for n in ("data.json","depths.csv","masks.csv"))
     for row in e["rows"]:
         if len(e["metrics"]) != len(row["values"]):
             raise ValueError("Metric count mismatch")
@@ -67,6 +70,9 @@ pages = {"index.html"}
 if "sweep/data.json" in assets:
     pages.add("sweep/index.html")
     shutil.copyfile(root / "dashboard/sweep/index.html",dest / "sweep/index.html")
+if "grid/data.json" in assets:
+    pages.add("grid/index.html")
+    shutil.copyfile(root / "dashboard/grid/index.html",dest / "grid/index.html")
 files = {
     a: hashlib.sha256((dest / a).read_bytes()).hexdigest()
     for a in sorted(assets | pages)

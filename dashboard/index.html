@@ -48,7 +48,7 @@ function library(){
  $('search').oninput=list;list();window.scrollTo(0,0)
 }
 function openExp(i){
- if(catalog[i].viewer==='sweep'){location.href='sweep/index.html';return}
+ if(['grid','sweep'].includes(catalog[i].viewer)){location.href=catalog[i].viewer+'/index.html';return}
  version++;exp=catalog[i];metric=exp.metric||0;let e=exp;$('issue').textContent=''
  app.innerHTML='<div class="intro line"><div><div class="tools"><span class="tag">'+esc(e.kind)+'</span><small class="mono">'+esc(e.id+' / '+e.project)+'</small></div><h1>'+esc(e.title)+'</h1><small>'+esc(e.scope+'　·　'+e.date)+'</small></div><select id="switch" aria-label="切换实验">'+opts(catalog.map(t=>t.id+' · '+t.kind),i)+'</select></div>'+
  '<section class="hero"><div class="insight"><div class="green">●　实验结论</div><h2>'+esc(e.summary)+'</h2><p>'+esc(e.description)+'</p></div><div><div class="line"><select id="metric" aria-label="比较指标">'+opts(e.metrics.map(m=>m[0]),metric)+'</select><small id="direction"></small></div><div id="bars"></div></div></section>'+
