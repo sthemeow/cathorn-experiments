@@ -47,9 +47,11 @@ tfoot td{font-weight:650;background:#eff6f9}#dt,#bt{gap:1px}
 #real{margin-top:16px}#real select{font-weight:600;margin-bottom:6px}
 @media(max-width:740px){#real{grid-template-columns:1fr}}
 @media(min-width:950px){.mini button{font-size:14px;padding:9px 0}.mini{gap:5px}}
+#smaps select{margin:10px 0;max-width:100%}#segmentation{scroll-margin-top:10px}
+@media(max-width:740px){#smaps{grid-template-columns:1fr}#smaps button{font-size:10px}}
 </style></head>
 <body><header><nav><a style="color:white" href="../?library">← 返回实验库</a><select id="switch" style="color:#18344c;max-width:58%;min-width:0" aria-label="切换实验"><option>CV-004</option></select></nav></header>
-<main><h1>拍摄距离和相机间距如何影响玻璃测距？</h1><p id="summary"></p><p id="context" class="note">每组均测四个视角。SeeClear 采用合并掩码，未按论文逐件生成。<a href="#performance" id="speedlink"></a></p>
+<main><h1>拍摄距离和相机间距如何影响玻璃测距？</h1><p id="summary"></p><p id="context" class="note">每组均测四个视角。SeeClear 采用合并掩码，未按论文逐件生成。<a href="#segmentation" id="jumpSeg">比较三种玻璃分割方法 ↓</a>　<a href="#performance" id="speedlink"></a></p>
 <section id="overview">
 <div class="row"><h2>测距方法对比</h2><div class="tabs" style="margin:0"><button id="cr">达标率 ↑</button><button id="ce">平均绝对误差 ↓</button><select id="transform" aria-label="误差色标"><option value="log">对数色标</option><option value="linear">线性色标</option></select></div></div>
 <p class="note">行是拍摄距离（m），列是相机间距（mm）。每格为四个视角的均值，颜色越深越好。点击任意格查看下方详情。</p>
@@ -68,11 +70,20 @@ tfoot td{font-weight:650;background:#eff6f9}#dt,#bt{gap:1px}
 <p class="note">点击图片放大。左目玻璃深度绝对误差　0<i class="legend"></i>≥ 30 mm　灰色区域不参与玻璃评分。</p>
 <div class="scroll"><table><thead><tr><th>测距输入</th><th>达标率 ↑</th><th>玻璃平均绝对<br>误差 mm ↓</th><th>玻璃视差<br>错误率 ↓</th><th>背景平均绝对<br>误差 mm ↓</th></tr></thead><tbody id="stats"></tbody></table></div>
 <p class="note">达标率指玻璃深度误差 ≤ 10 mm 的像素占比。视差错误率统计误差 > 3 px 的比例。最后两行额外使用仿真真值轮廓，仅作辅助对照。</p></section>
-<section><h2>自动分割找到了多少玻璃？<small id="maskAngle"></small></h2><p class="note">白色代表玻璃。自动填灰与自动 SeeClear 共用同一组预测掩码。</p>
+<section id="segmentation"><div class="row"><h2>找玻璃 · 三种分割方法</h2><a href="segmentation.csv" download>逐图指标与计时 CSV</a></div>
+<p>同一批 336 张图，Tiny 初筛后再让 SAM 3 细化，玻璃区域交并比为 <strong>41.78%</strong>。直接让 SAM 3 按文字找玻璃为 <strong>97.13%</strong>。这是所有器皿合并后的像素分割成绩，不能代表逐件识别或测距精度。</p>
+<div class="scroll"><table><thead><tr><th>全部样本</th><th>交并比</th><th>召回率</th><th>精确率</th><th>平均秒 / 对</th></tr></thead><tbody id="segAll"></tbody></table></div>
+<details><summary>两种模型怎么配合？为什么选 Tiny？</summary>
+<p>Trans4Trans 用多尺度特征为像素分类。原实验把每张图缩放到 512×512，过滤小于 1,000 像素的连通区域。SAM 3 逐块接收粗掩码、选择估计重合度最高的候选，再与原掩码合并和清理边缘。初筛完全漏掉的目标没有单独提示。</p>
+<p>另一组直接向 SAM 3 输入 glass beaker 和 glass，阈值 0.15。这组复用 CV-005-R 保存的检测结果，合并两次提示的所有掩码。原有自动填灰和 SeeClear 使用 Tiny 加 SAM 3 的结果，未用文字提示重跑测距。</p>
+<p>当时拿到的透明分割权重匹配 Tiny。<a href="https://github.com/YumengHe/SeeClear/blob/main/demo/run_trans4trans_single.py">SeeClear 示例</a>默认用 Medium。<a href="https://arxiv.org/pdf/2107.03172#page=5">原论文表 1</a>中 Tiny、Small、Medium 单头模型在 Trans10K-v2 的 mIoU 为 68.63%、74.15%、75.14%，本实验未对比三档。<a href="https://huggingface.co/facebook/sam3">SAM 3 模型说明</a></p></details>
+<div class="row"><h3>四视角分割热图</h3><select id="segMetric" aria-label="分割指标"><option value="iou">交并比</option><option value="recall">召回率</option><option value="precision">精确率</option></select></div>
+<p class="note" id="segScale"></p><div id="smaps" class="maps"></div>
+<h3>左右目对照 <small id="maskAngle"></small></h3><div id="segAngles" class="tabs"></div>
+<p class="note">白色代表玻璃。点击图片放大。交并比衡量预测与真值的重合，召回率表示玻璃像素找回多少，精确率表示检出的像素中多少是真的。每张图等权，计时来自独立批次，含读图与保存结果，不含加载模型。</p>
 <div id="masks" class="pair"></div>
-<div class="scroll"><table><thead><tr><th>图像</th><th>交并比 ↑</th><th>召回率 ↑</th><th>精确率 ↑</th></tr></thead><tbody id="maskStats"></tbody></table></div>
-<p class="note">交并比衡量轮廓重合程度，召回率衡量真实玻璃中被找到的比例。精确率只看检出区域有多少是真的，未检出时无定义。</p></section>
-<section><h2>换一个距离，结果还一样吗？</h2>
+<div class="scroll"><table><thead><tr><th>当前视角</th><th>交并比</th><th>召回率</th><th>精确率</th><th>本对秒数</th></tr></thead><tbody id="maskStats"></tbody></table></div>
+<a href="#overview">回到双目测距热图 ↑</a></section><section><h2>换一个距离，结果还一样吗？</h2>
 <p class="note">按距离汇总所有相机间距与四个视角的平均玻璃达标率。点距离可保留当前相机间距并切换样本。</p>
 <div class="scroll"><table><thead id="grouphead"></thead><tbody id="groupbody"></tbody></table></div>
 </section>
@@ -104,6 +115,7 @@ fetch('../catalog.json').then(r=>r.json()).then(entries=>{
 const [DATA,BATCH]=await Promise.all(['data','batch'].map(n=>fetch(n+'.json').then(r=>r.json())))
 const sweepPhotos={},pendingPhotos={}
 async function picture(id,file){
+ const extra=DATA.find(r=>r.id===id).extra[file];if(extra)return extra
  const k=id.split('_')[0]
  pendingPhotos[k]??=fetch(k+'.json').then(r=>r.json()).then(x=>Object.assign(sweepPhotos,x))
  await pendingPhotos[k]
@@ -194,6 +206,37 @@ $('transform').onchange=draw
 let errorMode=false
 $('cr').onclick=()=>{errorMode=false;draw()}
 $('ce').onclick=()=>{errorMode=true;draw()}
+const models31={t4t:'Trans4Trans Tiny',pred:'Tiny → SAM 3 细化',sam3_text_union:'SAM 3 文字提示'},ks31=Object.keys(models31),sides=['left','right'],label31=['左目','右目']
+const score31=(x,m,v)=>avg(sides,s=>x.seg31[s+'-'+m][v]),duration31=(x,m)=>m==='t4t'?x.time.t4t:m==='pred'?x.time.t4t+x.time.sam:x.time.text
+$('segAll').innerHTML=ks31.map(m=>'<tr><td>'+models31[m]+'</td>'+['iou','recall','precision'].map(v=>'<td>'+pct(avg(DATA,x=>score31(x,m,v)))+'</td>').join('')+'<td>'+sec(avg(DATA,x=>duration31(x,m)))+'</td></tr>').join('')
+const sPick=['pred','sam3_text_union']
+$('segMetric').onchange=draw
+$('segAngles').onclick=e=>{if(e.target.dataset.a!==undefined){angle=+e.target.dataset.a;draw()}}
+function segmentation(r,fig){
+ const v=$('segMetric').value,values=Object.fromEntries(ks31.map(m=>[m,groups.map(g=>avg(g.rows,x=>score31(x,m,v)))])),mx=Math.max(...Object.values(values).flat())
+ $('segScale').textContent='行是拍摄距离（m），列是相机间距（mm）。每格平均四个视角、左右两眼。三种方法共用 0–'+pct(mx)+' 线性色标，越深越好。点击色块联动测距和样本。'
+ $('smaps').replaceChildren()
+ sPick.forEach((m,h)=>{
+ const div=document.createElement('div'),sel=document.createElement('select'),map=document.createElement('div')
+ sel.setAttribute('aria-label','分割方法 '+(h+1))
+ ks31.forEach(k=>sel.add(new Option(models31[k],k)));sel.value=m;sel.onchange=()=>{sPick[h]=sel.value;draw()}
+ map.className='mini';map.innerHTML='<b>%</b>'+B.map(x=>'<span>'+x+'</span>').join('')
+ values[m].forEach((x,i)=>{
+ if(i%6===0)map.insertAdjacentHTML('beforeend','<b>'+groups[i].d+'</b>')
+ const button=document.createElement('button'),t=x/mx
+ button.textContent=f(x);button.style.background='hsl(176,66%,'+(97-82*t)+'%)';button.style.color=t>.58?'white':'#102b41'
+ button.setAttribute('aria-pressed',i===di*6+bi)
+ button.onclick=()=>{di=Math.floor(i/6);bi=i%6;draw()}
+ map.append(button)
+ })
+ div.append(sel,map);$('smaps').append(div)
+ })
+ $('maskAngle').textContent=r.d+' m · '+r.b+' mm · '+deg(angle)
+ $('segAngles').innerHTML=A.map(a=>'<button aria-pressed="'+(angle===a)+'" data-a="'+a+'">'+deg(a)+'</button>').join('')
+ $('masks').innerHTML=['base',...ks31,'gt'].map(k=>sides.map((s,i)=>fig(k==='base'?'base-'+s:s+'-'+k,label31[i]+' · '+(models31[k]||(k==='base'?'原图':'仿真真值')))).join('')).join('')
+ $('maskStats').innerHTML=ks31.map(k=>sides.map((s,i)=>{const a=r.seg31[s+'-'+k];return '<tr><td>'+label31[i]+' · '+models31[k]+'</td><td>'+pct(a.iou)+'</td><td>'+pct(a.recall)+'</td><td>'+pct(a.precision)+'</td>'+(i?'':'<td rowspan="2">'+sec(duration31(r,k))+'</td>')+'</tr>'}).join('')).join('')
+}
+if(location.hash==='#segmentation')requestAnimationFrame(()=>$('segmentation').scrollIntoView())
 function draw(){
  const d=D[di],b=B[bi],rows=group(d,b),r=rows.find(x=>x.angle===angle),k=selected
  const fig=(file,title)=>'<figure><figcaption>'+title+'</figcaption><img role="button" tabindex="0" alt="'+title+'" data-file="'+file+'.png"></figure>'
@@ -244,8 +287,7 @@ function draw(){
   const a=r.arms[m],g=a.glass
   return '<tr class="'+(m===k?'active':'')+'"><td><button data-method="'+m+'">'+names[m]+'</button></td><td>'+pct(g.acc10)+'</td><td>'+f(g.mae)+'</td><td>'+pct(g.bad3)+'</td><td>'+f(a.background.mae)+'</td></tr>'
  }).join('')
- $('masks').innerHTML=['left','right'].map((s,i)=>{const t=i?'右目':'左目';return fig(s+'-pred',t+' · 自动预测')+fig(s+'-gt',t+' · 仿真真值')}).join('')
- $('maskStats').innerHTML=r.masks.map((m,i)=>'<tr><td>'+(i?'右目':'左目')+'</td><td>'+pct(m.iou)+'</td><td>'+pct(m.recall)+'</td><td>'+(m.detected?pct(m.precision):'未检出')+'</td></tr>').join('')
+ segmentation(r,fig)
  loadPictures(r)
 }
 for(const id of ['angles','byAngle'])$(id).onclick=e=>{

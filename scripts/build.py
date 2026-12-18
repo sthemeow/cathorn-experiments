@@ -17,7 +17,7 @@ for e in catalog:
         if len(records) != 168 or len(groups) != 42:
             raise ValueError("Incomplete sweep")
         assets.update("sweep/" + g + ".json" for g in groups)
-        assets.update("sweep/" + n for n in ("data.json","batch.json","depths.csv","masks.csv","performance.csv"))
+        assets.update("sweep/" + n for n in ("data.json","batch.json","depths.csv","masks.csv","performance.csv","segmentation.csv"))
     if e.get("viewer") == "grid":
         assets.update(f"grid/grid_{i:04}.json" for i in range(16))
         assets.update("grid/" + n for n in ("data.json","depths.csv","masks.csv"))
