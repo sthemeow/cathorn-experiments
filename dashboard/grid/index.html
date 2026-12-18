@@ -24,8 +24,15 @@ summary{cursor:pointer;font-weight:600}details p{font-size:14px;color:#495f73}ma
 @media(max-width:1080px){.layout{grid-template-columns:285px minmax(0,1fr);gap:12px}aside,section{padding:14px}.trio{grid-template-columns:1fr 1fr}.trio figure:last-child{grid-column:1/-1;width:80%;margin:auto}}
 @media(max-width:810px){main,nav{padding:0 6px}.layout{display:block}aside{position:static;max-height:none;margin-bottom:12px;overflow:visible;background:none;border:0;padding:0;display:contents}.controls{position:sticky;top:0;z-index:2;display:grid;grid-template-columns:1fr 1fr;gap:16px;background:white;padding:9px 13px 1px;border:1px solid #dce6ed;border-radius:10px;box-shadow:0 2px 8px #1232}.heat{background:white;margin:10px 0;padding:15px;border-radius:10px}.ticks{margin-bottom:3px}aside hr{display:none}output{font-size:15px}.controls .row{gap:3px}label{font-size:13px}nav{font-size:14px}nav span{font-size:11px}.tabs{gap:4px}.tabs button{padding:6px;font-size:12px}.trio figure:last-child{width:100%}figcaption{font-size:12px}#score{font-size:20px}}
 dialog{width:min(90vw,1000px);border:0;border-radius:14px;padding:14px;color:inherit}dialog::backdrop{background:#101d33cc}dialog img{max-height:75vh;object-fit:contain;background:white;margin-top:8px}figure img{cursor:zoom-in}figure img:focus-visible{outline:3px solid royalblue}
+
+/* Shared experiment navigation */
+body>header{background:#102b41;color:white}
+body>header>nav{width:100%;max-width:1360px;margin:auto;height:60px;min-height:60px;padding:0 clamp(12px,3vw,32px);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap}
+body>header>nav>a{font:500 14px/20px system-ui,sans-serif;white-space:nowrap;color:white;text-decoration:none}
+body>header>nav>a:hover{text-decoration:underline}
+body>header>nav>#switch{display:block;box-sizing:border-box;min-width:0;width:min(60%,335px);max-width:none;margin:0;height:36px;padding:0 8px;border:1px solid #c7d5df;border-radius:7px;background-color:white;color:#18344c;font:400 14px/1.4 system-ui,sans-serif;text-overflow:ellipsis}
 </style></head>
-<body><header><nav><a style="color:white" href="../?library">← 返回实验库</a><select id="switch" style="color:#18344c;max-width:58%;min-width:0" aria-label="切换实验"><option>CV-003</option></select></nav></header>
+<body><header><nav><a href="../?library">← 返回实验库</a><select id="switch" aria-label="切换实验"></select></nav></header>
 <main><h1>拍摄距离和相机间距如何影响玻璃测距？</h1><p id="summary"></p>
 <div class="layout"><aside>
 <div class="controls">

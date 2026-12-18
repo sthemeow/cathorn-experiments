@@ -1,3 +1,4 @@
+from catalog_order import ordered
 from pathlib import Path
 import json, shutil, csv, base64, gzip
 import numpy as np
@@ -164,4 +165,4 @@ e = dict(
     metrics=c[0]["metrics"][:4] + [["背景平均绝对误差", "mm", False]],
     rows=rows([o["id"] for o in samples])[:3],
 )
-(d / "catalog.json").write_text(json.dumps([e, *c], ensure_ascii=False, indent=1))
+(d / "catalog.json").write_text(json.dumps(ordered([e, *c]), ensure_ascii=False, indent=1))

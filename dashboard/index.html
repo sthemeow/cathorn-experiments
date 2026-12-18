@@ -29,8 +29,15 @@ button,select,input{font:inherit;border:1px solid #d7dfe9;color:inherit;backgrou
 @media(max-width:580px){.phases{grid-template-columns:1fr;gap:6px}}
 #whole a{color:#175398}#whole p{font-size:14px}#whole .tools{flex-wrap:wrap}#whole select{max-width:100%}.cupLayout{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:16px;margin-top:12px}.cupLayout>div{min-width:0}#cupMap{width:100%;max-height:245px;object-fit:contain}#cupDetail td,#cupDetail th{padding:8px}
 @media(max-width:1030px){.cupLayout{grid-template-columns:100%}}
+
+/* Shared experiment navigation */
+body>header{background:#102b41;color:white}
+body>header>nav{width:100%;max-width:1360px;margin:auto;height:60px;min-height:60px;padding:0 clamp(12px,3vw,32px);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap}
+body>header>nav>a{font:500 14px/20px system-ui,sans-serif;white-space:nowrap;color:white;text-decoration:none}
+body>header>nav>a:hover{text-decoration:underline}
+body>header>nav>#switch{display:block;box-sizing:border-box;min-width:0;width:min(60%,335px);max-width:none;margin:0;height:36px;padding:0 8px;border:1px solid #c7d5df;border-radius:7px;background-color:white;color:#18344c;font:400 14px/1.4 system-ui,sans-serif;text-overflow:ellipsis}
 </style></head><body>
-<header><nav><div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 9L16 2L29 9L16 16Z" fill="#79ecdb"/><path d="M3 15L16 22L29 15M3 21L16 28L29 21" fill="none" stroke="#82aaff" stroke-width="3"/></svg>Cathorn <span style="color:#a7bfdc">Experiments</span></div><small>实验工作台</small><button id="home">▦　实验库</button></nav></header>
+<header id="topbar"></header>
 <main><div id="app">正在载入实验目录…</div><p id="issue" role="alert"></p><footer>Cathorn Experiments　·　数据快照</footer></main>
 <script>
 const $=id=>document.getElementById(id), app=$('app'), colors=['#788faa','#078579','#4269df','#9f60ba','#b56c32']
@@ -39,6 +46,8 @@ const opts=(arr,id)=>arr.map((v,i)=>'<option value="'+i+'" '+(i===id?'selected':
 const fmt=(n,u)=>n.toFixed(2)+(u==='%'?'%':' '+esc(u))
 let catalog,exp,metric,v,method,seed,mode,x,y,arr,version=0
 function library(){
+ $('topbar').innerHTML=`<nav><div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 9L16 2L29 9L16 16Z" fill="#79ecdb"/><path d="M3 15L16 22L29 15M3 21L16 28L29 21" fill="none" stroke="#82aaff" stroke-width="3"/></svg>Cathorn <span style="color:#a7bfdc">Experiments</span></div><small>实验工作台</small><button id="home">▦　实验库</button></nav>`
+ $('home').onclick=library
  version++;$('issue').textContent=''
  app.innerHTML='<div class="intro"><h1>实验库</h1><small>按项目、实验名称或编号查找分析</small></div><input class="search" id="search" placeholder="搜索实验…" aria-label="搜索实验"><div id="entries"></div>'
  function list(){
@@ -47,15 +56,24 @@ function library(){
  document.querySelectorAll('.entry').forEach(b=>b.onclick=()=>openExp(+b.dataset.i))}
  $('search').oninput=list;list();window.scrollTo(0,0)
 }
+function route(i){
+ const x=catalog[i]
+ if(x.viewer==='lab')location.replace('lab.html?'+(x.id==='CV-007'?'depth':'mask'))
+ else if(['grid','sweep','rimgrid','size'].includes(x.viewer))location.replace(x.viewer+'/index.html')
+ else openExp(i)
+}
 function openExp(i){
- if(catalog[i].viewer==='lab'){location.replace('lab.html?'+(catalog[i].id==='CV-007'?'depth':'mask'));return}
+ if(catalog[i].viewer==='lab'){location.href='lab.html?'+(catalog[i].id==='CV-007'?'depth':'mask');return}
  if(['grid','sweep','rimgrid','size'].includes(catalog[i].viewer)){location.href=catalog[i].viewer+'/index.html';return}
+ $('topbar').innerHTML='<nav><a href="./?library" id="home">← 返回实验库</a><select id="switch" aria-label="切换实验">'+opts(catalog.map(t=>t.id+' · '+t.kind),i)+'</select></nav>'
+ history.replaceState(null,'','?experiment='+encodeURIComponent(catalog[i].id))
+ window.onpageshow=()=>{$('switch').value=String(i)}
  version++;exp=catalog[i];metric=exp.metric||0;let e=exp;$('issue').textContent=''
- app.innerHTML='<div class="intro line"><div><div class="tools"><span class="tag">'+esc(e.kind)+'</span><small class="mono">'+esc(e.id+' / '+e.project)+'</small></div><h1>'+esc(e.title)+'</h1><small>'+esc(e.scope+'　·　'+e.date)+'</small></div><select id="switch" aria-label="切换实验">'+opts(catalog.map(t=>t.id+' · '+t.kind),i)+'</select></div>'+
+ app.innerHTML='<div class="intro line"><div><div class="tools"><span class="tag">'+esc(e.kind)+'</span><small class="mono">'+esc(e.id+' / '+e.project)+'</small></div><h1>'+esc(e.title)+'</h1><small>'+esc(e.scope+'　·　'+e.date)+'</small></div></div>'+
  '<section class="hero"><div class="insight"><div class="green">●　实验结论</div><h2>'+esc(e.summary)+'</h2><p>'+esc(e.description)+'</p></div><div><div class="line"><select id="metric" aria-label="比较指标">'+opts(e.metrics.map(m=>m[0]),metric)+'</select><small id="direction"></small></div><div id="bars"></div></div></section>'+
  '<details><summary>全部指标与实验设置</summary><div id="stats" class="scroll"></div><p>'+esc(e.notes)+'</p></details><div id="viewer"></div>'
  $('switch').onchange=()=>openExp(+$('switch').value);$('metric').onchange=()=>{metric=+$('metric').value;bars()};bars()
- if(e.viewer==='rim'){rim(e);explainRim(e);if(catalog[0].surface)wholeCup({...e,surface:catalog[0].surface})}
+ if(e.viewer==='rim'){rim(e);explainRim(e);const surface=catalog.find(x=>x.id==='CV-005')?.surface;if(surface)wholeCup({...e,surface})}
  if(e.series)chart()
  if(e.samples?.length && e.viewer==='stereo')stereo()
  if(e.samples?.length && e.viewer!=='stereo') gallery()
@@ -321,5 +339,5 @@ function inspect(){
  return '<div><small>'+exp.rows[k].name+' · 预测</small><b>'+(d*1000).toFixed(1)+' mm</b><br><span style="color:'+(ok&&err>10?'#ffbf87':'#80e7d7')+'">'+(ok?'误差 '+err.toFixed(1)+' mm':'—')+'</span></div>'
  }).join('')
 }
-fetch('catalog.json').then(r=>r.json()).then(c=>{catalog=c;$('home').onclick=library;const query=new URLSearchParams(location.search);query.has('library')?library():openExp(Math.max(0,catalog.findIndex(x=>x.id===query.get('experiment'))))}).catch(()=>app.textContent='实验目录载入失败，请刷新重试。')
+fetch('catalog.json').then(r=>r.json()).then(c=>{catalog=c;const query=new URLSearchParams(location.search);query.has('library')?library():route(Math.max(0,catalog.findIndex(x=>x.id===query.get('experiment'))))}).catch(()=>app.textContent='实验目录载入失败，请刷新重试。')
 </script></body></html>

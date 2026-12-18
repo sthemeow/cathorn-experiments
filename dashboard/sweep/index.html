@@ -49,8 +49,15 @@ tfoot td{font-weight:650;background:#eff6f9}#dt,#bt{gap:1px}
 @media(min-width:950px){.mini button{font-size:14px;padding:9px 0}.mini{gap:5px}}
 #smaps select{margin:10px 0;max-width:100%}#segmentation{scroll-margin-top:10px}
 @media(max-width:740px){#smaps{grid-template-columns:1fr}#smaps button{font-size:10px}}
+
+/* Shared experiment navigation */
+body>header{background:#102b41;color:white}
+body>header>nav{width:100%;max-width:1360px;margin:auto;height:60px;min-height:60px;padding:0 clamp(12px,3vw,32px);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap}
+body>header>nav>a{font:500 14px/20px system-ui,sans-serif;white-space:nowrap;color:white;text-decoration:none}
+body>header>nav>a:hover{text-decoration:underline}
+body>header>nav>#switch{display:block;box-sizing:border-box;min-width:0;width:min(60%,335px);max-width:none;margin:0;height:36px;padding:0 8px;border:1px solid #c7d5df;border-radius:7px;background-color:white;color:#18344c;font:400 14px/1.4 system-ui,sans-serif;text-overflow:ellipsis}
 </style></head>
-<body><header><nav><a style="color:white" href="../?library">← 返回实验库</a><select id="switch" style="color:#18344c;max-width:58%;min-width:0" aria-label="切换实验"><option>CV-004</option></select></nav></header>
+<body><header><nav><a href="../?library">← 返回实验库</a><select id="switch" aria-label="切换实验"></select></nav></header>
 <main><h1>拍摄距离和相机间距如何影响玻璃测距？</h1><p id="summary"></p><p id="context" class="note">每组均测四个视角。SeeClear 采用合并掩码，未按论文逐件生成。<a href="#segmentation" id="jumpSeg">比较三种玻璃分割方法 ↓</a>　<a href="#performance" id="speedlink"></a></p>
 <section id="overview">
 <div class="row"><h2>测距方法对比</h2><div class="tabs" style="margin:0"><button id="cr">达标率 ↑</button><button id="ce">平均绝对误差 ↓</button><select id="transform" aria-label="误差色标"><option value="log">对数色标</option><option value="linear">线性色标</option></select></div></div>

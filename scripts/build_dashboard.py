@@ -1,3 +1,4 @@
+from catalog_order import ordered
 from pathlib import Path
 import csv, json, shutil, gzip, base64, sys
 import numpy as np
@@ -103,4 +104,4 @@ b = dict(
     ),
     notes="复用 CV-001 的四对立体图。每行对应一次 SeeClear 随机种子，模型、相机和样本完全相同。视差误差超过 3 px 或无效即计错。深度达标阈值为 10 mm。",
 )
-(dest / "catalog.json").write_text(json.dumps([a, b], ensure_ascii=False, indent=2))
+(dest / "catalog.json").write_text(json.dumps(ordered([a, b]), ensure_ascii=False, indent=2))

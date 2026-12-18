@@ -7,8 +7,15 @@ main{padding-bottom:36px}h1{font-size:clamp(22px,3vw,32px);margin:20px 0 3px}h2{
 .conclusion{font-size:16px;font-weight:600;margin-top:12px}strong{color:#007466}.scroll{overflow:auto;margin:10px 0}table{border-collapse:collapse;text-align:right;width:100%;font-size:14px;white-space:nowrap}td,th{padding:8px;border-bottom:1px solid #dfebf2}th{background:#eef5f8;font-weight:600}th:first-child,td:first-child{position:sticky;left:0;text-align:left;background:white}tr.on td{background:#e6f7f3}tr:hover td{background:#edf6fd}
 .map{display:grid;grid-template-columns:40px repeat(6,1fr);gap:5px;margin:10px 0;text-align:center;font-size:13px;align-items:center}.map button{font-size:14px;font-weight:650;padding:10px 0;border:0}.map button[aria-pressed=true]{outline:2px solid #2b63cf;outline-offset:1px}.grid select{width:100%;margin-top:10px}.tabs{margin:9px 0}.tabs button[aria-pressed=true]{background:#155370;color:white}label{display:block}input{width:100%;accent-color:#087c70}figure{margin:0}img,canvas{display:block;width:100%;aspect-ratio:5/3;border-radius:8px;cursor:zoom-in}figcaption{margin:4px 0;font-weight:600}.frame{min-width:0}.frame h3{margin:8px 0;font-size:16px}dialog{border:none;border-radius:12px;width:min(1100px,96vw);padding:15px}dialog::backdrop{background:#0b233ac9}dialog canvas{max-height:80vh;object-fit:contain}#failure{color:#b23823}.ramp{display:inline-block;background:linear-gradient(90deg,#f2faf8,#0a493f);width:85px;height:9px;margin:0 6px}
 @media(max-width:760px){nav,main{padding:0 3px}section,details{padding:12px}#steps,.grid{grid-template-columns:1fr;gap:8px}.map{grid-template-columns:27px repeat(6,1fr);gap:3px;font-size:11px}.map button{font-size:11px;min-width:0;padding:9px 0}td,th{padding:6px;font-size:12px}#steps div{padding:8px}nav select{font-size:12px}}
+
+/* Shared experiment navigation */
+body>header{background:#102b41;color:white}
+body>header>nav{width:100%;max-width:1360px;margin:auto;height:60px;min-height:60px;padding:0 clamp(12px,3vw,32px);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap}
+body>header>nav>a{font:500 14px/20px system-ui,sans-serif;white-space:nowrap;color:white;text-decoration:none}
+body>header>nav>a:hover{text-decoration:underline}
+body>header>nav>#switch{display:block;box-sizing:border-box;min-width:0;width:min(60%,335px);max-width:none;margin:0;height:36px;padding:0 8px;border:1px solid #c7d5df;border-radius:7px;background-color:white;color:#18344c;font:400 14px/1.4 system-ui,sans-serif;text-overflow:ellipsis}
 </style></head>
-<body><header><nav><a href="./?library">← 实验库</a><select aria-label="切换实验" id="switch"></select></nav></header><main>
+<body><header><nav><a href="./?library">← 返回实验库</a><select id="switch" aria-label="切换实验"></select></nav></header><main>
 <h1 id="title"></h1><div id="scope" class="note"></div><p id="failure"></p>
 <section><h2>测试方法</h2><div id="steps"></div><details open><summary>模型、设置与评分口径</summary><div id="recipe"></div></details><h2>实验结论</h2><p class="conclusion" id="result"></p><p class="note" id="limit"></p></section>
 <section><div class="row"><h2 id="overview">全部方法</h2><a id="csv">下载明细 CSV</a></div><div class="scroll" id="totals"></div><p class="note" id="foot"></p><div id="subset"></div></section>
@@ -25,7 +32,7 @@ window.addEventListener('unhandledrejection',e=>$('failure').textContent='数据
 const [catalog,meta]=await Promise.all([load('catalog.json'),load('sweep/batch.json')])
 const depth=location.search.includes('depth'),code=depth?'CV-007':'CV-006',item=catalog.find(x=>x.id===code),test=meta[code]
 catalog.forEach(e=>$('switch').add(new Option(e.id+' · '+e.kind,e.id)))
-$('switch').value=code;$('switch').onchange=()=>location.href='./?experiment='+$('switch').value
+window.addEventListener('pageshow',()=>$('switch').value=code);$('switch').value=code;$('switch').onchange=()=>location.href='./?experiment='+$('switch').value
 $('title').textContent=code+' · '+item.title;$('scope').textContent=item.scope+' · '+item.date
 const {steps,notes,conclusion,limits,timing,labels,csv}=test
 $('steps').innerHTML=steps.map(([h,t],i)=>'<div><b>0'+(i+1)+'　'+h+'</b>'+t+'</div>').join('')

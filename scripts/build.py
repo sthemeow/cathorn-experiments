@@ -1,6 +1,7 @@
 """Assemble a static site from the checked-out UI and a private data directory."""
 
 from pathlib import Path
+from catalog_order import ordered
 import json, sys, subprocess, shutil, hashlib
 
 root = Path(__file__).resolve().parents[1]
@@ -9,6 +10,8 @@ dest = Path(sys.argv[2]).resolve()
 catalog = json.loads((data / "catalog.json").read_text())
 if not catalog or len(set(e["id"] for e in catalog)) != len(catalog):
     raise ValueError("Empty catalog or duplicate experiment id")
+if catalog != ordered(catalog):
+    raise ValueError("Catalog must use descending experiment numbers, main before branches")
 assets = {"catalog.json"}
 for e in catalog:
     if e.get("viewer") == "lab":
