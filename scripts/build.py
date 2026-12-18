@@ -11,6 +11,13 @@ if not catalog or len(set(e["id"] for e in catalog)) != len(catalog):
     raise ValueError("Empty catalog or duplicate experiment id")
 assets = {"catalog.json"}
 for e in catalog:
+    if e.get("viewer") == "sweep":
+        records = json.loads((data / "sweep/data.json").read_text())
+        groups = {r["id"].split("_")[0] for r in records}
+        if len(records) != 168 or len(groups) != 42:
+            raise ValueError("Incomplete sweep")
+        assets.update("sweep/" + g + ".json" for g in groups)
+        assets.update("sweep/" + n for n in ("data.json","batch.json","depths.csv","masks.csv","performance.csv"))
     for row in e["rows"]:
         if len(e["metrics"]) != len(row["values"]):
             raise ValueError("Metric count mismatch")
@@ -56,9 +63,13 @@ shutil.copyfile(root / "dashboard/index.html", dest / "index.html")
 for a in sorted(assets):
     (dest / a).parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(data / a, dest / a)
+pages = {"index.html"}
+if "sweep/data.json" in assets:
+    pages.add("sweep/index.html")
+    shutil.copyfile(root / "dashboard/sweep/index.html",dest / "sweep/index.html")
 files = {
     a: hashlib.sha256((dest / a).read_bytes()).hexdigest()
-    for a in sorted(assets | {"index.html"})
+    for a in sorted(assets | pages)
 }
 (dest / "release.json").write_text(
     json.dumps({"commit": rev, "sha256": files}, indent=2)

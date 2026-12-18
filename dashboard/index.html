@@ -48,6 +48,7 @@ function library(){
  $('search').oninput=list;list();window.scrollTo(0,0)
 }
 function openExp(i){
+ if(catalog[i].viewer==='sweep'){location.href='sweep/index.html';return}
  version++;exp=catalog[i];metric=exp.metric||0;let e=exp;$('issue').textContent=''
  app.innerHTML='<div class="intro line"><div><div class="tools"><span class="tag">'+esc(e.kind)+'</span><small class="mono">'+esc(e.id+' / '+e.project)+'</small></div><h1>'+esc(e.title)+'</h1><small>'+esc(e.scope+'　·　'+e.date)+'</small></div><select id="switch" aria-label="切换实验">'+opts(catalog.map(t=>t.id+' · '+t.kind),i)+'</select></div>'+
  '<section class="hero"><div class="insight"><div class="green">●　实验结论</div><h2>'+esc(e.summary)+'</h2><p>'+esc(e.description)+'</p></div><div><div class="line"><select id="metric" aria-label="比较指标">'+opts(e.metrics.map(m=>m[0]),metric)+'</select><small id="direction"></small></div><div id="bars"></div></div></section>'+
@@ -319,5 +320,5 @@ function inspect(){
  return '<div><small>'+exp.rows[k].name+' · 预测</small><b>'+(d*1000).toFixed(1)+' mm</b><br><span style="color:'+(ok&&err>10?'#ffbf87':'#80e7d7')+'">'+(ok?'误差 '+err.toFixed(1)+' mm':'—')+'</span></div>'
  }).join('')
 }
-fetch('catalog.json').then(r=>r.json()).then(c=>{catalog=c;$('home').onclick=library;openExp(0)}).catch(()=>app.textContent='实验目录载入失败，请刷新重试。')
+fetch('catalog.json').then(r=>r.json()).then(c=>{catalog=c;$('home').onclick=library;location.search.includes("library")?library():openExp(0)}).catch(()=>app.textContent='实验目录载入失败，请刷新重试。')
 </script></body></html>

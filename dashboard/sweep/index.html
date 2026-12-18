@@ -1,0 +1,256 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CV-004 · 001 四视角测距与性能</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif;color:#162e44;background:#f2f5f8;font-variant-numeric:tabular-nums}
+header{background:#102b41;color:white}nav,main{width:min(96%,1500px);margin:auto;padding:0 14px}nav,.row,.ticks,.tabs{display:flex;align-items:center;justify-content:space-between;gap:8px}nav{height:58px;font-size:17px}nav span{font-size:13px;color:#bad6e6}nav b:before{content:"◈";color:#62e2c8;margin-right:10px}
+h1,h2,p,figure{margin:0}h1{font-size:clamp(22px,2vw,31px);margin:24px 0 6px}h2{font-size:18px}small,figcaption,.note{font-size:13px;color:#53697d}p{margin-top:8px}#summary{max-width:1060px;margin-bottom:20px}
+.layout{display:grid;grid-template-columns:360px minmax(0,1fr);gap:18px;align-items:start}
+aside{position:sticky;top:12px;max-height:calc(100dvh - 24px);overflow:auto}
+aside,section,details{background:white;border:1px solid #dce6ed;border-radius:14px;padding:20px}section,details{margin-bottom:16px}
+label{font-weight:600;font-size:14px}output,#score,strong{color:#007968;font-weight:700}output{font-size:18px}
+input{width:100%;margin:6px 0 0;cursor:pointer;accent-color:#007d70}.ticks{margin:0 -4px 12px}
+button,select{background:white;border:1px solid #cfdbe4;border-radius:7px;color:inherit;padding:7px 10px;font:inherit;font-size:14px;cursor:pointer}
+button:hover,select:hover{border-color:#047768}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #4288ee}
+.ticks button{padding:0 4px;font-size:12px;border:none;color:#45617b}.ticks button:hover{text-decoration:underline}
+hr{margin:16px 0;border:none;border-top:1px solid #dde7ed}
+#matrix{display:grid;grid-template-columns:35px repeat(4,minmax(0,1fr));gap:5px;text-align:center;align-items:center;font-size:12px;margin:14px 0;color:#45617b}
+#matrix button{padding:10px 0;border:0;font-size:13px;font-weight:600}#matrix button[aria-pressed=true]{outline:2px solid #1f58d1;outline-offset:1px}
+#matrix button:hover{box-shadow:inset 0 0 0 2px #1f58d1}
+.tabs,.row{flex-wrap:wrap}.tabs{justify-content:flex-start;margin:14px 0}.tabs button[aria-pressed=true]{background:#164f84;color:white;border-color:#164f84}
+.trio,.pair{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.pair{grid-template-columns:1fr 1fr}img{width:100%;display:block;aspect-ratio:5/3;background:#e7eef4;border-radius:7px}figcaption{margin:5px 0;font-weight:600}
+#score{font-size:24px}.legend{display:inline-block;width:80px;background:linear-gradient(90deg,black,red);height:9px;border-radius:3px;margin:0 5px}
+.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:right;font-size:14px;margin:12px 0}th,td{padding:9px;border-bottom:1px solid #e1e9f0}th{font-size:13px;font-weight:500;color:#4f6376;background:#f1f6fa}td:first-child,th:first-child{text-align:left}tr.active{color:#085b55;background:#e4f7f2;font-weight:600}td button{background:none;border:0;padding:0;color:inherit;font-weight:inherit}td button:hover{text-decoration:underline}
+summary{cursor:pointer;font-weight:600}details p{font-size:14px;color:#495f73}main{padding-bottom:36px}
+@media(max-width:1080px){.layout{grid-template-columns:325px minmax(0,1fr);gap:12px}aside,section{padding:14px}.trio{grid-template-columns:1fr 1fr}.trio figure:last-child{grid-column:1/-1;width:80%;margin:auto}}
+@media(max-width:810px){main,nav{padding:0 6px}.layout{display:block}aside{position:static;max-height:none;margin-bottom:12px;overflow:visible;background:none;border:0;padding:0;display:contents}.controls{position:sticky;top:0;z-index:2;display:grid;grid-template-columns:1fr 1fr;gap:16px;background:white;padding:9px 13px 1px;border:1px solid #dce6ed;border-radius:10px;box-shadow:0 2px 8px #1232}.heat{background:white;margin:10px 0;padding:15px;border-radius:10px}.ticks{margin-bottom:3px}aside hr{display:none}output{font-size:15px}.controls .row{gap:3px}label{font-size:13px}nav{font-size:14px}nav span{font-size:11px}.tabs{gap:4px}.tabs button{padding:6px;font-size:12px}.trio figure:last-child{width:100%}figcaption{font-size:12px}#score{font-size:20px}}
+dialog{width:min(90vw,1000px);border:0;border-radius:14px;padding:14px;color:inherit}dialog::backdrop{background:#101d33cc}dialog img{max-height:75vh;object-fit:contain;background:white;margin-top:8px}figure img{cursor:zoom-in}figure img:focus-visible{outline:3px solid royalblue}
+
+#angles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:10px 0}
+#angles button{padding:7px 1px}#angles button span{display:block;font-size:15px;font-weight:650}
+#performance{scroll-margin-top:115px}.timing{font-size:13px;border-left:3px solid #158877;background:#eef7f5;padding:9px 12px;margin:10px 0;color:#254458}
+#summary{margin-bottom:8px}#context{margin-bottom:16px}a{color:#155c93}
+#viewtitle{margin-top:18px;padding-top:14px;border-top:1px solid #dde7ed}
+#loadError{color:#ac342b}figcaption{min-height:20px}
+@media(max-width:810px){.controls{padding:8px 9px;gap:8px}.ticks button{padding:0;font-size:11px}#angles button span{font-size:12px}#matrix{gap:3px}#matrix button{font-size:11px}.heat{padding:10px}.row output{font-size:13px}}
+tfoot td{font-weight:650;background:#eff6f9}#dt,#bt{gap:1px}
+@media(max-width:410px){.controls{grid-template-columns:repeat(2,minmax(0,1fr));padding:7px 10px}.controls .ticks button{font-size:10px}.controls .row{gap:2px;font-size:12px}#matrix button{letter-spacing:-.35px}}
+
+.maps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.mini{display:grid;grid-template-columns:24px repeat(6,minmax(0,1fr));gap:3px;text-align:center;font-size:12px;align-items:center;margin-top:6px}
+.mini button{padding:6px 0;border:0;border-radius:4px;font-size:12px;letter-spacing:-.3px}
+.mini button[aria-pressed=true]{outline:2px solid #2163ff;outline-offset:0}
+.mini button:hover{outline:2px solid #121b36}
+#overview h3{font-size:15px;margin:16px 0 6px}
+#overview .ticks{max-width:520px;margin:0}
+#overview .ramp{max-width:520px;height:10px;border-radius:3px;margin:5px 0}
+#overview{padding:16px}
+#real{margin-top:16px}#real select{font-weight:600;margin-bottom:6px}
+@media(max-width:740px){#real{grid-template-columns:1fr}}
+@media(min-width:950px){.mini button{font-size:14px;padding:9px 0}.mini{gap:5px}}
+</style></head>
+<body><header><nav><a style="color:white" href="../?library">← 返回实验库</a><span>CV-004 · 001</span></nav></header>
+<main><h1>拍摄距离和相机间距如何影响玻璃测距？</h1><p id="summary"></p><p id="context" class="note">每组均测四个视角。SeeClear 采用合并掩码，未按论文逐件生成。<a href="#performance" id="speedlink"></a></p>
+<section id="overview">
+<div class="row"><h2>测距方法对比</h2><div class="tabs" style="margin:0"><button id="cr">达标率 ↑</button><button id="ce">平均绝对误差 ↓</button><select id="transform" aria-label="误差色标"><option value="log">对数色标</option><option value="linear">线性色标</option></select></div></div>
+<p class="note">行是拍摄距离（m），列是相机间距（mm）。每格为四个视角的均值，颜色越深越好。点击任意格查看下方详情。</p>
+<p class="note" id="explain"></p><div class="ramp"></div><div class="ticks note" id="marks"></div>
+<div class="maps" id="real"></div>
+</section>
+<div>
+<div style="min-width:0">
+<section><div class="row"><h2 id="config"></h2><span id="score" aria-live="polite"></span></div>
+<div class="tabs" id="tabs"></div><div class="note" id="angleHint"></div>
+<div class="tabs" id="angles"></div>
+<div class="scroll"><table><thead><tr><th>视角</th><th>玻璃达标率 ↑</th><th>玻璃平均绝对<br>误差 mm ↓</th><th>视差错误率 ↓</th><th>本流程耗时 s</th></tr></thead><tbody id="byAngle"></tbody><tfoot id="fourMean"></tfoot></table></div>
+<div class="row" id="viewtitle"><h2 id="eye"></h2><span class="note" id="calib"></span></div>
+<div id="loadError" role="alert"></div>
+<div class="trio" id="photos"></div>
+<p class="note">点击图片放大。左目玻璃深度绝对误差　0<i class="legend"></i>≥ 30 mm　灰色区域不参与玻璃评分。</p>
+<div class="scroll"><table><thead><tr><th>测距输入</th><th>达标率 ↑</th><th>玻璃平均绝对<br>误差 mm ↓</th><th>玻璃视差<br>错误率 ↓</th><th>背景平均绝对<br>误差 mm ↓</th></tr></thead><tbody id="stats"></tbody></table></div>
+<p class="note">达标率指玻璃深度误差 ≤ 10 mm 的像素占比。视差错误率统计误差 > 3 px 的比例。最后两行额外使用仿真真值轮廓，仅作辅助对照。</p></section>
+<section><h2>自动分割找到了多少玻璃？<small id="maskAngle"></small></h2><p class="note">白色代表玻璃。自动填灰与自动 SeeClear 共用同一组预测掩码。</p>
+<div id="masks" class="pair"></div>
+<div class="scroll"><table><thead><tr><th>图像</th><th>交并比 ↑</th><th>召回率 ↑</th><th>精确率 ↑</th></tr></thead><tbody id="maskStats"></tbody></table></div>
+<p class="note">交并比衡量轮廓重合程度，召回率衡量真实玻璃中被找到的比例。精确率只看检出区域有多少是真的，未检出时无定义。</p></section>
+<section><h2>换一个距离，结果还一样吗？</h2>
+<p class="note">按距离汇总所有相机间距与四个视角的平均玻璃达标率。点距离可保留当前相机间距并切换样本。</p>
+<div class="scroll"><table><thead id="grouphead"></thead><tbody id="groupbody"></tbody></table></div>
+</section>
+<section id="performance"><h2>流程效率 · Performance</h2>
+<p class="note">单张 NVIDIA RTX 3090，分两批（100 对和 68 对）串行推理。扩展样本的 CPU 渲染与首批部分推理重叠，耗时可能受影响。每对图含左、右两张。逐对耗时包含图像读写与 GPU 同步，排除模型加载，保留首次推理开销。流程耗时为各阶段逐对耗时之和，吞吐量按总对数除以累计流程耗时计算。</p>
+<div id="overall" class="timing"></div><p class="note" id="spread"></p><div class="scroll"><table><thead><tr><th>测距流程</th><th>均值 s/对</th><th>中位数 s/对</th><th>P95 s/对</th><th>吞吐量 对/s</th><th>含启动整批 s</th></tr></thead><tbody id="perf"></tbody></table></div>
+<div class="row"><b>分阶段耗时</b><small id="timingSelection"></small></div>
+<div class="scroll"><table><thead><tr><th>阶段</th><th>当前视角 s</th><th>本组均值 s/对</th><th>全部均值 s/对</th><th>含启动整批 s</th></tr></thead><tbody id="stages"></tbody></table></div>
+<p class="note">P95 表示至少 95% 的样本在该时间内完成。深色行对应所选流程。整批耗时按流程汇总两批数据，包含两次启动和加载。多条流程会复用分割结果，整批时长不可跨流程相加。仿真渲染和评分不计入推理耗时。</p></section><details open><summary>实验设置与解释范围</summary>
+<p>LabUtopia 001 局部场景由 Mitsuba 渲染，分辨率 640 × 384。拍摄距离从两个相机光心的中点量到器皿组参考点。相机间距是两个光心之间的直线距离，专业上叫“基线长度”。每个角度下相机沿固定方向移动，焦距按距离等比调整，使参考平面的成像尺度保持一致。局部场景没有房间围墙，5 m 结果未验证真实房间的安装空间。</p>
+<p>参考点视差 = 焦距 × 相机间距 ÷ 拍摄距离。相机间距固定时，参考点视差保持不变，但相同像素误差在远处对应更大的深度误差。不同玻璃表面到相机的距离会有差异。</p>
+<p>三种自动流程均以双目 RGB 为输入，统一用 FoundationStereo 测距。自动掩码来自 Trans4Trans Tiny 和 SAM 3，测距使用 FoundationStereo ViT-Small，SeeClear 固定种子 42。各组四个视角等权平均，再对参数组合等权平均。角度变化体现视角差异，未重复测试同一视角的随机波动。结果仅适用于本次布置。报告中的照片使用 WebP 压缩预览，推理使用原始 PNG。</p><p><a href="performance.csv" download>逐对耗时 CSV（秒）</a>　<a href="batch.json" download>含启动整批耗时 JSON</a>　<a href="depths.csv" download>测距 CSV</a>　<a href="masks.csv" download>分割 CSV</a></p></details>
+</div></div><p><a href="depths.csv">测距 CSV</a> · <a href="masks.csv">分割 CSV</a> · <a href="performance.csv">耗时 CSV</a></p></main>
+<dialog id="zoom"><div class="row"><b id="zoomTitle"></b><button onclick="this.closest('dialog').close()">关闭</button></div><img alt="" id="zoomImage"></dialog>
+
+<script type="module">
+const [DATA,BATCH]=await Promise.all(['data','batch'].map(n=>fetch(n+'.json').then(r=>r.json())))
+const sweepPhotos={},pendingPhotos={}
+async function picture(id,file){
+ const k=id.split('_')[0]
+ pendingPhotos[k]??=fetch(k+'.json').then(r=>r.json()).then(x=>Object.assign(sweepPhotos,x))
+ await pendingPhotos[k]
+ return sweepPhotos[id][file]
+}
+
+const $=id=>document.getElementById(id),D=unique('d'),B=unique('b'),A=unique('angle'),names={base:'原图',gray:'自动填灰',see:'自动 SeeClear',gt_gray:'真值填灰',gt_see:'真值 SeeClear'},keys=Object.keys(names)
+const pct=x=>Number(x).toFixed(2)+'%',f=x=>Number(x).toFixed(2),acc=(r,k)=>r.arms[k].glass.acc10
+function unique(key){return [...new Set(DATA.map(x=>x[key]))].sort((a,b)=>a-b)}
+const avg=(xs,fn)=>xs.reduce((t,x)=>t+fn(x),0)/xs.length
+const group=(d,b)=>DATA.filter(x=>x.d===d&&x.b===b).sort((a,b)=>a.angle-b.angle)
+const groups=D.flatMap(d=>B.map(b=>({d,b,rows:group(d,b)})))
+if(groups.some(g=>g.rows.length!==4||new Set(g.rows.map(x=>x.angle)).size!==4))throw Error('四视角数据缺失')
+const rate=(g,k)=>avg(g.rows,x=>acc(x,k))
+const mean=k=>avg(DATA,x=>acc(x,k))
+const wins=k=>groups.filter(g=>rate(g,'see')>rate(g,k)).length
+const bestAuto=groups.reduce((a,g)=>rate(g,'see')>rate(a,'see')?g:a)
+$('summary').innerHTML=groups.length+' 组配置、'+DATA.length+' 对图。玻璃深度误差 ≤ 10 mm 的平均达标率为原图 <strong>'+pct(mean('base'))+'</strong>、自动填灰 <strong>'+pct(mean('gray'))+'</strong>、自动 SeeClear <strong>'+pct(mean('see'))+'</strong>。按四视角均值比较，自动 SeeClear 在 '+wins('base')+' 组超过原图，'+wins('gray')+' 组超过自动填灰。'
+const maeMean=g=>avg(g.rows,x=>x.arms.see.glass.mae)
+const bestError=groups.reduce((a,g)=>maeMean(g)<maeMean(a)?g:a)
+$('summary').innerHTML+='<br>自动 SeeClear 的最高达标率为 <strong>'+pct(rate(bestAuto,'see'))+'</strong>（'+bestAuto.d+' m、'+bestAuto.b+' mm），最低平均绝对误差为 <strong>'+f(maeMean(bestError))+' mm</strong>（'+bestError.d+' m、'+bestError.b+' mm）。'
+let di=D.indexOf(bestAuto.d),bi=B.indexOf(bestAuto.b),selected='see'
+let angle=A[0]
+const deg=a=>(a>0?'+':'')+a+'°'
+const stageNames={t4t:'Trans4Trans 初筛',sam:'SAM 3 细化',base:'原图测距',gray:'自动填灰',control:'自动填灰后测距',see:'自动 SeeClear 生成',treated:'自动 SeeClear 后测距',gt_gray:'真值填灰',gt_control:'真值填灰后测距',gt_see:'真值 SeeClear 生成',gt_treated:'真值 SeeClear 后测距',render:'渲染（单列）'}
+const paths={base:['base'],gray:['t4t','sam','gray','control'],see:['t4t','sam','see','treated'],gt_gray:['gt_gray','gt_control'],gt_see:['gt_see','gt_treated']}
+const total=(obj,k)=>paths[k].reduce((s,j)=>s+obj[j],0)
+const cost=(x,k)=>total(x.time,k)
+const sec=x=>Number(x).toFixed(3)
+const timing=k=>avg(DATA,x=>cost(x,k))
+$('speedlink').textContent='查看流程效率 · 自动 SeeClear '+sec(timing('see'))+' 秒/对'
+$('overall').textContent='自动 SeeClear 包括初筛、细化、生成和测距，共 '+sec(timing('see'))+' 秒/对。最耗时的阶段为 '+stageNames[paths.see.reduce((a,b)=>avg(DATA,x=>x.time[a])>=avg(DATA,x=>x.time[b])?a:b)]+'。'
+const groupCosts=groups.map(g=>avg(g.rows,x=>cost(x,'see')))
+$('spread').textContent='自动 SeeClear 在各配置的四视角平均耗时范围为 '+sec(Math.min(...groupCosts))+'–'+sec(Math.max(...groupCosts))+' 秒/对。每个视角只运行一次，运行顺序、分割区域数量和机器负载都可能影响耗时。'
+$('perf').innerHTML=keys.map(k=>{
+ const xs=DATA.map(x=>cost(x,k)).sort((a,b)=>a-b)
+ const n=xs.length
+ return '<tr><td>'+names[k]+'</td><td>'+sec(timing(k))+'</td><td>'+sec((xs[Math.floor((n-1)/2)]+xs[Math.floor(n/2)])/2)+'</td><td>'+sec(xs[Math.ceil(.95*n)-1])+'</td><td>'+sec(1/timing(k))+'</td><td>'+f(total(BATCH,k))+'</td></tr>'
+}).join('')
+function showTiming(rows,r,k){
+ $('timingSelection').textContent=r.d+' m · '+r.b+' mm · '+deg(r.angle)+' · '+names[k]
+ Array.from($('perf').children).forEach((tr,i)=>tr.classList.toggle('active',keys[i]===k))
+ $('stages').innerHTML=Object.entries(stageNames).map(([j,label])=>'<tr class="'+(paths[k].includes(j)?'active':'')+'"><td>'+label+'</td><td>'+sec(r.time[j])+'</td><td>'+sec(avg(rows,x=>x.time[j]))+'</td><td>'+sec(avg(DATA,x=>x.time[j]))+'</td><td>'+(BATCH[j]==null?'—':f(BATCH[j]))+'</td></tr>').join('')
+}
+let version=0
+function loadPictures(r){
+ const token=++version
+ $('loadError').textContent=''
+ for(const img of document.querySelectorAll('figure img')){
+  img.onerror=()=>{if(token===version)$('loadError').textContent='部分图片加载失败，请重新选择视角。'}
+  Promise.resolve().then(()=>picture(r.id,img.dataset.file)).then(url=>{if(token===version)img.src=url}).catch(()=>img.onerror())
+ }
+}
+keys.forEach(k=>{
+ let button=document.createElement('button');button.textContent=names[k];button.onclick=()=>{selected=k;draw()};$('tabs').append(button)
+})
+$('grouphead').innerHTML='<tr><th>拍摄距离</th>'+keys.map(k=>'<th>'+names[k]+'</th>').join('')+'</tr>'
+$('groupbody').innerHTML=D.map((d,i)=>'<tr><td><button data-i="'+i+'">'+d+' m</button></td>'+keys.map(k=>'<td>'+pct(avg(DATA.filter(r=>r.d===d),x=>acc(x,k)))+'</td>').join('')+'</tr>').join('')
+$('groupbody').onclick=e=>{if(e.target.dataset.i!==undefined){di=e.target.dataset.i;draw();$('config').scrollIntoView({block:'center'})}}
+const at=(d,b)=>DATA.find(r=>r.d===d&&r.b===b)
+const template=document.createElement('div');template.innerHTML='<span>%</span>'+B.map(b=>'<span>'+b+'</span>').join('')
+D.forEach((d,i)=>{
+ template.insertAdjacentHTML('beforeend','<span>'+d+'</span>')
+ B.forEach((b,j)=>{
+  const btn=document.createElement('button')
+  template.append(btn)
+ })
+})
+const sides=['left','right']
+sides.forEach(side=>{
+ const card=document.createElement('div'),sel=document.createElement('select')
+ sel.id='pick_'+side
+ sel.setAttribute('aria-label',(side==='left'?'左':'右')+'图测距方法')
+ sel.innerHTML=keys.map(m=>'<option value="'+m+'">'+names[m]+(m.startsWith('gt')?'（辅助对照）':'')+'</option>').join('')
+ sel.value=side==='left'?'base':'see'
+ sel.onchange=draw
+ const top=document.createElement('div')
+ top.id='top_'+side;top.className='note'
+ const map=template.cloneNode(true)
+ map.id='map_'+side;map.className='mini';map.removeAttribute('style')
+ map.querySelectorAll('button').forEach((btn,i)=>btn.onclick=()=>{
+  selected=sel.value;di=Math.floor(i/B.length);bi=i%B.length;draw()
+  $('config').scrollIntoView({block:'center'})
+ })
+ card.append(sel,top,map);$('real').append(card)
+})
+$('transform').onchange=draw
+let errorMode=false
+$('cr').onclick=()=>{errorMode=false;draw()}
+$('ce').onclick=()=>{errorMode=true;draw()}
+function draw(){
+ const d=D[di],b=B[bi],rows=group(d,b),r=rows.find(x=>x.angle===angle),k=selected
+ const fig=(file,title)=>'<figure><figcaption>'+title+'</figcaption><img role="button" tabindex="0" alt="'+title+'" data-file="'+file+'.png"></figure>'
+ const single=x=>errorMode?x.arms[k].glass.mae:acc(x,k)
+ const display=a=>errorMode?f(a)+' mm':pct(a)
+ const values=Object.fromEntries(keys.map(m=>[m,groups.map(g=>avg(g.rows,r=>r.arms[m].glass[errorMode?'mae':'acc10']))]))
+ const maximum=Math.max(...Object.values(values).flat())
+ const log=errorMode&&$('transform').value==='log'
+ const normalize=a=>log?Math.log1p(a)/Math.log1p(maximum):a/maximum
+ $('transform').hidden=!errorMode
+ $('cr').setAttribute('aria-pressed',!errorMode)
+ $('ce').setAttribute('aria-pressed',errorMode)
+ $('explain').textContent='五种方法共用 0 至 '+display(maximum)+' 的全局色标。'+(log?'最大误差较大，用 log(1 + 误差) 拉开小误差的色差，刻度单位为 mm。':'颜色按数值线性变化。')
+ const start=errorMode?[96,10,20]:[242,252,248], end=errorMode?[255,246,228]:[0,65,69]
+ const rgb=c=>'rgb('+c.join(',')+')'
+ document.querySelector('.ramp').style.background='linear-gradient(to right,'+rgb(start)+','+rgb(end)+')'
+ $('marks').innerHTML=[0,.25,.5,.75,1].map(t=>'<span>'+(t?f(log?Math.expm1(t*Math.log1p(maximum)):maximum*t):'0')+'</span>').join('')
+ function paint(btn,m,i){
+  const x=groups[i],a=values[m][i],t=normalize(a)
+  btn.textContent=f(a);btn.style.fontSize=a>=1000?'10px':a>=100?'11px':'12px'
+  const color=start.map((v,j)=>Math.round(v+(end[j]-v)*t))
+  btn.style.background=rgb(color)
+  const [red,green,blue]=color.map(v=>v<=10?v/3294.6:((v/255+.055)/1.055)**2.4)
+  btn.style.color=.2126*red+.7152*green+.0722*blue>.179?'black':'white'
+  btn.setAttribute('aria-pressed',x.d===d&&x.b===b)
+  btn.title=names[m]+' · '+x.d+' m / '+x.b+' mm · '+display(a)
+  btn.setAttribute('aria-label',btn.title)
+ }
+ sides.forEach(side=>{
+  const m=$('pick_'+side).value,v=values[m],best=(errorMode?Math.min:Math.max)(...v),g=groups[v.indexOf(best)]
+  $('top_'+side).textContent='最佳 '+display(best)+' · '+g.d+' m / '+g.b+' mm'
+  $('map_'+side).firstElementChild.textContent=errorMode?'mm':'%'
+  $('map_'+side).querySelectorAll('button').forEach((btn,i)=>paint(btn,m,i))
+ })
+ $('config').textContent=d+' m 拍摄距离 · '+b+' mm 相机间距'
+ $('score').textContent='四视角均值 · '+(errorMode?'平均绝对误差 ':'达标率 ')+display(avg(rows,single))
+ $('calib').textContent='焦距 '+r.fx+' px　·　参考点视差 '+b+' px　·　有效玻璃像素 '+r.arms[k].glass.n.toLocaleString()
+ Array.from($('tabs').children).forEach((btn,i)=>btn.setAttribute('aria-pressed',keys[i]===k))
+ $('angleHint').textContent=names[k]+' · 点击视角查看单对图像和测距详情'
+ $('angles').innerHTML=rows.map(x=>'<button aria-pressed="'+(x===r)+'" data-angle="'+x.angle+'">'+deg(x.angle)+'<span>'+display(single(x))+'</span></button>').join('')
+ $('byAngle').innerHTML=rows.map(x=>'<tr class="'+(x===r?'active':'')+'"><td><button data-angle="'+x.angle+'">'+deg(x.angle)+'</button></td><td>'+pct(acc(x,k))+'</td><td>'+f(x.arms[k].glass.mae)+'</td><td>'+pct(x.arms[k].glass.bad3)+'</td><td>'+sec(cost(x,k))+'</td></tr>').join('')
+ $('fourMean').innerHTML='<tr><td>四视角均值</td><td>'+pct(avg(rows,x=>acc(x,k)))+'</td><td>'+f(avg(rows,x=>x.arms[k].glass.mae))+'</td><td>'+pct(avg(rows,x=>x.arms[k].glass.bad3))+'</td><td>'+sec(avg(rows,x=>cost(x,k)))+'</td></tr>'
+ $('eye').textContent='当前视角 '+deg(angle)+' · '+names[k]
+ $('maskAngle').textContent=' · '+deg(angle)
+ showTiming(rows,r,k)
+ $('photos').innerHTML=fig(k+'-left','左目输入')+fig(k+'-right','右目输入')+fig(k+'-error','玻璃误差图')
+ $('stats').innerHTML=keys.map(m=>{
+  const a=r.arms[m],g=a.glass
+  return '<tr class="'+(m===k?'active':'')+'"><td><button data-method="'+m+'">'+names[m]+'</button></td><td>'+pct(g.acc10)+'</td><td>'+f(g.mae)+'</td><td>'+pct(g.bad3)+'</td><td>'+f(a.background.mae)+'</td></tr>'
+ }).join('')
+ $('masks').innerHTML=['left','right'].map((s,i)=>{const t=i?'右目':'左目';return fig(s+'-pred',t+' · 自动预测')+fig(s+'-gt',t+' · 仿真真值')}).join('')
+ $('maskStats').innerHTML=r.masks.map((m,i)=>'<tr><td>'+(i?'右目':'左目')+'</td><td>'+pct(m.iou)+'</td><td>'+pct(m.recall)+'</td><td>'+(m.detected?pct(m.precision):'未检出')+'</td></tr>').join('')
+ loadPictures(r)
+}
+for(const id of ['angles','byAngle'])$(id).onclick=e=>{
+ const btn=e.target.closest('button[data-angle]')
+ if(btn){angle=Number(btn.dataset.angle);draw();$('angles').querySelector('[aria-pressed=true]').focus({preventScroll:true})}
+}
+$('stats').onclick=e=>{if(e.target.dataset.method){selected=e.target.dataset.method;draw()}}
+function enlarge(e){
+ if(!e.target.matches('figure img')||!e.target.src)return
+ if(e.type==='keydown'&&!['Enter',' '].includes(e.key))return
+ e.preventDefault()
+ $('zoomTitle').textContent=$('config').textContent+' · '+deg(angle)+' · '+(e.target.closest('#photos')?names[selected]+' · ':'')+e.target.alt
+ $('zoomImage').src=e.target.src
+ $('zoom').showModal()
+}
+document.addEventListener('click',enlarge)
+document.addEventListener('keydown',enlarge)
+$('zoom').onclick=e=>{if(e.target===$('zoom'))$('zoom').close()}
+draw()
+</script></body></html>
