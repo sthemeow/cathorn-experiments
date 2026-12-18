@@ -21,7 +21,7 @@ body>header>nav>#switch{display:block;box-sizing:border-box;min-width:0;width:mi
 <section hidden id="prompts"><h2>给 SAM 3 文字提示，再加框有帮助吗？</h2>
 <p>三组均看完整照片。只给框时，DINO 仍使用类别词，SAM 3 只收到框和模型的视觉占位词。下表不使用 CAD。</p>
 <div id="promptTable" class="scroll"></div>
-<div class="tabs"><button id="plusBox">固定文字，比较加框前后</button><button id="plusText">固定框，比较加文字前后</button></div>
+<div class="tabs"><button id="plusBox">固定文字，比较加框前后</button><button id="plusText">固定框，比较加文字前后</button><button id="worst43">查看加框后交并比最低的图</button></div>
 </section><section hidden id="sizes"><h2>CAD 尺寸不准，掩码会差多少？</h2>
 <p>正号表示模型偏大。每行都用 336 张图，变化量以原尺寸 CAD 为基准。点击尺寸，将原尺寸和该条件放在两张热图里对照。</p>
 <div id="ref42" class="note"></div><div class="scroll" id="size42"></div>
@@ -169,6 +169,11 @@ if(depth){
 if(!depth){
  $('sizes').hidden=false
  $('prompts').hidden=false
+ $('worst43').onclick=()=>{
+  const worst=data.filter(r=>r.method==='dinotext').reduce((x,y)=>x.iou<y.iou?x:y)
+  i=dist.indexOf(worst.d)*6+space.indexOf(worst.b);a=angle.indexOf(worst.angle)
+  compare=['sam3_text_union','dinotext'];metric='iou';$('metric').value=metric;draw();$('sample').scrollIntoView()
+ }
  $('promptTable').innerHTML=group(data,['sam3_text_union','dinovis','dinotext'])
  for(const [id,n] of [['plusBox','sam3_text_union'],['plusText','dinovis']])$(id).onclick=()=>{compare=[n,'dinotext'];draw();$('metric').closest('section').scrollIntoView()}
  const group42=Object.fromEntries(complete.map(n=>[n,data.filter(x=>x.method===n)]))
