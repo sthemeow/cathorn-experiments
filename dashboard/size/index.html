@@ -60,7 +60,12 @@ tfoot td{font-weight:650;background:#eff6f9}#dt,#bt{gap:1px}
 <main>
 <h1>整件轮廓测距对相机间距和 CAD 误差有多敏感？</h1>
 <p id="summary"></p>
-<div class="tabs"><a href="#spacing">六档相机间距与缺型号</a>　<a href="#overall">25 组汇总</a>　<a href="#timing">耗时</a>　<a href="#downloads">CSV 和简报对照</a></div><section id="overview"><div class="row"><h2>按拍摄距离和相机间距比较</h2><div class="tabs"><button id="acc">达标率 ↑</button><button id="mae">平均绝对误差 ↓</button></div></div>
+<section id="segfit" style="scroll-margin-top:75px"><h2>换用 SAM 3 后，为什么还要检查轮廓？</h2>
+<p>同一批图，七款 CAD 尺寸准确。四组均选对 504/504 件次。看左目可见玻璃区域的深度误差，先算每对图，再对 168 对等权平均。</p>
+<div class="scroll"><table><thead><tr><th>点击对照原方案</th><th>≤10 mm</th><th>平均绝对误差</th><th>平均偏差</th><th>平均秒 / 对</th></tr></thead><tbody id="focus32"></tbody></table></div>
+<p>只换分割后，深度平均偏远 9.62 mm。若轮廓偏小，已知尺寸的 CAD 往远处移动就能贴合它。我们把左右掩码在 32 个方向上的外边界约束各向外移 0.5 或 1 像素，再拟合整件器皿。分割图本身不变。</p>
+<p class="note">SAM 3 使用 glass beaker 和 glass，分数至少 0.35，按分数去除交并比达到 0.55 的重复实例。补偿量根据这批图的误差选取，仅适用于本轮探索。原方案未测试同样补偿。分割和双目计时复用已保存的推理记录，新三组 CPU 拟合最多并发 10 对，不能据此认定哪种更快。</p></section>
+<div class="tabs"><a href="#spacing">六档相机间距与缺型号</a>　<a href="#overall">28 组汇总</a>　<a href="#timing">耗时</a>　<a href="#downloads">CSV 和简报对照</a></div><section id="overview"><div class="row"><h2>按拍摄距离和相机间距比较</h2><div class="tabs"><button id="acc">达标率 ↑</button><button id="mae">平均绝对误差 ↓</button></div></div>
 <div class="row"><button id="swap">交换左右条件</button><select id="axis" aria-label="误差色标" hidden><option value="linear">线性</option><option value="log">对数</option></select></div><p class="note" id="explain"></p><div class="ramp"></div><div class="ticks" id="marks"></div>
 <div class="maps" id="real"><div><select id="leftPick" aria-label="左侧条件"></select><div class="mini" id="map0"></div></div><div><select id="choice" aria-label="右侧条件"></select><div class="mini" id="map1"></div></div></div>
 <p class="note">行是拍摄距离（m），列是相机间距（mm），每格平均四个视角。点击色块查看每个视角的变化。</p>
@@ -70,7 +75,7 @@ tfoot td{font-weight:650;background:#eff6f9}#dt,#bt{gap:1px}
 <div class="scroll"><table><thead><tr><th>视角</th><th id="firstLabel"></th><th id="picked"></th><th>右图减左图</th><th>右图 CAD 替换比例</th></tr></thead><tbody id="anglesTable"></tbody></table></div>
 <p class="note">点击视角查看单对结果。按钮下方是右侧条件的当前指标。</p>
 <div id="angles" class="tabs"></div>
-<div class="row"><h2 id="which"></h2><label><input type="checkbox" style="width:auto" id="masks"> 显示左右预测掩码</label></div>
+<div class="row"><h2 id="which"></h2><label><input type="checkbox" style="width:auto" id="masks"> 显示右侧条件的双目掩码</label></div>
 <div id="status" role="status"></div>
 <div id="frames"></div>
 <p class="note">黄色轮廓表示采用拟合结果，紫色表示深度回退。误差图只给真实可见玻璃着色。<b style="color:#008658">绿 ≤10 mm</b>　<b style="color:#975604">黄 10–30 mm</b>　<b style="color:#d23440">红 30–100 mm</b>　<b style="color:#730023">深红 &gt;100 mm</b>。点击任一图可放大。</p>
@@ -79,9 +84,9 @@ tfoot td{font-weight:650;background:#eff6f9}#dt,#bt{gap:1px}
 <div class="scroll"><table><thead><tr><th>条件</th><th>真实型号</th><th>选中型号</th><th>选型把握</th><th>深度处理</th><th>达标率</th><th>最小 mm</th><th>最大 mm</th><th>平均 mm</th><th>中位 mm</th></tr></thead><tbody id="parts"></tbody></table></div>
 <p class="note">选型有把握表示粗搜和细搜选中同一款且分差足够，仍可能选错。深度回退由轮廓得分和双目深度一致性另行决定。</p>
 </section>
-<section id="timing"><div class="row"><h2>流程耗时 · 秒 / 对</h2><a href="performance.csv" download>全部 4,200 条计时 CSV</a></div>
+<section id="timing"><div class="row"><h2>流程耗时 · 秒 / 对</h2><a href="performance.csv" download>全部 4,704 条计时 CSV</a></div>
 <div class="scroll"><table><thead><tr><th>条件</th><th>检测与分割</th><th>双目测距</th><th>配对、选型与拟合</th><th>合计</th><th>中位</th><th>P90</th></tr></thead><tbody id="stages"></tbody></table></div>
-<p class="note">每对含 3 件器皿。单对为当前视角的耗时，汇总为 168 对平均。先用 Grounding DINO 和 SAM 2.1 逐件分割，直接复用 CV-004 的 FoundationStereo 深度。两步均只算一次，各条件的合计按独立运行时相加。CPU 拟合批次最多并发 13 对，计时含资源竞争，不含模型初始化、渲染、离线评分及网页出图。</p>
+<p class="note">每对含 3 件器皿。单对为当前视角的耗时，汇总为 168 对平均。前 25 组先用 Grounding DINO 和 SAM 2.1 逐件分割，直接复用 CV-004 的 FoundationStereo 深度。两步均只算一次，各条件的合计按独立运行时相加。CPU 拟合批次最多并发 13 对，计时含资源竞争，不含模型初始化、渲染、离线评分及网页出图。</p>
 </section>
 <dialog id="zoom"><div class="row"><b id="zoomTitle"></b><button onclick="this.closest('dialog').close()">关闭</button></div><div id="large"></div></dialog>
 <section id="downloads"><h2>完整数据与简报对照</h2>
@@ -100,13 +105,13 @@ tfoot td{font-weight:650;background:#eff6f9}#dt,#bt{gap:1px}
 <section><div class="row"><h2>库里缺掉一款，只看缺图纸的那件</h2><a href="by_name.csv" download>下载逐款数据</a></div>
 <div class="scroll"><table><thead><tr><th>器皿</th><th>准确 CAD</th><th>删掉对应款</th><th>删掉三款</th><th>删掉对应款后逐件通过 / 168</th><th>误判为有把握 / 168</th></tr></thead><tbody id="miss"></tbody></table></div>
 <p class="note">每次只删当前型号，保留其余六款，或一次删掉三款，只剩两款烧杯和两款锥形瓶。必须从剩下的库里挑选，低分或深度冲突时按原规则回退到 FS。下方总表同时统计桌上的三件，另外两件会稀释单件的降幅。</p></section>
-<section><div class="row"><h2>全量结果 · 每种尺寸 168 对图</h2><a href="summary.csv" download>下载汇总 CSV</a></div>
-<p class="note">每行只改变一项条件。正数表示提供给算法的 CAD 比实际器皿大，负数表示小。点击任一条件，与准确 CAD 比较各拍摄距离的差别。</p>
+<section><div class="row"><h2>全量结果 · 每种条件 168 对图</h2><a href="summary.csv" download>下载汇总 CSV</a></div>
+<p class="note">前 25 行检验尺寸和型号，末三行检验分割和轮廓补偿。正数表示提供给算法的 CAD 比实际器皿大，负数表示小。点击任一条件，与准确 CAD 比较各拍摄距离的差别。</p>
 <div class="scroll"><table><thead><tr><th>CAD 偏差</th><th>像素达标率</th><th>比准确 CAD</th><th>平均误差 mm</th><th>深度偏差 mm</th><th>逐件通过 / 504</th><th>型号正确 / 504</th></tr></thead><tbody id="overall"></tbody></table></div>
 <p class="note">深度偏差是预测减真值的平均数，正数表示测得偏远。平均误差取绝对值。每对图先在左目真实可见玻璃像素上算，再等权平均。逐件通过按每件绝对误差中位数 ≤10 mm 算。</p>
 </section>
 <section><h2>如何隔离尺寸偏差？</h2>
-<p>固定 CV-004 场景、168 对双目图、相机标定、Grounding DINO 检测、SAM 2.1 实例掩码和原始 FoundationStereo 深度。把七款候选 CAD 全部沿自身高度方向缩放，或同时沿两个水平方向缩放，或在三个方向上等比缩放。缺型号实验只从候选库剔除对应图纸，不改真实器皿。每次都从双目配对重新开始，重选型号、拟合位姿、执行深度回退。真实器皿、评分网格和相机保持不变。</p>
+<p>前 25 组固定 CV-004 场景、168 对双目图、相机标定、Grounding DINO 检测、SAM 2.1 实例掩码和原始 FoundationStereo 深度。把七款候选 CAD 全部沿自身高度方向缩放，或同时沿两个水平方向缩放，或在三个方向上等比缩放。缺型号实验只从候选库剔除对应图纸，不改真实器皿。每次都从双目配对重新开始，重选型号、拟合位姿、执行深度回退。真实器皿、评分网格和相机保持不变。</p>
 <p>简报方法复测先让 CAD 贴合左右两眼的整体轮廓，再用模型表面深度替换重合区域，未替换处保留原始双目深度。算法把候选尺寸当作已知量。模型过大时，把它放远也能缩小投影，双目视差与深度约束只能部分限制这种补偿。</p>
 <p>这项实验测的是所有候选都有相同百分比的尺寸偏差。只有两只锥形瓶和一只量筒反复拍摄。结果不能直接当成实物公差，等比缩放会同时改变高度和半径。CV-005 的杯口拟合允许半径变化，属于另一种方法。</p>
 <p class="note">场景源自 Rui Li 等 LabUtopia，重摆后由 Mitsuba 渲染。<a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a></p></section>
@@ -127,8 +132,8 @@ fetch('../catalog.json').then(r=>r.json()).then(entries=>{
 <script type="module">
 const $=x=>document.getElementById(x),{rows,groups,spacing,omitted}=await fetch('size.json').then(r=>r.json())
 const names={conical_bottle02:'锥形瓶 02',conical_bottle03:'锥形瓶 03',graduated_cylinder_03:'量筒 03'}
-const label=r=>r.case==='ref'?'尺寸准确':r.case==='missing'?'三款均缺':r.case.startsWith('omit_')?'缺'+names[r.case.slice(5)]:({height:'高度 ',radius:'半径 ',scale:'等比 '})[r.case]+(r.pct>0?'+':'')+r.pct+'%',f=n=>n.toFixed(2),sign=n=>(n>0?'+':'')+f(n),mean=a=>a.reduce((s,x)=>s+x,0)/a.length
-let pick=rows.findIndex(r=>r.case==="scale"&&r.pct===1),metric='acc',ix=3
+const label=r=>r.case==='sam3'?'SAM 3 原样':r.case==='edge'?'SAM 3 +0.5 px':r.case==='plus'?'SAM 3 +1 px':r.case==='ref'?'准确 CAD · SAM 2.1':r.case==='missing'?'三款均缺':r.case.startsWith('omit_')?'缺'+names[r.case.slice(5)]:({height:'高度 ',radius:'半径 ',scale:'等比 '})[r.case]+(r.pct>0?'+':'')+r.pct+'%',f=n=>n.toFixed(2),sign=n=>(n>0?'+':'')+f(n),mean=a=>a.reduce((s,x)=>s+x,0)/a.length
+let pick=location.hash==='#segfit'?27:rows.findIndex(r=>r.case==="scale"&&r.pct===1),metric='acc',ix=3
 const summary=(a,b)=>f(Math.min(a.acc,b.acc))+'%–'+f(Math.max(a.acc,b.acc))+'%'
 $('summary').innerHTML='固定 168 对图，原始双目深度达标率为 13.30%，PDF 方法复测使用准确 CAD 时为 <strong>'+f(rows[0].acc)+'%</strong>。所有 CAD 等比偏小或偏大 1% 时为 <strong>'+summary(...rows.filter(r=>r.case==='scale'&&Math.abs(r.pct)===1))+'</strong>，三款对应型号全部缺失时为 <strong>'+f(rows.find(r=>r.case==='missing').acc)+'%</strong>。'
 let left=0,ang=0,serial=0,current
@@ -148,8 +153,8 @@ const fmt3=x=>x.toFixed(3),num=x=>x==null?'—':f(x)
 function images(q){
  const a=q.runs[left],b=q.runs[pick],under=q.left
  const fig=(name,bg,layer='',shade=false)=>'<figure><figcaption>'+name+'</figcaption><div class="stack"><img alt="'+name+'" tabindex="0" role="button" style="filter:brightness('+(shade?.32:1)+')" src="'+bg+'">'+(layer?'<img alt="" src="'+layer+'">':'')+'</div></figure>'
- const mask=$('masks').checked
- $('frames').innerHTML=fig('左目原图',q.left,mask?q.L:'')+fig('右目原图',q.right,mask?q.R:'')+methods().map(i=>fig(label(rows[i])+' · 轮廓',under,q.runs[i].outline)).join('')+methods().map(i=>fig(label(rows[i])+' · 深度误差',under,q.runs[i].error,true)).join('')+fig('原图 FS · 深度误差',under,q.base,true)
+ const mask=$('masks').checked,layer=pick>=25?[q.L3,q.R3]:[q.L,q.R]
+ $('frames').innerHTML=fig('左目原图',q.left,mask?layer[0]:'')+fig('右目原图',q.right,mask?layer[1]:'')+methods().map(i=>fig(label(rows[i])+' · 轮廓',under,q.runs[i].outline)).join('')+methods().map(i=>fig(label(rows[i])+' · 深度误差',under,q.runs[i].error,true)).join('')+fig('原图 FS · 深度误差',under,q.base,true)
 }
 function zoom(e){
  if(e.type==='keydown'&&!['Enter',' '].includes(e.key))return
@@ -163,11 +168,11 @@ function display(q){
  const names2={...names,beaker1:'烧杯 1',beaker2:'烧杯 2',conical_bottle01:'锥形瓶 01',conical_bottle04:'锥形瓶 04'}
  const td=v=>'<td>'+v+'</td>',tr=a=>'<tr>'+a.map(td).join('')+'</tr>'
  $('frameStats').innerHTML=tr(['原图 FS',f(q.fsAcc)+'%',num(q.fsMin),num(q.fsMax),f(q.fsMae),num(q.fsMed),fmt3(q.fs)])+methods().map(i=>{
- const x=q.runs[i],r=groups[i][4*ix+ang];return tr([label(rows[i]),f(r.acc)+'%',f(x.minimum),f(x.maximum),f(r.mae),f(x.med),fmt3(q.fs+q.seg+x.fit_s)])}).join('')
+ const x=q.runs[i],r=groups[i][4*ix+ang];return tr([label(rows[i]),f(r.acc)+'%',f(x.minimum),f(x.maximum),f(r.mae),f(x.med),fmt3(q.fs+(i>=25?q.seg3:q.seg)+x.fit_s)])}).join('')
  $('parts').innerHTML=methods().map(i=>q.runs[i].objects.map(x=>tr([label(rows[i]),names2[x.name],names2[x.guess],x.confident?'有':'低',x.accepted?'拟合':'回退 FS',f(x.acc)+'%',f(x.minimum),f(x.maximum),f(x.mae),f(x.med)])).join('')).join('')
  $('stages').innerHTML=methods().map(i=>{
  const x=q.runs[i],t=rows[i].duration
- return tr([label(rows[i])+' · 单对',fmt3(q.seg),fmt3(q.fs),fmt3(x.fit_s),fmt3(q.seg+q.fs+x.fit_s),'—','—'])+tr([label(rows[i])+' · 汇总',...t.map(fmt3)])}).join('')
+ return tr([label(rows[i])+' · 单对',fmt3((i>=25?q.seg3:q.seg)),fmt3(q.fs),fmt3(x.fit_s),fmt3((i>=25?q.seg3:q.seg)+q.fs+x.fit_s),'—','—'])+tr([label(rows[i])+' · 汇总',...t.map(fmt3)])}).join('')
 }
 async function refresh(){
  const token=++serial,chunk=Math.floor((ix*4+ang)/14),r=ref()
@@ -212,7 +217,7 @@ function draw(){
  ;[...$('overall').children].forEach((row,i)=>row.className=pick===i?'active':'')
  $('acc').setAttribute('aria-pressed',!err);$('mae').setAttribute('aria-pressed',err)
  $('axis').hidden=!err;const log=err&&$('axis').value==='log'
- $('explain').textContent='25 种条件共用全局'+(log?'对数':'线性')+'色标（0–'+f(max)+unit+'），越深越好。'
+ $('explain').textContent='28 种条件共用全局'+(log?'对数':'线性')+'色标（0–'+f(max)+unit+'），越深越好。'
  document.querySelector('.ramp').style.background='linear-gradient(to right,'+(err?'#660e1b,#fff5e4':'#effbf7,#004145')+')'
  $('marks').innerHTML=[0,.25,.5,.75,1].map(v=>'<span>'+f(log?Math.expm1(v*Math.log1p(max)):max*v)+'</span>').join('')
  ;[left,pick].forEach((k,h)=>{
@@ -229,6 +234,12 @@ function draw(){
  $('anglesTable').innerHTML=a.map((r,i)=>{const x=groups[left][ix*4+i][metric];return '<tr><td><button data-i="'+i+'">'+r.angle+'°</button></td><td>'+f(x)+unit+'</td><td>'+f(r[metric])+unit+'</td><td>'+sign(r[metric]-x)+(err?' mm':' 点')+'</td><td>'+f(r.replaced)+'%</td></tr>'}).join('')
  $('anglesTable').onclick=e=>{if(e.target.dataset.i!==undefined){ang=+e.target.dataset.i;refresh()}}
  refresh()
+}
+for(const i of [0,25,26,27]){
+ const x=rows[i],tr=document.createElement('tr')
+ tr.innerHTML='<td><button>'+label(x)+'</button></td><td>'+f(x.acc)+'%</td><td>'+f(x.mae)+' mm</td><td>'+sign(x.bias)+' mm</td><td>'+fmt3(x.duration[3])+'</td>'
+ tr.querySelector('button').onclick=()=>{left=0;pick=i;draw();$('overview').scrollIntoView()}
+ $('focus32').append(tr)
 }
 draw()
 </script></body></html>
