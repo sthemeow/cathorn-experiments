@@ -206,7 +206,7 @@ $('transform').onchange=draw
 let errorMode=false
 $('cr').onclick=()=>{errorMode=false;draw()}
 $('ce').onclick=()=>{errorMode=true;draw()}
-const models31={t4t:'Trans4Trans Tiny',pred:'Tiny → SAM 3 细化',sam3_text_union:'SAM 3 文字提示'},ks31=Object.keys(models31),sides=['left','right'],label31=['左目','右目']
+const models31={t4t:'Trans4Trans Tiny',pred:'Tiny → SAM 3 细化',sam3_text_union:'SAM 3 文字提示'},ks31=Object.keys(models31),label31=['左目','右目']
 const score31=(x,m,v)=>avg(sides,s=>x.seg31[s+'-'+m][v]),duration31=(x,m)=>m==='t4t'?x.time.t4t:m==='pred'?x.time.t4t+x.time.sam:x.time.text
 $('segAll').innerHTML=ks31.map(m=>'<tr><td>'+models31[m]+'</td>'+['iou','recall','precision'].map(v=>'<td>'+pct(avg(DATA,x=>score31(x,m,v)))+'</td>').join('')+'<td>'+sec(avg(DATA,x=>duration31(x,m)))+'</td></tr>').join('')
 const sPick=['pred','sam3_text_union']
