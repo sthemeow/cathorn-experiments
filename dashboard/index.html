@@ -24,6 +24,9 @@ button,select,input{font:inherit;border:1px solid #d7dfe9;color:inherit;backgrou
 #rim .tools,#rim .line{display:flex;flex-wrap:wrap;gap:9px}#rim a{color:#1857a1}#rim figure{margin:14px 0 0}#rim img{width:100%;display:block;border-radius:8px}#rim select{max-width:100%}
 .rphotos,.rnumbers{display:grid;grid-template-columns:1fr 1fr;gap:12px}.rnumbers{grid-template-columns:repeat(4,1fr);gap:6px}.rnumbers div,.missing{padding:12px;border-radius:8px;background:#eff5f8}.missing{color:#9e4514;background:#fff2e3}
 @media(max-width:750px){.rnumbers{grid-template-columns:1fr 1fr}.rnumbers div{padding:7px}.rphotos{grid-template-columns:1fr}#rim .tools{font-size:13px}}
+#purpose p{color:#465d75;font-size:14px}.phases,.procedure{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}.phases button,#example{text-align:left;font-size:14px;line-height:1.7;padding:10px 14px}.phases [aria-pressed=true]{background:#e5f6f1;border-color:#128576;color:#095948}.procedure{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;border-top:1px solid #dae4eb;padding-top:16px}.procedure>div{min-width:0;display:flex;flex-direction:column}.procedure h3{color:#105b73}.procedure p{margin-bottom:10px}.pairExample{min-width:0;display:flex;gap:4px;margin-top:auto}.pairExample img{width:0;min-width:0;flex:1;height:112px;object-fit:contain;background:#edf2f6;border-radius:6px}#example{margin-top:auto;background:#f0f5ff;color:#204b9b;min-height:112px}
+@media(max-width:850px){.procedure{grid-template-columns:1fr}.pairExample img{height:145px}#example{min-height:0}}
+@media(max-width:580px){.phases{grid-template-columns:1fr;gap:6px}}
 </style></head><body>
 <header><nav><div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 9L16 2L29 9L16 16Z" fill="#79ecdb"/><path d="M3 15L16 22L29 15M3 21L16 28L29 21" fill="none" stroke="#82aaff" stroke-width="3"/></svg>Cathorn <span style="color:#a7bfdc">Experiments</span></div><small>实验工作台</small><button id="home">▦　实验库</button></nav></header>
 <main><div id="app">正在载入实验目录…</div><p id="issue" role="alert"></p><footer>Cathorn Experiments　·　数据快照</footer></main>
@@ -48,12 +51,48 @@ function openExp(i){
  '<section class="hero"><div class="insight"><div class="green">●　实验结论</div><h2>'+esc(e.summary)+'</h2><p>'+esc(e.description)+'</p></div><div><div class="line"><select id="metric" aria-label="比较指标">'+opts(e.metrics.map(m=>m[0]),metric)+'</select><small id="direction"></small></div><div id="bars"></div></div></section>'+
  '<details><summary>全部指标与实验设置</summary><div id="stats" class="scroll"></div><p>'+esc(e.notes)+'</p></details><div id="viewer"></div>'
  $('switch').onchange=()=>openExp(+$('switch').value);$('metric').onchange=()=>{metric=+$('metric').value;bars()};bars()
- if(e.viewer==='rim')rim(e)
+ if(e.viewer==='rim'){rim(e);explainRim(e)}
  if(e.series)chart()
  if(e.samples?.length && e.viewer==='stereo')stereo()
  if(e.samples?.length && e.viewer!=='stereo') gallery()
  window.scrollTo(0,0)
 }
+function explainRim(e){
+ const dev=e.id==='CV-005-D'
+ const other=catalog.findIndex(x=>x.id===(dev?'CV-005':'CV-005-D'))
+ const r=e.runs.find(x=>x.overlay && +x.lip_centre_error_3d_mm>=1) || e.runs[0]
+ const sc=e.scenes[r.scene]
+ const img=(file,alt)=>`<img src="${esc(e.folder+'/'+file)}" alt="${alt}">`
+ document.querySelector('.hero').insertAdjacentHTML('beforebegin',`
+ <section id="purpose">
+ <h2>给定烧杯的大概位置，能把杯口中心找准到 1 mm 以内吗？</h2>
+ <p>两组都在仿真中测试同一套精定位算法。每次由实验程序提供大致位置和朝向，后续用 GPU 自动找杯子的 40 组盲测另算。</p>
+ <div class="phases">
+ <button data-page="CV-005-D" aria-pressed="${dev}"><b>CV-005-D　开发重跑</b><br>6 个调试场景 × 3 个起点 · 17/18 次达标</button>
+ <button data-page="CV-005" aria-pressed="${!dev}"><b>CV-005　新场景验证</b><br>60 个新场景 × 2 个起点 · 108/120 次达标</button>
+ </div>
+ <p class="muted">${dev?'用第二轮定版算法重新测调试时见过的场景。首轮逐条记录没有保存。':'先固定算法，再用没参与调试的新场景检验效果。'} 同一场景重复使用同一对照片，只更换初始估计。</p>
+ <div class="procedure">
+ <div><h3>01　输入照片和初始估计</h3>
+ <p>提供左右照片、相机标定和烧杯的标称三维模型（CAD）。初始位置每轴最多偏 15 mm，朝向最多偏 ${dev?5:2}°。</p>
+ <div class="pairExample">${img(sc.input_left,'左相机输入')}${img(sc.input_right,'右相机输入')}</div></div>
+ <div><h3>02　把模型对准杯口</h3>
+ <p>把模型投影到两张照片，调整位置、倾斜角度和杯口半径，让两边的轮廓同时贴合杯口边缘。</p>
+ <div class="pairExample">${img(r.overlay,'左右杯口局部放大，红线为拟合轮廓，绿线为真实轮廓')}</div></div>
+ <div><h3>03　输出坐标并核对误差</h3>
+ <p>算法给出杯口中心的三维坐标、杯轴方向和可信判断。评分时才与仿真真值比较，中心点相距小于 1 mm 就达标。</p>
+ <button id="example"><b>${esc(r.run_id)} · ${+r.lip_centre_error_3d_mm<1?'达标':'未达标'}</b><br>三维误差 ${(+r.lip_centre_error_3d_mm).toFixed(2)} mm　查看这次测量 →</button></div>
+ </div>
+ <p class="muted">上图为同一次测量。红线是算法拟合的杯口，绿线是事后加上的真实轮廓。这里测的是杯口中心，机械臂抓取点的误差尚未验证。</p>
+ </section>`)
+ document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>{if(b.dataset.page!==e.id && other>=0)openExp(other)})
+ $('example').onclick=()=>{
+  $('rf').value='0';$('rf').onchange()
+  $('rr').selectedIndex=e.runs.indexOf(r);$('rr').onchange()
+  $('rim').scrollIntoView()
+ }
+}
+
 function rim(e){
  const dev=e.id==='CV-005-D',root=e.folder+'/'
  const error=r=>+r.lip_centre_error_3d_mm
