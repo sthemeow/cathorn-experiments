@@ -18,7 +18,10 @@ body>header>nav>#switch{display:block;box-sizing:border-box;min-width:0;width:mi
 <body><header><nav><a href="./?library">← 返回实验库</a><select id="switch" aria-label="切换实验"></select></nav></header><main>
 <h1 id="title"></h1><div id="scope" class="note"></div><p id="failure"></p>
 <section><h2>测试方法</h2><div id="steps"></div><details open><summary>模型、设置与评分口径</summary><div id="recipe"></div></details><h2>实验结论</h2><p class="conclusion" id="result"></p><p class="note" id="limit"></p></section>
-<section><div class="row"><h2 id="overview">全部方法</h2><a id="csv">下载明细 CSV</a></div><div class="scroll" id="totals"></div><p class="note" id="foot"></p><div id="subset"></div></section>
+<section hidden id="sizes"><h2>CAD 尺寸不准，掩码会差多少？</h2>
+<p>正号表示模型偏大。每行都用 336 张图，变化量以原尺寸 CAD 为基准。点击尺寸，将原尺寸和该条件放在两张热图里对照。</p>
+<div id="ref42" class="note"></div><div class="scroll" id="size42"></div>
+<p class="note">「低于同框」比较同一张图上 CAD 投影与原始框内 SAM 3 掩码的交并比。「低于文字」比较整图文字提示。改选型号按左右配对的器皿计数，每对只计一次。</p></section><section><div class="row"><h2 id="overview">全部方法</h2><a id="csv">下载明细 CSV</a></div><div class="scroll" id="totals"></div><p class="note" id="foot"></p><div id="subset"></div></section>
 <section><div class="row"><h2>四视角平均 · 两组对照</h2><select aria-label="热图指标" id="metric"></select><button id="swap">交换左右</button></div>
 <div id="legend" class="note"></div>
 <div class="grid"><div><select id="left" aria-label="左侧方法"></select><div id="map0" class="map"></div></div><div><select id="right" aria-label="右侧方法"></select><div id="map1" class="map"></div></div></div>
@@ -53,7 +56,7 @@ if(!depth){
  $('subset').innerHTML='<h2>同图小样本 · 仅 1.5 m / 105 mm 的 8 张图</h2><p class="note">Astra 仅测这 4 对。点击按钮在下方查看同一视角的两种输入方式。其余参数组合未测，不参与全量热图。</p><button id="astra">查看两种 Astra 掩码</button><div class="scroll">'+group(data.filter(r=>r.d===1.5&&r.b===105),names)+'</div>'
  $('astra').onclick=()=>{i=15;a=0;compare=['mixed','pair'];draw();$('sample').scrollIntoView()}
 }
-let i=15,a=0,compare=depth?['same4','opposite4']:['cadedge','cadsam'],metric=depth?'acc':'iou',seq=0
+let i=15,a=0,compare=depth?['same4','opposite4']:['cadsam','radius5'],metric=depth?'acc':'iou',seq=0
 const blocks=Object.fromEntries(complete.map(n=>[n,Array.from({length:42},(_,j)=>data.filter(r=>r.method===n&&r.d===dist[Math.floor(j/6)]&&r.b===space[j%6]))]))
 for(const k of (depth?['acc','acc1','mae','iou','bf','recall','precision']:['iou','bf','precision','recall']))$('metric').add(new Option(units[k],k))
 $('metric').onchange=e=>{metric=e.target.value;draw()}
@@ -65,7 +68,7 @@ $('dist').oninput=$('space').oninput=()=>{i=6*+$('dist').value+ +$('space').valu
 function draw(){
  const d=dist[Math.floor(i/6)],b=space[i%6]
  $('dist').value=Math.floor(i/6);$('space').value=i%6;$('d').textContent=d+' m';$('b').textContent=b+' mm'
- if(i!==15)compare=compare.map((n,j)=>complete.includes(n)?n:['cadedge','cadsam'][j])
+ if(i!==15)compare=compare.map((n,j)=>complete.includes(n)?n:['cadsam','radius5'][j])
  const values=Object.fromEntries(complete.map(n=>[n,blocks[n].map(r=>score(r,metric))]))
  const hi=Math.max(...Object.values(values).flat().filter(x=>x!=null)),err=metric==='mae'
  $('legend').innerHTML='行是拍摄距离（m），列是相机间距（mm）。全量方法统一色标 0–'+num(hi,metric)+'<span class="ramp"></span>越深越好。灰色表示未测或不适用。'
@@ -159,5 +162,18 @@ if(depth){
  new ResizeObserver(chart).observe($('plot'));chart()
 }
 
+if(!depth){
+ $('sizes').hidden=false
+ const group42=Object.fromEntries(complete.map(n=>[n,data.filter(x=>x.method===n)]))
+ const basis=n=>new Map(group42[n].map(r=>[r.id+r.eye,r.iou]))
+ const raw=basis('dino3'),text=basis('sam3_text_union')
+ const variants=complete.filter(n=>/^(height|radius|scale)/.test(n))
+ $('ref42').textContent=['cadsam','dino3','sam3_text_union'].map(n=>labels[n]+' · 交并比 '+num(score(group42[n],'iou'))+'% · 边界 F1 '+num(score(group42[n],'bf'))+'%').join('　')
+ $('size42').innerHTML=table(['尺寸','交并比 %','变化 / 百分点','边界 F1 %','变化 / 百分点','低于同框 / 张','低于文字 / 张','改选型号 / 件'],variants.map(n=>{
+  const a=group42[n],under=m=>a.filter(r=>r.iou<m.get(r.id+r.eye)).length
+  return ['<button data-size="'+n+'">'+labels[n]+'</button>',...['iou','iou_delta','bf','bf_delta'].map(k=>num(score(a,k))),under(raw),under(text),a.filter(r=>r.eye==='L').reduce((s,r)=>s+r.model_changes,0)]
+ }))
+ $('size42').onclick=e=>{if(e.target.dataset.size){compare=['cadsam',e.target.dataset.size];draw();$('metric').closest('section').scrollIntoView()}}
+}
 draw()
 </script></body></html>
