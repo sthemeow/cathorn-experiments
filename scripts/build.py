@@ -25,7 +25,7 @@ for e in catalog:
         assets.update(f"rimgrid/p{i}.json" for i in range(21))
         assets.update("rimgrid/" + n for n in ("data.json","pairs.csv","objects.csv"))
     if e.get("viewer") == "size":
-        assets.update("size/" + n for n in ("size.json","pairs.csv","objects.csv","summary.csv"))
+        assets.update("size/" + n for n in ("size.json","pairs.csv","objects.csv","summary.csv","by_spacing.csv","by_name.csv"))
     for row in e["rows"]:
         if len(e["metrics"]) != len(row["values"]):
             raise ValueError("Metric count mismatch")

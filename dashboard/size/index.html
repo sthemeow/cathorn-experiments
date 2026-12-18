@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CV-004-CAD · 尺寸偏差与测距</title>
+<title>CV-004-CAD · 相机间距与尺寸偏差</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif;color:#162e44;background:#f2f5f8;font-variant-numeric:tabular-nums}
 header{background:#102b41;color:white}nav,main{width:min(96%,1500px);margin:auto;padding:0 14px}nav,.row,.ticks,.tabs{display:flex;align-items:center;justify-content:space-between;gap:8px}nav{height:58px;font-size:17px}nav span{font-size:13px;color:#bad6e6}nav b:before{content:"◈";color:#62e2c8;margin-right:10px}
@@ -50,24 +50,34 @@ tfoot td{font-weight:650;background:#eff6f9}#dt,#bt{gap:1px}
 </style></head>
 <body><header><nav><a style="color:white" href="../?library">← 返回实验库</a><select id="switch" style="color:#18344c;max-width:58%;min-width:0" aria-label="切换实验"><option>CV-004-CAD</option></select></nav></header>
 <main>
-<h1>CAD 的高度或半径偏差，会让玻璃测距差多少？</h1>
+<h1>整件轮廓测距对相机间距和 CAD 误差有多敏感？</h1>
 <p id="summary"></p>
+<section>
+<div class="row"><h2>相机间距 · 每档 28 对图</h2><select id="compare" aria-label="选择相机间距对照"></select></div>
+<p class="note">固定 7 个拍摄距离 × 4 个视角。达标率是可见玻璃像素中绝对深度误差 ≤10 mm 的比例。FS 表示直接使用 FoundationStereo。变化列与同一间距的准确 CAD 比较。</p>
+<div class="scroll"><table><thead><tr><th>间距 mm</th><th>FS 达标率</th><th>准确 CAD</th><th id="cond"></th><th>变化</th><th>准确 MAE mm</th><th>对照 MAE mm</th><th>对照逐件通过 / 84</th></tr></thead><tbody id="compareRows"></tbody></table></div>
+<p class="note">MAE 是平均绝对误差。每档先算单对结果，再等权平均。下方双热图可进一步查看各距离的四视角均值。</p>
+<a href="by_spacing.csv" download>下载全部间距对照</a>　<a href="#overview">跳到双热图 ↓</a>
+</section>
+<section><div class="row"><h2>库里缺掉一款，只看缺图纸的那件</h2><a href="by_name.csv" download>下载逐款数据</a></div>
+<div class="scroll"><table><thead><tr><th>器皿</th><th>准确 CAD</th><th>删掉对应款</th><th>删掉三款</th><th>删掉对应款后逐件通过 / 168</th><th>误判为有把握 / 168</th></tr></thead><tbody id="miss"></tbody></table></div>
+<p class="note">每次只删当前型号，保留其余六款，或一次删掉三款，只剩两款烧杯和两款锥形瓶。必须从剩下的库里挑选，低分或深度冲突时按原规则回退到 FS。下方总表同时统计桌上的三件，另外两件会稀释单件的降幅。</p></section>
 <section><div class="row"><h2>全量结果 · 每种尺寸 168 对图</h2><a href="summary.csv" download>下载汇总 CSV</a></div>
-<p class="note">每行只改一个尺寸。正数表示提供给算法的 CAD 比实际器皿大，负数表示小。挑一行查看各拍摄距离的差别。</p>
+<p class="note">每行只改变一项条件。正数表示提供给算法的 CAD 比实际器皿大，负数表示小。挑一行查看各拍摄距离的差别。</p>
 <div class="scroll"><table><thead><tr><th>CAD 偏差</th><th>像素达标率</th><th>比准确 CAD</th><th>平均误差 mm</th><th>深度偏差 mm</th><th>逐件通过 / 504</th><th>型号正确 / 504</th></tr></thead><tbody id="overall"></tbody></table></div>
 <p class="note">深度偏差是预测减真值的平均数，正数表示测得偏远。平均误差取绝对值。每对图先在左目真实可见玻璃像素上算，再等权平均。逐件通过按每件绝对误差中位数 ≤10 mm 算。</p>
 </section>
 <section id="overview"><div class="row"><h2>按拍摄距离和相机间距比较</h2><div class="tabs"><button id="acc">达标率 ↑</button><button id="mae">平均绝对误差 ↓</button></div></div>
 <p class="note" id="explain"></p><div class="ramp"></div><div class="ticks" id="marks"></div>
-<div class="maps" id="real"><div><b>尺寸准确</b><div class="mini" id="map0"></div></div><div><select id="choice" aria-label="选择尺寸偏差"></select><div class="mini" id="map1"></div></div></div>
+<div class="maps" id="real"><div><b>尺寸准确</b><div class="mini" id="map0"></div></div><div><select id="choice" aria-label="选择 CAD 条件"></select><div class="mini" id="map1"></div></div></div>
 <p class="note">行是拍摄距离（m），列是相机间距（mm），每格平均四个视角。点击色块查看每个视角的变化。</p>
 <h3 id="config"></h3>
 <div class="scroll"><table><thead><tr><th>视角</th><th>准确 CAD</th><th id="picked"></th><th>变化</th><th>CAD 替换像素占比</th></tr></thead><tbody id="anglesTable"></tbody></table></div>
 <div class="row"><a href="pairs.csv" download>逐对数据 CSV</a><a href="objects.csv" download>逐件数据 CSV</a><a href="../rimgrid/index.html">查看原图与准确 CAD 的结果 →</a></div></section>
 <section><h2>如何隔离尺寸偏差？</h2>
-<p>固定 CV-004 场景、168 对双目图、相机标定、Grounding DINO 检测、SAM 2.1 实例掩码和原始 FoundationStereo 深度。把七款候选 CAD 全部沿自身高度方向缩放，或同时沿两个水平方向缩放。每次都从双目配对重新开始，重选型号、拟合位姿、执行深度回退。真实器皿、评分网格和相机保持不变。</p>
+<p>固定 CV-004 场景、168 对双目图、相机标定、Grounding DINO 检测、SAM 2.1 实例掩码和原始 FoundationStereo 深度。把七款候选 CAD 全部沿自身高度方向缩放，或同时沿两个水平方向缩放，或在三个方向上等比缩放。缺型号实验只从候选库剔除对应图纸，不改真实器皿。每次都从双目配对重新开始，重选型号、拟合位姿、执行深度回退。真实器皿、评分网格和相机保持不变。</p>
 <p>简报方法复测先让 CAD 贴合左右两眼的整体轮廓，再用模型表面深度替换重合区域，未替换处保留原始双目深度。算法把候选尺寸当作已知量。模型过大时，把它放远也能缩小投影，双目视差与深度约束只能部分限制这种补偿。</p>
-<p>这项实验测的是所有候选都有相同百分比的尺寸偏差。只有两只锥形瓶和一只量筒反复拍摄。结果不能直接当成实物公差，也没有测试同时改变高度和半径。CV-005 的杯口拟合允许半径变化，属于另一种方法。</p>
+<p>这项实验测的是所有候选都有相同百分比的尺寸偏差。只有两只锥形瓶和一只量筒反复拍摄。结果不能直接当成实物公差，等比缩放会同时改变高度和半径。CV-005 的杯口拟合允许半径变化，属于另一种方法。</p>
 <p class="note">场景源自 Rui Li 等 LabUtopia，重摆后由 Mitsuba 渲染。<a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a></p></section>
 </main>
 <script>
@@ -84,26 +94,35 @@ fetch('../catalog.json').then(r=>r.json()).then(entries=>{
 </script>
 
 <script type="module">
-const $=x=>document.getElementById(x),{rows,groups}=await fetch('size.json').then(r=>r.json())
-const label=r=>r.pct===0?'尺寸准确':(r.case==='height'?'高度 ':'半径 ')+(r.pct>0?'+':'')+r.pct+'%',f=n=>n.toFixed(2),sign=n=>(n>0?'+':'')+f(n),mean=a=>a.reduce((s,x)=>s+x,0)/a.length
-let pick=6,metric='acc',ix=3
+const $=x=>document.getElementById(x),{rows,groups,spacing,omitted}=await fetch('size.json').then(r=>r.json())
+const names={conical_bottle02:'锥形瓶 02',conical_bottle03:'锥形瓶 03',graduated_cylinder_03:'量筒 03'}
+const label=r=>r.case==='ref'?'尺寸准确':r.case==='missing'?'三款均缺':r.case.startsWith('omit_')?'缺'+names[r.case.slice(5)]:({height:'高度 ',radius:'半径 ',scale:'等比 '})[r.case]+(r.pct>0?'+':'')+r.pct+'%',f=n=>n.toFixed(2),sign=n=>(n>0?'+':'')+f(n),mean=a=>a.reduce((s,x)=>s+x,0)/a.length
+let pick=rows.findIndex(r=>r.case==="scale"&&r.pct===1),metric='acc',ix=3
 const summary=(a,b)=>f(Math.min(a.acc,b.acc))+'%–'+f(Math.max(a.acc,b.acc))+'%'
-$('summary').innerHTML='尺寸准确时，<strong>'+f(rows[0].acc)+'%</strong> 的可见玻璃像素深度误差在 10 mm 内。CAD 高度偏小或偏大 5% 时，达标率为 <strong>'+summary(rows[1],rows[6])+'</strong>，半径偏差 5% 时为 <strong>'+summary(rows[7],rows[12])+'</strong>。'
+$('summary').innerHTML='固定 168 对图，原始双目深度达标率为 13.30%，PDF 方法复测使用准确 CAD 时为 <strong>'+f(rows[0].acc)+'%</strong>。所有 CAD 等比偏小或偏大 1% 时为 <strong>'+summary(...rows.filter(r=>r.case==='scale'&&Math.abs(r.pct)===1))+'</strong>，三款对应型号全部缺失时为 <strong>'+f(rows.find(r=>r.case==='missing').acc)+'%</strong>。'
 rows.forEach((r,i)=>{
- if(i)$('choice').add(new Option(label(r),i))
+ if(i)for(let h of ['choice','compare'])$(h).add(new Option(label(r),i))
  const tr=document.createElement('tr')
  tr.innerHTML='<td><button>'+label(r)+'</button></td><td style="background:linear-gradient(90deg,#b9ebdf '+r.acc+'%,transparent '+r.acc+'%)">'+f(r.acc)+'%</td><td>'+sign(r.acc-rows[0].acc)+' 点</td><td>'+f(r.mae)+'</td><td>'+sign(r.bias)+'</td><td>'+r.passed+'</td><td>'+r.correct+'</td>'
  tr.querySelector('button').onclick=()=>{if(i)pick=i;draw();$('overview').scrollIntoView()}
  $('overall').append(tr)
 })
-$('choice').onchange=()=>{pick=+$('choice').value;draw()}
+for(let h of ['choice','compare'])$(h).onchange=()=>{pick=+$(h).value;draw()}
+$('miss').innerHTML=Object.keys(names).map(n=>{
+ const z=k=>omitted.find(x=>x.name===n&&x.case===k),o=z('omit_'+n)
+ return '<tr><td>'+names[n]+'</td><td>'+f(z('ref').acc)+'%</td><td>'+f(o.acc)+'%</td><td>'+f(z('missing').acc)+'%</td><td>'+o.passed+'</td><td>'+o.confWrong+'</td></tr>'
+}).join('')
 for(let k of ['acc','mae'])$(k).onclick=()=>{metric=k;draw()}
 function draw(){
  const err=metric==='mae',unit=err?' mm':'%',all=groups.map(g=>Array.from({length:42},(_,j)=>mean(g.slice(j*4,j*4+4).map(x=>x[metric])))),max=Math.max(...all.flat())
- $('choice').value=pick
+ $('choice').value=pick;$('compare').value=pick;$('cond').textContent=label(rows[pick])
+ $('compareRows').innerHTML=[30,55,80,105,130,155].map(mm=>{
+ const get=(k,p=0)=>spacing.find(x=>x.b===mm&&x.case===k&&x.pct===p),c=get(rows[pick].case,rows[pick].pct),u=get('ref')
+ return '<tr><td>'+mm+'</td><td>'+f(get('FS').acc)+'%</td><td>'+f(u.acc)+'%</td><td><strong>'+f(c.acc)+'%</strong></td><td>'+sign(c.delta_pp)+' 点</td><td>'+f(u.mae)+'</td><td>'+f(c.mae)+'</td><td>'+c.passed+'</td></tr>'
+ }).join('')
  ;[...$('overall').children].forEach((row,i)=>row.className=pick===i?'active':'')
  $('acc').setAttribute('aria-pressed',!err);$('mae').setAttribute('aria-pressed',err)
- $('explain').textContent='13 种尺寸共用全局线性色标（0–'+f(max)+unit+'），越深越好。'
+ $('explain').textContent='25 种条件共用全局线性色标（0–'+f(max)+unit+'），越深越好。'
  document.querySelector('.ramp').style.background='linear-gradient(to right,'+(err?'#660e1b,#fff5e4':'#effbf7,#004145')+')'
  $('marks').innerHTML=[0,.25,.5,.75,1].map(v=>'<span>'+f(max*v)+'</span>').join('')
  ;[0,pick].forEach((k,h)=>{
