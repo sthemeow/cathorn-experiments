@@ -11,6 +11,42 @@ if not catalog or len(set(e["id"] for e in catalog)) != len(catalog):
     raise ValueError("Empty catalog or duplicate experiment id")
 assets = {"catalog.json"}
 for e in catalog:
+    if e.get("viewer") == "lab":
+        import csv, io, math
+        lab = json.loads((data / "sweep/batch.json").read_text())[e["id"]]
+        if not all(lab.get(k) for k in ("steps","notes","conclusion","limits","timing","labels","csv")):
+            raise ValueError("Missing method, interpretation, timing or detailed data")
+        studies = list(csv.DictReader(io.StringIO(lab["csv"])))
+        fields = ("id","method","eye")
+        if len({tuple(x.get(h) for h in fields) for x in studies}) != len(studies):
+            raise ValueError("Duplicate result")
+        if set(x["method"] for x in studies) != set(lab["labels"]):
+            raise ValueError("Method mismatch")
+        by_id = {}
+        for x in studies:
+            if not all(math.isfinite(float(v)) for h,v in x.items() if h not in fields and v):
+                raise ValueError("Non-finite metric")
+            if not x.get("seconds_pair") or not (x.get("acc") or x.get("iou")):
+                raise ValueError("Missing timing or result")
+            by_id.setdefault(x["id"], []).append(x)
+        if len(by_id) != 168:
+            raise ValueError("Incomplete four-angle experiment")
+        for group in {k.split("_")[0] for k in by_id}:
+            src = json.loads((data / "sweep" / (group+".json")).read_text())
+            if len(src)!=4:
+                raise ValueError("Incomplete images")
+            for k, view in src.items():
+                masks = view[e["id"]]
+                required = {m for m in lab["labels"] if m not in ("mixed","pair") or group=="s15b1050"}
+                if {x["method"] for x in by_id[k]} != required:
+                    raise ValueError("Missing method")
+                for m in required:
+                    eyes = {x.get("eye") for x in by_id[k] if x["method"]==m}
+                    if eyes!=({"L","R"} if e["id"]=="CV-006" else {None}):
+                        raise ValueError("Missing eye")
+                    for suffix in ("E" if m=="raw" else "LR" if e["id"]=="CV-006" else "LRE"):
+                        if not masks[m+suffix].startswith("data:image/"):
+                            raise ValueError("Missing preview")
     if e.get("viewer") == "sweep":
         records = json.loads((data / "sweep/data.json").read_text())
         groups = {r["id"].split("_")[0] for r in records}
@@ -74,6 +110,9 @@ for a in sorted(assets):
     (dest / a).parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(data / a, dest / a)
 pages = {"index.html"}
+if any(e.get("viewer") == "lab" for e in catalog):
+    pages.add("lab.html")
+    shutil.copyfile(root / "dashboard/lab.html", dest / "lab.html")
 if "sweep/data.json" in assets:
     pages.add("sweep/index.html")
     shutil.copyfile(root / "dashboard/sweep/index.html",dest / "sweep/index.html")

@@ -1,0 +1,120 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>双目实验 · 条件对照</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f0f4f7;color:#142e42;font:15px/1.6 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{background:#102b41;color:white}nav,main{width:min(96%,1320px);margin:auto;padding:0 12px}nav,.row,.tabs{display:flex;align-items:center;gap:8px;flex-wrap:wrap}nav,.row{justify-content:space-between}nav{min-height:60px}nav a{color:white}a{color:#146497}button,select{padding:7px 10px;font:inherit;font-size:14px;color:inherit;background:#fff;border:1px solid #c7d5df;border-radius:7px;cursor:pointer;max-width:100%}button:hover{border-color:#008478}nav select{color:#132e42;max-width:60%}
+main{padding-bottom:36px}h1{font-size:clamp(22px,3vw,32px);margin:20px 0 3px}h2{font-size:18px;margin:0}section,details{border-radius:14px;background:white;border:1px solid #dae5ed;padding:18px;margin:14px 0}p{margin:7px 0}small,.note,figcaption{color:#50697b;font-size:13px}summary{cursor:pointer;font-weight:bold}
+#steps,.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}#steps{grid-template-columns:repeat(3,minmax(0,1fr));margin:14px 0}#steps div{border-left:3px solid #3b9e91;background:#f0f8f7;padding:12px}#steps b{display:block;color:#066b62;margin-bottom:5px}
+.conclusion{font-size:16px;font-weight:600;margin-top:12px}strong{color:#007466}.scroll{overflow:auto;margin:10px 0}table{border-collapse:collapse;text-align:right;width:100%;font-size:14px;white-space:nowrap}td,th{padding:8px;border-bottom:1px solid #dfebf2}th{background:#eef5f8;font-weight:600}th:first-child,td:first-child{position:sticky;left:0;text-align:left;background:white}tr.on td{background:#e6f7f3}tr:hover td{background:#edf6fd}
+.map{display:grid;grid-template-columns:40px repeat(6,1fr);gap:5px;margin:10px 0;text-align:center;font-size:13px;align-items:center}.map button{font-size:14px;font-weight:650;padding:10px 0;border:0}.map button[aria-pressed=true]{outline:2px solid #2b63cf;outline-offset:1px}.grid select{width:100%;margin-top:10px}.tabs{margin:9px 0}.tabs button[aria-pressed=true]{background:#155370;color:white}label{display:block}input{width:100%;accent-color:#087c70}figure{margin:0}img,canvas{display:block;width:100%;aspect-ratio:5/3;border-radius:8px;cursor:zoom-in}figcaption{margin:4px 0;font-weight:600}.frame{min-width:0}.frame h3{margin:8px 0;font-size:16px}dialog{border:none;border-radius:12px;width:min(1100px,96vw);padding:15px}dialog::backdrop{background:#0b233ac9}dialog canvas{max-height:80vh;object-fit:contain}#failure{color:#b23823}.ramp{display:inline-block;background:linear-gradient(90deg,#f2faf8,#0a493f);width:85px;height:9px;margin:0 6px}
+@media(max-width:760px){nav,main{padding:0 3px}section,details{padding:12px}#steps,.grid{grid-template-columns:1fr;gap:8px}.map{grid-template-columns:27px repeat(6,1fr);gap:3px;font-size:11px}.map button{font-size:11px;min-width:0;padding:9px 0}td,th{padding:6px;font-size:12px}#steps div{padding:8px}nav select{font-size:12px}}
+</style></head>
+<body><header><nav><a href="./?library">← 实验库</a><select aria-label="切换实验" id="switch"></select></nav></header><main>
+<h1 id="title"></h1><div id="scope" class="note"></div><p id="failure"></p>
+<section><h2>测试方法</h2><div id="steps"></div><details open><summary>模型、设置与评分口径</summary><div id="recipe"></div></details><h2>实验结论</h2><p class="conclusion" id="result"></p><p class="note" id="limit"></p></section>
+<section><div class="row"><h2 id="overview">全部方法</h2><a id="csv">下载明细 CSV</a></div><div class="scroll" id="totals"></div><p class="note" id="foot"></p><div id="subset"></div></section>
+<section><div class="row"><h2>四视角平均 · 两组对照</h2><select aria-label="热图指标" id="metric"></select><button id="swap">交换左右</button></div>
+<div id="legend" class="note"></div>
+<div class="grid"><div><select id="left" aria-label="左侧方法"></select><div id="map0" class="map"></div></div><div><select id="right" aria-label="右侧方法"></select><div id="map1" class="map"></div></div></div>
+<div class="grid"><label>拍摄距离 <b id="d"></b><input id="dist" type="range" min="0" max="6"></label><label>相机间距 <b id="b"></b><input id="space" type="range" min="0" max="5"></label></div><div class="scroll" id="angles"></div></section>
+<section><h2 id="sample"></h2><div class="tabs" id="tabs"></div><p id="key" class="note"></p><div class="scroll" id="detail"></div><div id="pictures" class="grid"></div></section>
+<p class="note">场景源自 Rui Li 等 LabUtopia，重摆后用 Mitsuba 渲染。<a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a> · 预览图经过压缩，评分使用原始数据。</p>
+</main><dialog id="zoom"><div class="row"><b id="caption"></b><button onclick="this.closest('dialog').close()">关闭</button></div><div id="large"></div></dialog>
+<script type="module">
+const $=id=>document.getElementById(id),load=async url=>{const r=await fetch(url);if(!r.ok)throw Error(url);return r.json()}
+window.addEventListener('unhandledrejection',e=>$('failure').textContent='数据加载失败，请刷新页面。')
+const [catalog,meta]=await Promise.all([load('catalog.json'),load('sweep/batch.json')])
+const depth=location.search.includes('depth'),code=depth?'CV-007':'CV-006',item=catalog.find(x=>x.id===code),test=meta[code]
+catalog.forEach(e=>$('switch').add(new Option(e.id+' · '+e.kind,e.id)))
+$('switch').value=code;$('switch').onchange=()=>location.href='./?experiment='+$('switch').value
+$('title').textContent=code+' · '+item.title;$('scope').textContent=item.scope+' · '+item.date
+const {steps,notes,conclusion,limits,timing,labels,csv}=test
+$('steps').innerHTML=steps.map(([h,t],i)=>'<div><b>0'+(i+1)+'　'+h+'</b>'+t+'</div>').join('')
+$('recipe').innerHTML=notes.map(t=>'<p>'+t+'</p>').join('')
+$('result').textContent=conclusion;$('limit').textContent=limits;$('foot').textContent=timing
+$('csv').href=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}));$('csv').download=code+'.csv'
+const [head,...records]=csv.trim().split('\n'),keys=head.trim().split(',')
+const data=records.map(t=>Object.fromEntries(t.trim().split(',').map((v,i)=>[keys[i],['id','method','eye'].includes(keys[i])?v:v===''?null:Number(v)])))
+const names=Object.keys(labels),complete=names.filter(n=>!['mixed','pair'].includes(n)),dist=[.5,1,1.5,2,2.5,3,5],space=[30,55,80,105,130,155],angle=[-24,-8,8,24],avg=a=>a.reduce((u,v)=>u+v,0)/a.length
+const units={iou:'交并比 %',precision:'精确率 %',recall:'召回率 %',bf:'边界 F1 %',bias:'面积偏差 %',acc:'≤10 mm %',acc1:'<1 mm %',mae:'平均绝对误差 mm',median:'中位 mm',minimum:'最小 mm',maximum:'最大 mm',p95:'P95 mm',signed:'深度偏差 mm',edit:'改图 s',fs:'双目 s',seconds_pair:'秒 / 对'}
+const fields=depth?['iou','bf','acc','acc1','mae','signed','edit','fs','seconds_pair']:['iou','precision','recall','bf','bias','seconds_pair']
+const num=(v,k)=>v==null?'—':v.toFixed(['edit','fs','seconds_pair'].includes(k)?3:2)
+const table=(h,rows)=>'<table><thead><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(a=>'<tr>'+a.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+const score=(a,k)=>a[0][k]==null?null:avg(a.map(r=>r[k]))
+const group=(a,methods)=>table(['方法',...fields.map(k=>units[k])],methods.map(n=>[labels[n],...fields.map(k=>num(score(a.filter(x=>x.method===n),k),k))]))
+$('totals').innerHTML=group(data,complete)
+if(!depth){
+ $('subset').innerHTML='<h2>同图小样本 · 仅 1.5 m / 105 mm 的 8 张图</h2><p class="note">Astra 仅测这 4 对。点击按钮在下方查看同一视角的两种输入方式。其余参数组合未测，不参与全量热图。</p><button id="astra">查看两种 Astra 掩码</button><div class="scroll">'+group(data.filter(r=>r.d===1.5&&r.b===105),names)+'</div>'
+ $('astra').onclick=()=>{i=15;a=0;compare=['mixed','pair'];draw();$('sample').scrollIntoView()}
+}
+let i=15,a=0,compare=depth?['same4','opposite4']:['dino2','dino3'],metric=depth?'acc':'iou',seq=0
+const blocks=Object.fromEntries(complete.map(n=>[n,Array.from({length:42},(_,j)=>data.filter(r=>r.method===n&&r.d===dist[Math.floor(j/6)]&&r.b===space[j%6]))]))
+for(const k of (depth?['acc','acc1','mae','iou','bf','recall','precision']:['iou','bf','precision','recall']))$('metric').add(new Option(units[k],k))
+$('metric').onchange=e=>{metric=e.target.value;draw()}
+$('swap').onclick=()=>{compare.reverse();draw()}
+for(const [h,id] of ['left','right'].entries()){
+ $(id).onchange=e=>{compare[h]=e.target.value;draw()}
+}
+$('dist').oninput=$('space').oninput=()=>{i=6*+$('dist').value+ +$('space').value;draw()}
+function draw(){
+ const d=dist[Math.floor(i/6)],b=space[i%6]
+ $('dist').value=Math.floor(i/6);$('space').value=i%6;$('d').textContent=d+' m';$('b').textContent=b+' mm'
+ if(i!==15)compare=compare.map((n,j)=>complete.includes(n)?n:['dino2','dino3'][j])
+ const values=Object.fromEntries(complete.map(n=>[n,blocks[n].map(r=>score(r,metric))]))
+ const hi=Math.max(...Object.values(values).flat().filter(x=>x!=null)),err=metric==='mae'
+ $('legend').innerHTML='行是拍摄距离（m），列是相机间距（mm）。全量方法统一色标 0–'+num(hi,metric)+'<span class="ramp"></span>越深越好。灰色表示未测或不适用。'
+ compare.forEach((n,j)=>{
+  const sel=$(j?'right':'left');sel.replaceChildren(...(i===15?names:complete).map(m=>new Option(labels[m],m)));sel.value=n
+  const p=$('map'+j);p.innerHTML='<b>m</b>'+space.map(x=>'<span>'+x+'</span>').join('')
+  for(let l=0;l<42;l++){
+   if(l%6===0)p.insertAdjacentHTML('beforeend','<b>'+dist[l/6]+'</b>')
+   const v=values[n]?.[l]??(l===15?score(data.filter(r=>r.method===n&&r.d===1.5&&r.b===105),metric):null),btn=document.createElement('button')
+   btn.textContent=num(v,metric);btn.setAttribute('aria-pressed',l===i)
+   if(v!=null){let t=Math.min(1,v/hi);if(err)t=1-t;btn.style.background='hsl(173,65%,'+(97-t*82)+'%)';btn.style.color=t>.57?'white':'#102b41'}
+   btn.onclick=()=>{i=l;draw()};p.append(btn)
+  }
+ })
+ const select=(n,ang)=>data.filter(x=>x.method===n&&x.d===d&&x.b===b&&x.angle===ang)
+ $('angles').innerHTML=table(['视角 · '+units[metric],...compare.map(n=>labels[n]),'右减左'],angle.map(ang=>{const [l,r]=compare.map(n=>score(select(n,ang),metric));return [ang+'°',num(l,metric),num(r,metric),num(l==null||r==null?null:r-l,metric)]}))
+ $('tabs').replaceChildren(...angle.map((v,j)=>{const btn=document.createElement('button');btn.textContent=v+'°';btn.setAttribute('aria-pressed',a===j);btn.onclick=()=>{a=j;draw()};return btn}))
+ const sel=compare.flatMap(n=>select(n,angle[a])),id=sel[0].id,cols=depth?[...fields,'minimum','maximum','median','p95','bias']:fields
+ $('sample').textContent=d+' m · '+b+' mm · '+angle[a]+'° · '+id
+ $('detail').innerHTML=table(['方法',...cols.map(k=>units[k])],sel.map(x=>[labels[x.method]+(depth?'':x.eye==='L'?' · 左':' · 右'),...cols.map(k=>num(x[k],k))]))
+ $('key').textContent=depth?'每组依次展示左右输入预览和深度绝对误差。绿 ≤10 mm，橙 ≤30 mm，红 ≤100 mm，暗红 >100 mm，灰色为评分区外。':'每组依次展示左、右眼掩码。青色为正确，黄色为漏检，红色为误检。点击图片放大。'
+ paint(id,[...compare],++seq)
+}
+const decode=async url=>{const im=new Image();im.src=url;await im.decode();const c=document.createElement('canvas');c.width=640;c.height=384;const ctx=c.getContext('2d',{willReadFrequently:true});ctx.drawImage(im,0,0);return ctx.getImageData(0,0,640,384)}
+let last,url
+async function paint(id,methods,token){
+ const root=$('pictures');root.textContent='正在加载…'
+ const u='sweep/'+id.split('_')[0]+'.json'
+ if(u!==url){url=u;last=load(u)}
+ const q=(await last)[id],pictures=q[code]
+ const frame=async n=>{
+  const div=document.createElement('div');div.className='frame';div.innerHTML='<h3>'+labels[n]+'</h3>'
+  function fig(title,im){
+   const f=document.createElement('figure'),c=document.createElement('canvas')
+   c.width=640;c.height=384;c.getContext('2d').putImageData(im,0,0);c.tabIndex=0;c.setAttribute('role','button');c.setAttribute('aria-label',title)
+   c.onclick=()=>{const big=c.cloneNode();big.getContext('2d').drawImage(c,0,0);$('large').replaceChildren(big);$('caption').textContent=id+' · '+labels[n]+' · '+title;$('zoom').showModal()}
+   c.onkeydown=e=>{if(e.key==='Enter')c.click()};f.innerHTML='<figcaption>'+title+'</figcaption>';f.append(c);div.append(f)
+  }
+  for(const [s,letter,label] of [['left','L','左目'],['right','R','右目']]){
+   const im=await decode(q['base-'+s+'.png'])
+   if(n!=='raw'){
+    const mask=(await decode(pictures[n+letter])).data,gt=depth?null:(await decode(q[s+'-gt.png'])).data
+    for(let j=0;j<mask.length;j+=4){
+     if(depth){if(mask[j])im.data.fill(127,j,j+3)}
+     else if(mask[j]||gt[j]){
+      const rgb=mask[j]?(gt[j]?[0,180,157]:[255,51,62]):[255,196,0]
+      for(let h=0;h<3;h++)im.data[j+h]=.2*im.data[j+h]+.8*rgb[h]
+     }
+    }
+   }
+   fig(label+(depth?'输入':'分割对照'),im)
+  }
+  if(depth)fig('深度误差',await decode(pictures[n+'E']))
+  return div
+ }
+ const both=await Promise.all(methods.map(frame));if(token===seq)root.replaceChildren(...both)
+}
+draw()
+</script></body></html>

@@ -48,6 +48,7 @@ function library(){
  $('search').oninput=list;list();window.scrollTo(0,0)
 }
 function openExp(i){
+ if(catalog[i].viewer==='lab'){location.replace('lab.html?'+(catalog[i].id==='CV-007'?'depth':'mask'));return}
  if(['grid','sweep','rimgrid','size'].includes(catalog[i].viewer)){location.href=catalog[i].viewer+'/index.html';return}
  version++;exp=catalog[i];metric=exp.metric||0;let e=exp;$('issue').textContent=''
  app.innerHTML='<div class="intro line"><div><div class="tools"><span class="tag">'+esc(e.kind)+'</span><small class="mono">'+esc(e.id+' / '+e.project)+'</small></div><h1>'+esc(e.title)+'</h1><small>'+esc(e.scope+'　·　'+e.date)+'</small></div><select id="switch" aria-label="切换实验">'+opts(catalog.map(t=>t.id+' · '+t.kind),i)+'</select></div>'+
