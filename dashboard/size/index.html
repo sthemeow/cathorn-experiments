@@ -86,8 +86,9 @@ tfoot td{font-weight:650;background:#eff6f9}#dt,#bt{gap:1px}
 </section>
 <section id="astra" style="scroll-margin-top:70px">
 <h2>直接让 Astra 画轮廓，测距能有多准？</h2>
-<p>拍摄距离 1.5 m，相机间距 105 mm，四个视角各有左右两张 640 × 384 原图。GPT-6.3 Astra 子代理看到的是随机编号的 8 张照片，按目测逐件给出多边形顶点，再用直线连接并填充。它没有拿到真值、标定或其他模型的预测。</p>
+<p>四个视角均为 1.5 m、相机间距 105 mm、640 × 384。单对双目组每次只给一个全新的 GPT-6.3 Astra 子代理同一视角的左图和右图，明确左右、水平校正、焦距 1500 像素、主点 (319.5, 191.5)、相机间距和大致拍摄距离。要求对照两张照片逐件画出对应的多边形。四组依次独立执行。</p><p>旧版混排组只给一个代理随机编号的 8 张原图。两组都不提供真值或其他模型的预测，多边形填充后由同一套算法配对和拟合。分组、提示和标定信息同时改变，无法分离各自的影响。</p>
 <p>只换分割方法，统一使用准确 CAD、原始双目深度和整件轮廓拟合，不加轮廓补偿。分割交并比按 8 张图平均，测距达标率按 4 对图平均，统计可见玻璃像素中深度误差 ≤10 mm 的比例。此处不外推到其余 164 对。</p>
+<p><strong>逐组双目掩码交并比 97.60%，深度达标率 81.94%。</strong>12 件次都选对型号。+8° 时锥形瓶 03 平均偏近 16.23 mm，+24° 时锥形瓶 02 平均偏近 10.69 mm。切到这两个视角可以检查误差集中在哪里。</p>
 <div class="scroll"><table><thead><tr><th>方法</th><th>交并比</th><th>召回率</th><th>精确率</th><th>深度达标率</th><th>平均绝对误差</th><th>分割秒 / 对</th><th>测距秒 / 对</th><th>拟合秒 / 对</th><th>合计秒 / 对</th></tr></thead><tbody id="ameans"></tbody></table></div>
 <p id="anote" class="note"></p>
 <div class="row"><div id="aangle" class="tabs"></div><a id="acsv" download="astra.csv">下载逐视角 CSV</a></div>
@@ -255,15 +256,15 @@ for(const i of [0,25,26,27]){
 }
 draw()
 {
-const labels=['DINO + SAM 2.1','SAM 3','Astra'],names33=['iou','recall','precision']
+const labels=['DINO + SAM 2.1','SAM 3','Astra 混排','Astra 单对双目'],names33=['iou','recall','precision']
 const row33=a=>'<tr>'+a.map(x=>'<td>'+x+'</td>').join('')+'</tr>',pc=x=>f(x)+'%'
 $('ameans').innerHTML=labels.map((name,i)=>{
  const rr=astra.map(x=>x[i]),mu=k=>mean(rr.map(z=>z[k]))
  return row33([name,...names33.map(k=>pc((mu('L_'+k)+mu('R_'+k))/2)),pc(mu('acc')),f(mu('mae'))+' mm',...['segment_s','fs_s','fit_s','sum_s'].map(h=>fmt3(mu(h)))])
 }).join('')
-$('anote').textContent='Astra 从开始读图到写完坐标共 '+f(astra[0][2].segment_s*4)+' 秒，含工具操作和生成坐标，用总时间除以 4 估算每对用时。另两组复用已存推理和拟合计时，运行环境、并发方式不同。'
+$('anote').textContent='混排组从开始读图到写完坐标共 '+f(astra[0][2].segment_s*4)+' 秒，含工具操作和生成坐标，用总时间除以 4 估算每对用时。单对组每组独立计时，从读图到写完坐标，均含工具操作，不含代理启动。另两组复用已存推理和拟合计时，运行环境、并发方式不同。'
 $('acsv').href=URL.createObjectURL(new Blob([acsv],{type:'text/csv'}))
-let ai=0,am=2
+let ai=0,am=3
 const photos=fetch('v4.json').then(x=>x.json())
 function tabs33(id,values,v,fn){
  $(id).replaceChildren(...values.map((s,i)=>{const b=document.createElement('button');b.textContent=s;b.setAttribute('aria-pressed',i===v);b.onclick=()=>{fn(i);show33()};return b}))
