@@ -21,6 +21,9 @@ for e in catalog:
     if e.get("viewer") == "grid":
         assets.update(f"grid/grid_{i:04}.json" for i in range(16))
         assets.update("grid/" + n for n in ("data.json","depths.csv","masks.csv"))
+    if e.get("viewer") == "rimgrid":
+        assets.update(f"rimgrid/p{i}.json" for i in range(21))
+        assets.update("rimgrid/" + n for n in ("data.json","pairs.csv","objects.csv"))
     for row in e["rows"]:
         if len(e["metrics"]) != len(row["values"]):
             raise ValueError("Metric count mismatch")
@@ -73,6 +76,9 @@ if "sweep/data.json" in assets:
 if "grid/data.json" in assets:
     pages.add("grid/index.html")
     shutil.copyfile(root / "dashboard/grid/index.html",dest / "grid/index.html")
+if "rimgrid/data.json" in assets:
+    pages.add("rimgrid/index.html")
+    shutil.copyfile(root / "dashboard/rimgrid/index.html", dest / "rimgrid/index.html")
 files = {
     a: hashlib.sha256((dest / a).read_bytes()).hexdigest()
     for a in sorted(assets | pages)

@@ -70,7 +70,7 @@ fetch('../catalog.json').then(r=>r.json()).then(entries=>{
  menu.value='CV-003'
  menu.onchange=()=>{
   const e=entries.find(x=>x.id===menu.value)
-  location.href=['grid','sweep'].includes(e.viewer)?'../'+e.viewer+'/index.html':'../?experiment='+encodeURIComponent(e.id)
+  location.href=['grid','sweep','rimgrid'].includes(e.viewer)?'../'+e.viewer+'/index.html':'../?experiment='+encodeURIComponent(e.id)
  }
  window.addEventListener('pageshow',()=>menu.value='CV-003')
 })
