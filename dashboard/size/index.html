@@ -60,7 +60,7 @@ tfoot td{font-weight:650;background:#eff6f9}#dt,#bt{gap:1px}
 <main>
 <h1>整件轮廓测距对相机间距和 CAD 误差有多敏感？</h1>
 <p id="summary"></p>
-<section id="segfit" style="scroll-margin-top:75px"><h2>换用 SAM 3 后，为什么还要检查轮廓？</h2>
+<p><a href="#astra">查看 Astra 直接画掩码的四视角对照 ↓</a></p><section id="segfit" style="scroll-margin-top:75px"><h2>换用 SAM 3 后，为什么还要检查轮廓？</h2>
 <p>同一批图，七款 CAD 尺寸准确。四组均选对 504/504 件次。看左目可见玻璃区域的深度误差，先算每对图，再对 168 对等权平均。</p>
 <div class="scroll"><table><thead><tr><th>点击对照原方案</th><th>≤10 mm</th><th>平均绝对误差</th><th>平均偏差</th><th>平均秒 / 对</th></tr></thead><tbody id="focus32"></tbody></table></div>
 <p>只换分割后，深度平均偏远 9.62 mm。若轮廓偏小，已知尺寸的 CAD 往远处移动就能贴合它。我们把左右掩码在 32 个方向上的外边界约束各向外移 0.5 或 1 像素，再拟合整件器皿。分割图本身不变。</p>
@@ -83,6 +83,18 @@ tfoot td{font-weight:650;background:#eff6f9}#dt,#bt{gap:1px}
 <h3>逐件结果 · 左目可见区域</h3>
 <div class="scroll"><table><thead><tr><th>条件</th><th>真实型号</th><th>选中型号</th><th>选型把握</th><th>深度处理</th><th>达标率</th><th>最小 mm</th><th>最大 mm</th><th>平均 mm</th><th>中位 mm</th></tr></thead><tbody id="parts"></tbody></table></div>
 <p class="note">选型有把握表示粗搜和细搜选中同一款且分差足够，仍可能选错。深度回退由轮廓得分和双目深度一致性另行决定。</p>
+</section>
+<section id="astra" style="scroll-margin-top:70px">
+<h2>直接让 Astra 画轮廓，测距能有多准？</h2>
+<p>拍摄距离 1.5 m，相机间距 105 mm，四个视角各有左右两张 640 × 384 原图。GPT-6.3 Astra 子代理看到的是随机编号的 8 张照片，按目测逐件给出多边形顶点，再用直线连接并填充。它没有拿到真值、标定或其他模型的预测。</p>
+<p>只换分割方法，统一使用准确 CAD、原始双目深度和整件轮廓拟合，不加轮廓补偿。分割交并比按 8 张图平均，测距达标率按 4 对图平均，统计可见玻璃像素中深度误差 ≤10 mm 的比例。此处不外推到其余 164 对。</p>
+<div class="scroll"><table><thead><tr><th>方法</th><th>交并比</th><th>召回率</th><th>精确率</th><th>深度达标率</th><th>平均绝对误差</th><th>分割秒 / 对</th><th>测距秒 / 对</th><th>拟合秒 / 对</th><th>合计秒 / 对</th></tr></thead><tbody id="ameans"></tbody></table></div>
+<p id="anote" class="note"></p>
+<div class="row"><div id="aangle" class="tabs"></div><a id="acsv" download="astra.csv">下载逐视角 CSV</a></div>
+<div class="scroll"><table><thead><tr><th>当前视角</th><th>左 / 右交并比</th><th>采用 / 配对</th><th>深度达标率</th><th>最小 mm</th><th>最大 mm</th><th>平均 mm</th><th>中位 mm</th></tr></thead><tbody id="ainfo"></tbody></table></div>
+<div class="tabs" id="amethod"></div>
+<p class="note">青色为分割正确，黄色为漏检，红色为误检。拟合轮廓黄色为采用，紫色为回退。深度误差图按 10、30、100 mm 分界，从小到大依次为绿、橙、红、暗红。点击图片放大。</p>
+<div class="pair" id="afig"></div>
 </section>
 <section id="timing"><div class="row"><h2>流程耗时 · 秒 / 对</h2><a href="performance.csv" download>全部 4,704 条计时 CSV</a></div>
 <div class="scroll"><table><thead><tr><th>条件</th><th>检测与分割</th><th>双目测距</th><th>配对、选型与拟合</th><th>合计</th><th>中位</th><th>P90</th></tr></thead><tbody id="stages"></tbody></table></div>
@@ -130,7 +142,7 @@ fetch('../catalog.json').then(r=>r.json()).then(entries=>{
 </script>
 
 <script type="module">
-const $=x=>document.getElementById(x),{rows,groups,spacing,omitted}=await fetch('size.json').then(r=>r.json())
+const $=x=>document.getElementById(x),{rows,groups,spacing,omitted,astra,acsv}=await fetch('size.json').then(r=>r.json())
 const names={conical_bottle02:'锥形瓶 02',conical_bottle03:'锥形瓶 03',graduated_cylinder_03:'量筒 03'}
 const label=r=>r.case==='sam3'?'SAM 3 原样':r.case==='edge'?'SAM 3 +0.5 px':r.case==='plus'?'SAM 3 +1 px':r.case==='ref'?'准确 CAD · SAM 2.1':r.case==='missing'?'三款均缺':r.case.startsWith('omit_')?'缺'+names[r.case.slice(5)]:({height:'高度 ',radius:'半径 ',scale:'等比 '})[r.case]+(r.pct>0?'+':'')+r.pct+'%',f=n=>n.toFixed(2),sign=n=>(n>0?'+':'')+f(n),mean=a=>a.reduce((s,x)=>s+x,0)/a.length
 let pick=location.hash==='#segfit'?27:rows.findIndex(r=>r.case==="scale"&&r.pct===1),metric='acc',ix=3
@@ -242,4 +254,35 @@ for(const i of [0,25,26,27]){
  $('focus32').append(tr)
 }
 draw()
+{
+const labels=['DINO + SAM 2.1','SAM 3','Astra'],names33=['iou','recall','precision']
+const row33=a=>'<tr>'+a.map(x=>'<td>'+x+'</td>').join('')+'</tr>',pc=x=>f(x)+'%'
+$('ameans').innerHTML=labels.map((name,i)=>{
+ const rr=astra.map(x=>x[i]),mu=k=>mean(rr.map(z=>z[k]))
+ return row33([name,...names33.map(k=>pc((mu('L_'+k)+mu('R_'+k))/2)),pc(mu('acc')),f(mu('mae'))+' mm',...['segment_s','fs_s','fit_s','sum_s'].map(h=>fmt3(mu(h)))])
+}).join('')
+$('anote').textContent='Astra 从开始读图到写完坐标共 '+f(astra[0][2].segment_s*4)+' 秒，含工具操作和生成坐标，用总时间除以 4 估算每对用时。另两组复用已存推理和拟合计时，运行环境、并发方式不同。'
+$('acsv').href=URL.createObjectURL(new Blob([acsv],{type:'text/csv'}))
+let ai=0,am=2
+const photos=fetch('v4.json').then(x=>x.json())
+function tabs33(id,values,v,fn){
+ $(id).replaceChildren(...values.map((s,i)=>{const b=document.createElement('button');b.textContent=s;b.setAttribute('aria-pressed',i===v);b.onclick=()=>{fn(i);show33()};return b}))
+}
+async function show33(){
+ tabs33('aangle',astra.map(z=>z[0].angle+'°'),ai,i=>ai=i)
+ tabs33('amethod',labels,am,i=>am=i)
+ $('ainfo').innerHTML=astra[ai].map((x,i)=>row33([labels[i],pc(x.L_iou)+' / '+pc(x.R_iou),x.accepted+' / '+x.paired,pc(x.acc),...[x.minimum,x.maximum,x.mae,x.median].map(f)])).join('')
+ const collection=await photos,x=astra[ai][am],q=collection[x.id]
+ $('afig').innerHTML=[['左目分割',q.left,x.L],['右目分割',q.right,x.R],['拟合轮廓',q.left,x.cont],['深度误差',q.left,x.err]].map(([title,bg,layer])=>'<figure><figcaption>'+labels[am]+' · '+x.angle+'° · '+title+'</figcaption><div class="stack"><img tabindex="0" role="button" alt="'+title+'" src="'+bg+'"><img alt="" src="'+layer+'"></div></figure>').join('')
+}
+$('afig').onclick=$('afig').onkeydown=e=>{
+ if(e.type==='keydown'&&!['Enter',' '].includes(e.key))return
+ const fig=e.target.closest('figure');if(!fig)return
+ e.preventDefault();$('zoomTitle').textContent=fig.querySelector('figcaption').textContent
+ $('large').replaceChildren(fig.querySelector('.stack').cloneNode(true));$('zoom').showModal()
+}
+show33()
+}
+
+if(['#astra','#segfit'].includes(location.hash))requestAnimationFrame(() => $(location.hash.slice(1)).scrollIntoView())
 </script></body></html>
