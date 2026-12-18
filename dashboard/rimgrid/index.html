@@ -53,10 +53,10 @@ tfoot td{font-weight:650;background:#eff6f9}#dt,#bt{gap:1px}
 <body><header><nav><a style="color:white" href="../?library">← 返回实验库</a><select id="switch" style="color:#18344c;max-width:58%;min-width:0" aria-label="切换实验"><option>CV-005-R</option></select></nav></header>
 <main>
 <h1>把杯口拟合放到 CV-004 的实验台上，整件器皿能测多准？</h1>
-<p id="summary"></p>
+<p id="summary"></p><section style="background:#fff4e8;border-color:#f1d8bc"><b>近距离烧杯实验的自检在这里失效了。</b> 504 件次里，口沿中心深度误差小于 1 mm 的只有 20 次，三维误差小于 1 mm 的有 9 次。自检通过的 134 次中，119 次深度误差仍达到或超过 1 mm。原盲测使用 2448×2048 的近距离单烧杯图，本次用 640×384 的多器皿图，另有 254 次拟合得到的口沿视角低于 10°。这些条件同时改变，无法单独判断哪一项影响最大。</section>
 <section id="overview">
 <div class="row"><h2>四视角平均 · 42 组配置</h2><div class="tabs"><button id="acc">达标率 ↑</button><button id="mae">平均绝对误差 ↓</button><button id="coverage">覆盖率 ↑</button></div></div>
-<p class="note" id="explain"></p><div class="ramp"></div><div class="ticks" id="marks"></div>
+<select id="scale" aria-label="误差色标" hidden><option value="linear">线性</option><option value="log">对数</option></select><p class="note" id="explain"></p><div class="ramp"></div><div class="ticks" id="marks"></div>
 <div id="real" class="maps"></div>
 <p class="note">行是拍摄距离（m），列是相机间距（mm）。点击任一格查看该配置。— 表示没有可计算的深度。平均误差仅在预测覆盖区域计算，请同时检查覆盖率。</p></section>
 <section><div class="row"><h2 id="config"></h2><a href="#all">全部方法与耗时 ↓</a></div>
@@ -112,14 +112,15 @@ $('dist').oninput=$('spacing').oninput=()=>{ix=+$('dist').value*6+ +$('spacing')
 function draw(){
  const r=groups[ix][j],err=metric==='mae',unit=err?' mm':'%',max=Math.max(...keys.flatMap(k=>groups.map(g=>avg(g,k,metric))))
  for(let m of ['acc','mae','coverage'])$(m).setAttribute('aria-pressed',m===metric)
- $('explain').textContent='全局范围 0–'+fmt(max)+unit+'，七种方法共用线性色标。颜色越深越好。'
+ $('scale').hidden=!err;const log=err&&$('scale').value==='log';$('scale').onchange=draw
+ $('explain').textContent='全局范围 0–'+fmt(max)+unit+'，七种方法共用'+(log?'对数':'线性')+'色标。颜色越深越好。'
  document.querySelector('.ramp').style.background='linear-gradient(to right,'+(err?'#660e1b,#fff5e4':'#effbf7,#004145')+')'
- $('marks').innerHTML=[0,.25,.5,.75,1].map(v=>'<span>'+fmt(max*v)+'</span>').join('')
+ $('marks').innerHTML=[0,.25,.5,.75,1].map(v=>'<span>'+fmt(log?Math.expm1(v*Math.log1p(max)):max*v)+'</span>').join('')
  methods.forEach((k,h)=>{
  const map=$('map'+h);map.innerHTML='<b>'+(err?'mm':'%')+'</b>'+B.map(b=>'<span>'+b+'</span>').join('')
  groups.forEach((g,i)=>{
  if(i%6===0)map.insertAdjacentHTML('beforeend','<b>'+g[0].d+'</b>')
- const v=avg(g,k,metric),a=v/max,t=err?1-a:a,btn=document.createElement('button')
+ const v=avg(g,k,metric),a=log?Math.log1p(v)/Math.log1p(max):v/max,t=err?1-a:a,btn=document.createElement('button')
  btn.textContent=fmt(v);btn.setAttribute('aria-pressed',i===ix)
  btn.style.background=v==null?'#eee':'hsl('+(err?354:176)+',66%,'+(97-t*82)+'%)'
  btn.style.color=v!=null&&t>.57?'white':'#102b41'
