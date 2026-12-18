@@ -14,6 +14,11 @@ for e in catalog:
     for row in e["rows"]:
         if len(e["metrics"]) != len(row["values"]):
             raise ValueError("Metric count mismatch")
+    if "surface" in e:
+        assets.update({"cup/summary.csv", "cup/per_run.csv"})
+        for group in e["surface"].values():
+            for run in group["rows"]:
+                assets.add("cup/" + run["id"] + ".png")
     if e.get("viewer") == "rim":
         paths = {e["folder"] + "/" + name for name in ("runs.csv", "scenes.csv")}
         for run in e["runs"]:

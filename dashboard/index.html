@@ -27,6 +27,8 @@ button,select,input{font:inherit;border:1px solid #d7dfe9;color:inherit;backgrou
 #purpose p{color:#465d75;font-size:14px}.phases,.procedure{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}.phases button,#example{text-align:left;font-size:14px;line-height:1.7;padding:10px 14px}.phases [aria-pressed=true]{background:#e5f6f1;border-color:#128576;color:#095948}.procedure{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;border-top:1px solid #dae4eb;padding-top:16px}.procedure>div{min-width:0;display:flex;flex-direction:column}.procedure h3{color:#105b73}.procedure p{margin-bottom:10px}.pairExample{min-width:0;display:flex;gap:4px;margin-top:auto}.pairExample img{width:0;min-width:0;flex:1;height:112px;object-fit:contain;background:#edf2f6;border-radius:6px}#example{margin-top:auto;background:#f0f5ff;color:#204b9b;min-height:112px}
 @media(max-width:850px){.procedure{grid-template-columns:1fr}.pairExample img{height:145px}#example{min-height:0}}
 @media(max-width:580px){.phases{grid-template-columns:1fr;gap:6px}}
+#whole a{color:#175398}#whole p{font-size:14px}#whole .tools{flex-wrap:wrap}#whole select{max-width:100%}.cupLayout{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:16px;margin-top:12px}.cupLayout>div{min-width:0}#cupMap{width:100%;max-height:245px;object-fit:contain}#cupDetail td,#cupDetail th{padding:8px}
+@media(max-width:1030px){.cupLayout{grid-template-columns:100%}}
 </style></head><body>
 <header><nav><div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 9L16 2L29 9L16 16Z" fill="#79ecdb"/><path d="M3 15L16 22L29 15M3 21L16 28L29 21" fill="none" stroke="#82aaff" stroke-width="3"/></svg>Cathorn <span style="color:#a7bfdc">Experiments</span></div><small>实验工作台</small><button id="home">▦　实验库</button></nav></header>
 <main><div id="app">正在载入实验目录…</div><p id="issue" role="alert"></p><footer>Cathorn Experiments　·　数据快照</footer></main>
@@ -51,12 +53,47 @@ function openExp(i){
  '<section class="hero"><div class="insight"><div class="green">●　实验结论</div><h2>'+esc(e.summary)+'</h2><p>'+esc(e.description)+'</p></div><div><div class="line"><select id="metric" aria-label="比较指标">'+opts(e.metrics.map(m=>m[0]),metric)+'</select><small id="direction"></small></div><div id="bars"></div></div></section>'+
  '<details><summary>全部指标与实验设置</summary><div id="stats" class="scroll"></div><p>'+esc(e.notes)+'</p></details><div id="viewer"></div>'
  $('switch').onchange=()=>openExp(+$('switch').value);$('metric').onchange=()=>{metric=+$('metric').value;bars()};bars()
- if(e.viewer==='rim'){rim(e);explainRim(e)}
+ if(e.viewer==='rim'){rim(e);explainRim(e);if(catalog[0].surface)wholeCup({...e,surface:catalog[0].surface})}
  if(e.series)chart()
  if(e.samples?.length && e.viewer==='stereo')stereo()
  if(e.samples?.length && e.viewer!=='stereo') gallery()
  window.scrollTo(0,0)
 }
+function wholeCup(e){
+ const sets=e.surface
+ const labels={'CV-005':'新场景验证 · 117 次','CV-005-D':'开发重跑 · 18 次',later:'超时后另跑 · 3 次',blind:'自动盲测后复算 · 40 次'}
+ const keys=Object.keys(labels)
+ $('purpose').insertAdjacentHTML('afterend',`<section id="whole">
+ <div class="line"><h2>整杯误差 · 从杯口拟合结果还原杯身</h2><div class="tools"><a href="cup/summary.csv" download>汇总 CSV</a><a href="cup/per_run.csv" download>逐次 CSV</a></div></div>
+ <p>算法只对齐了杯口。这里沿估计的杯轴向下延伸标称模型，再与仿真中的真实杯子比较。没有用真实高度修正预测。</p>
+ <div class="tools" style="margin:14px 0"><select id="cupGroup" aria-label="整杯数据组">${opts(Object.values(labels),keys.indexOf(e.id))}</select><span id="cupNote" class="muted"></span></div>
+ <div id="cupTable" class="scroll"></div>
+ <p class="muted">三维表面误差按面积双向采样，每次测量各取 5 万点，计算到另一表面的最近距离。深度误差取左相机同一像素首次碰到杯面的深度差绝对值，只在两边都有杯面的像素上算。两种误差分别汇总所有采样点、所有重叠像素。最小值接近零只说明局部相交。</p>
+ <div class="tools" style="margin-top:15px"><label>查看单次测量　<select id="cupRow"></select></label><button id="cupWorst">查看最大三维误差</button></div>
+ <div class="cupLayout"><div><div id="cupDetail" class="scroll"></div><p id="coverage" class="muted"></p><p class="muted">图中显示左相机深度误差，边缘处可能从前壁跳到后壁。<br><b style="color:#11776d">■ 小于 1 mm</b>　<b style="color:#956200">■ 1 至不足 5 mm</b>　<b style="color:#c02a2f">■ 至少 5 mm</b><br><b style="color:#ac24b8">■ 漏掉的杯面</b>　<b style="color:#2a69d9">■ 多出的杯面</b></p></div><img id="cupMap" alt="该次测量的左相机杯面深度误差"></div>
+ </section>`)
+ const table=(a,title)=>'<table><thead><tr><th>'+title+' · mm</th><th>最小</th><th>最大</th><th>平均</th><th>中位数</th><th>小于 1 mm</th></tr></thead><tbody>'+['surface','depth'].map((m,i)=>{
+  const v=a[m]
+  return '<tr><td>'+['三维表面','可见深度'][i]+'</td>'+['minimum','maximum','mean','median'].map(k=>'<td>'+(v[k]<.001?'&lt;0.001':v[k].toFixed(3))+'</td>').join('')+'<td>'+(100*v.below/v.n).toFixed(2)+'%</td></tr>'
+ }).join('')+'</tbody></table>'
+ const group=()=>keys[$('cupGroup').selectedIndex]
+ function show(){
+  const r=sets[group()].rows[$('cupRow').selectedIndex]
+  $('cupDetail').innerHTML=table(r,esc(r.id))
+  $('cupMap').src='cup/'+r.id+'.png'
+  $('coverage').textContent='本次覆盖了真实可见区域的 '+(100*r.depth.n/r.truth_pixels).toFixed(2)+'%，漏掉 '+(r.truth_pixels-r.depth.n)+' 像素，多出 '+(r.pred_pixels-r.depth.n)+' 像素。'
+ }
+ $('cupGroup').onchange=()=>{
+  const k=group(),s=sets[k],a=s.summary
+  $('cupNote').textContent=({blind:'全自动分支。含内壁和底面。没有预测倒嘴方向，使用旋转对称截面，真实倒嘴计入误差。',later:'仅列事后重跑，未混入原验证。', 'CV-005':'120 次中 3 次缺原始位姿。其余 117 次均计入，含判为不可信的结果。','CV-005-D':'使用定版算法重跑的 18 次。'})[k]+(k==='blind'?'':' 含口沿、整圈外壁和外底，模型未提供内壁。')+' 可见区域覆盖率 '+(100*a.depth.n/a.truth_pixels).toFixed(2)+'%。'
+  $('cupTable').innerHTML=table(a,'整组')
+  $('cupRow').innerHTML=opts(s.rows.map(r=>r.id),0);show()
+ }
+ $('cupRow').onchange=show
+ $('cupWorst').onclick=()=>{const rows=sets[group()].rows;$('cupRow').selectedIndex=rows.findIndex(r=>r.surface.maximum===sets[group()].summary.surface.maximum);show()}
+ $('cupGroup').onchange()
+}
+
 function explainRim(e){
  const dev=e.id==='CV-005-D'
  const other=catalog.findIndex(x=>x.id===(dev?'CV-005':'CV-005-D'))
