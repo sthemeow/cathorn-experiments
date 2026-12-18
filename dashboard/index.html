@@ -320,5 +320,5 @@ function inspect(){
  return '<div><small>'+exp.rows[k].name+' · 预测</small><b>'+(d*1000).toFixed(1)+' mm</b><br><span style="color:'+(ok&&err>10?'#ffbf87':'#80e7d7')+'">'+(ok?'误差 '+err.toFixed(1)+' mm':'—')+'</span></div>'
  }).join('')
 }
-fetch('catalog.json').then(r=>r.json()).then(c=>{catalog=c;$('home').onclick=library;location.search.includes("library")?library():openExp(0)}).catch(()=>app.textContent='实验目录载入失败，请刷新重试。')
+fetch('catalog.json').then(r=>r.json()).then(c=>{catalog=c;$('home').onclick=library;const query=new URLSearchParams(location.search);query.has('library')?library():openExp(Math.max(0,catalog.findIndex(x=>x.id===query.get('experiment'))))}).catch(()=>app.textContent='实验目录载入失败，请刷新重试。')
 </script></body></html>

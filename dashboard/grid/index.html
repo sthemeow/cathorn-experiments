@@ -25,7 +25,7 @@ summary{cursor:pointer;font-weight:600}details p{font-size:14px;color:#495f73}ma
 @media(max-width:810px){main,nav{padding:0 6px}.layout{display:block}aside{position:static;max-height:none;margin-bottom:12px;overflow:visible;background:none;border:0;padding:0;display:contents}.controls{position:sticky;top:0;z-index:2;display:grid;grid-template-columns:1fr 1fr;gap:16px;background:white;padding:9px 13px 1px;border:1px solid #dce6ed;border-radius:10px;box-shadow:0 2px 8px #1232}.heat{background:white;margin:10px 0;padding:15px;border-radius:10px}.ticks{margin-bottom:3px}aside hr{display:none}output{font-size:15px}.controls .row{gap:3px}label{font-size:13px}nav{font-size:14px}nav span{font-size:11px}.tabs{gap:4px}.tabs button{padding:6px;font-size:12px}.trio figure:last-child{width:100%}figcaption{font-size:12px}#score{font-size:20px}}
 dialog{width:min(90vw,1000px);border:0;border-radius:14px;padding:14px;color:inherit}dialog::backdrop{background:#101d33cc}dialog img{max-height:75vh;object-fit:contain;background:white;margin-top:8px}figure img{cursor:zoom-in}figure img:focus-visible{outline:3px solid royalblue}
 </style></head>
-<body><header><nav><a style="color:white" href="../?library">← 返回实验库</a><span>CV-003 · 001</span></nav></header>
+<body><header><nav><a style="color:white" href="../?library">← 返回实验库</a><select id="switch" style="color:#18344c;max-width:58%;min-width:0" aria-label="切换实验"><option>CV-003</option></select></nav></header>
 <main><h1>拍摄距离和相机间距如何影响玻璃测距？</h1><p id="summary"></p>
 <div class="layout"><aside>
 <div class="controls">
@@ -63,6 +63,18 @@ dialog{width:min(90vw,1000px);border:0;border-radius:14px;padding:14px;color:inh
 </div></div><p>SeeClear 使用合并掩码。<a href="depths.csv">测距 CSV</a> · <a href="masks.csv">分割 CSV</a></p></main>
 <dialog id="zoom"><div class="row"><b id="zoomTitle"></b><button onclick="this.closest('dialog').close()">关闭</button></div><img alt="" id="zoomImage"></dialog>
 
+<script>
+const menu=document.getElementById('switch')
+fetch('../catalog.json').then(r=>r.json()).then(entries=>{
+ menu.replaceChildren(...entries.map(e=>new Option(e.id+' · '+e.kind,e.id)))
+ menu.value='CV-003'
+ menu.onchange=()=>{
+  const e=entries.find(x=>x.id===menu.value)
+  location.href=['grid','sweep'].includes(e.viewer)?'../'+e.viewer+'/index.html':'../?experiment='+encodeURIComponent(e.id)
+ }
+ window.addEventListener('pageshow',()=>menu.value='CV-003')
+})
+</script>
 <script type="module">
 const DATA=await fetch("data.json").then(r=>r.json()),cache={}
 
