@@ -18,7 +18,11 @@ body>header>nav>#switch{display:block;box-sizing:border-box;min-width:0;width:mi
 <body><header><nav><a href="./?library">← 返回实验库</a><select id="switch" aria-label="切换实验"></select></nav></header><main>
 <h1 id="title"></h1><div id="scope" class="note"></div><p id="failure"></p>
 <section><h2>测试方法</h2><div id="steps"></div><details open><summary>模型、设置与评分口径</summary><div id="recipe"></div></details><h2>实验结论</h2><p class="conclusion" id="result"></p><p class="note" id="limit"></p></section>
-<section hidden id="instances">
+<section hidden id="guard"><h2>加框后圈错背景，能用纯文字结果纠正吗？</h2>
+<p>逐眼比较两种预测。交并比低于 50% 时改用纯文字。这条规则在看过原有失败后设计，若两种预测一起出错，就可能无法发现。</p>
+<div id="summary45" class="scroll"></div>
+<p>22 张四框图中，16 张触发回退，平均交并比由 26.67% 升至 97.14%。其余 6 张保留联合提示，平均 98.28%。全部 336 张中，320 张优于纯文字，16 张持平。回退后最低交并比为 96.72%。</p>
+<div class="tabs"><select id="pick45" aria-label="四框样本"></select><button id="show45">对照回退前后</button><button id="text45">与纯文字对照</button></div></section><section hidden id="instances">
 <div class="row"><h2>三件器皿都找到了吗？</h2><a id="csv44" download="CV-006-instances.csv">逐候选 CSV</a></div>
 <p>CV-004 每张都有量筒、锥形瓶 02 和锥形瓶 03。336 张照片共 1,008 个可见目标。这里单独核对 SAM 3 文字提示，未用检测框或 CAD，未测距。</p>
 <div class="scroll" id="tot44"></div>
@@ -179,6 +183,16 @@ if(depth){
 
 if(!depth){
  $('instances').hidden=false
+ $('guard').hidden=false
+ $('summary45').innerHTML=group(data,['sam3_text_union','dinotext','guard'])
+ const four=data.filter(r=>r.method==='guard'&&r.boxes===4).sort((x,y)=>x.agreement_pct-y.agreement_pct)
+ four.forEach((r,j)=>$('pick45').add(new Option(r.id+' '+(r.eye==='L'?'左':'右')+' · 预测间交并比 '+r.agreement_pct.toFixed(2)+'% · '+(r.fallback?'回退':'保留'),j)))
+ for(const [id,n] of [['show45','dinotext'],['text45','sam3_text_union']])$(id).onclick=()=>{
+  const r=four[$('pick45').value]
+  i=dist.indexOf(r.d)*6+space.indexOf(r.b);a=angle.indexOf(r.angle)
+  compare=[n,'guard'];metric='iou';$('metric').value=metric;draw();$('sample').scrollIntoView()
+ }
+ if(location.hash==='#guard')requestAnimationFrame(()=>$('guard').scrollIntoView())
  $('csv44').href=URL.createObjectURL(new Blob(['\ufeff',test.instances],{type:'text/csv;charset=utf-8'}))
  const [head44,...lines44]=test.instances.trim().split('\n'),fields44=head44.split(',')
  const modes44={'glass':'glass','glass beaker':'glass beaker',raw:'两词全部候选',nms:'两词按重叠去重'}
