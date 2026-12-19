@@ -14,3 +14,6 @@
 
 ## 杯口定位复核
 viewer 取 rim，folder 为本实验相对目录。runs 按测量顺序保存 runs.csv 的行，scenes 用场景编号索引 scenes.csv 的行。assets 列出两张 CSV、左右 JPEG 和非空的 overlay 路径，均相对于站点根。测量与场景记录里的图像路径相对于 folder。打分按杯口中心三维误差严格小于 1 mm，可信判断和达标分别显示。
+
+## 机械臂闭环引导与硬件选型（CV-008 / CV-009）
+viewer 取 servo，入口为 servo.html?experiment=CV-009 或 CV-008，从 servo/data.json 读取完整技术方案、Input/Output 与物理仿真建模参数、实验结论与局限边界、分工况拆解表、多模态传感器原生实拍对照以及全量逐样本记录与原始 CSV（build.py 在构建阶段逐表校验行数与数值完整性）。

@@ -2,7 +2,8 @@
 
 本仓库以 main 为 Dashboard 源码与实验脚本的发布基准。浏览器读取静态目录，不需要 GPU 或 Python 后端。实验数据、模型权重和生成结果单独存储。
 
-- [Dashboard 数据格式](dashboard/README.md) 支持表格、曲线、图集和双目像素检查。
+- [Dashboard 数据格式](dashboard/README.md) 支持表格、曲线、图集、双目像素检查及机械臂闭环选型检查器。
+- [机械臂 &lt;1 mm 闭环引导与路线 A/B/C 硬件物理仿真](glass6d/README.md) 归档 CV-008 与 CV-009 的多模态光学、芯片级退化与 6 轴机械臂闭环测试脚本。
 - [RGB 端到端实验](stereo/AUTO.md) 使用预测掩码。仿真真值只参与评分和单独的已知轮廓对照。
 - [已知轮廓对照](stereo/README.md) 与 [额外实验台](stereo/EXTRA.md) 说明场景与相机参数。
 

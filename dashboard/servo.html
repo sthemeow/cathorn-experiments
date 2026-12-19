@@ -1,0 +1,509 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>透明器皿 &lt;1 mm 机械臂闭环引导与传感器选型 · Cathorn 实验室</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f8;color:#172740;font:15px/1.6 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{width:100%;max-width:1320px;margin:auto;padding:0 clamp(12px,3vw,32px) 48px}
+a{color:#155c93;text-underline-offset:3px}
+button,select,input{font:inherit;font-size:14px;border:1px solid #cfdbe4;color:inherit;background:#fff;border-radius:7px;padding:7px 11px;cursor:pointer;max-width:100%}
+button:hover,select:hover{border-color:#0b7a6b}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #5998ff}
+button.on,button[aria-pressed=true]{background:#135d66;color:#fff;border-color:#135d66}
+h1,h2,h3,p,figure{margin:0}
+h1{font-size:clamp(21px,2.8vw,30px);letter-spacing:-.4px;margin:6px 0;line-height:1.3}
+h2{font-size:19px;color:#122b40}
+h3{font-size:16px;color:#134b5f;margin-bottom:6px}
+p{margin-top:8px}
+small,.muted{font-size:13px;color:#52647b}
+section,details{padding:20px;margin:15px 0;background:#fff;border:1px solid #dce5ee;border-radius:13px;box-shadow:0 2px 4px #12233a05}
+details{padding:14px 18px}
+summary{cursor:pointer;font-weight:650;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.intro{margin-top:22px}
+.line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.tag{font-size:12px;color:#0e5a52;background:#e3f6f2;padding:4px 9px;border-radius:6px;font-weight:650}
+.mono{font:13px ui-monospace,SFMono-Regular,Consolas,monospace}
+.siblings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.siblings button{text-align:left;padding:11px 14px;line-height:1.5;border-radius:10px}
+.siblings button[aria-pressed=true]{background:#e6f6f2;color:#094e45;border-color:#0f8273;font-weight:600}
+.siblings button b{display:block;font-size:14.5px}
+.hero{display:grid;grid-template-columns:1fr 1.15fr;gap:26px;align-items:start}
+.insight{border-right:1px solid #e3e9f0;padding-right:22px}
+.insight h2{font-size:19.5px;line-height:1.45;margin-top:8px}
+.green{color:#007c6b;font-weight:700;font-size:13px}
+.bar{display:flex;align-items:center;gap:10px;margin-top:11px}
+.bar span{width:148px;font-size:13.5px;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.track{flex:1;min-width:48px;background:#edf1f6;border-radius:4px;overflow:hidden;height:13px}
+.track i{display:block;height:100%;border-radius:4px}
+.bar b{min-width:78px;text-align:right;font-size:13.5px}
+.bar em{font-style:normal;font-size:12px;color:#087460;min-width:28px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
+.kpi{background:#f4faf8;border:1px solid #cbe5df;border-radius:10px;padding:13px 14px;min-width:0}
+.kpi b{display:block;font-size:22px;color:#0a685e;line-height:1.25}
+.kpi span{display:block;font-size:12.8px;color:#465f6d;margin-top:4px}
+.steps3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}
+.steps3>div{border-left:3px solid #168a7a;background:#f2f9f7;padding:12px 14px;border-radius:0 9px 9px 0;min-width:0}
+.steps3 b{display:block;color:#076359;margin-bottom:4px;font-size:14.5px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:14px 0}
+.card{border:1px solid #d7e4ec;border-radius:10px;padding:14px;background:#fafcfe;min-width:0}
+.card.rec{border:2px solid #0f766e;background:#f2fbf9}
+.card.warn{border:2px solid #d97706;background:#fffcf2}
+.callout{border-left:4px solid #168a7a;background:#eef9f6;padding:12px 15px;margin:12px 0;border-radius:0 8px 8px 0;font-size:14px}
+.callout.warn{border-left-color:#c85a28;background:#fdf4ef}
+.scroll{overflow-x:auto;max-width:100%;margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:13.6px;white-space:nowrap}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid #e5ecf2}
+th{background:#f1f6fa;color:#465c73;font-weight:600}
+td:first-child,th:first-child{text-align:left}
+table.wrap-table{white-space:normal}
+table.wrap-table th,table.wrap-table td{text-align:left;vertical-align:top;min-width:130px}
+tr.sel td{background:#e6f7f3}
+tr.clickable:hover td{background:#f0f7ff;cursor:pointer}
+.ok{display:inline-block;padding:1px 7px;border-radius:99px;background:#daf5ec;color:#08634c;font-weight:700;font-size:12px}
+.bad{display:inline-block;padding:1px 7px;border-radius:99px;background:#fde5dc;color:#a63615;font-weight:700;font-size:12px}
+.mid{display:inline-block;padding:1px 7px;border-radius:99px;background:#fef3c7;color:#92400e;font-weight:700;font-size:12px}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:12px}
+.figs.one{grid-template-columns:minmax(0,1fr)}
+.figs3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+figure{background:#f8fafc;border:1px solid #e1e9f0;border-radius:10px;padding:9px;min-width:0}
+figure img{display:block;width:100%;height:auto;border-radius:6px;cursor:zoom-in;background:#e7edf3}
+figcaption{font-size:12.8px;color:#4b6075;margin-top:7px;line-height:1.5}
+.rnumbers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+.rnumbers div{padding:10px 12px;border-radius:8px;background:#eff5f9;min-width:0}
+.rnumbers small{display:block;font-size:12px}
+.rnumbers b{font-size:15px;color:#102a42}
+.dl{display:inline-flex;align-items:center;gap:4px;padding:6px 11px;border:1px solid #c5d6e2;border-radius:7px;background:#f7fafc;text-decoration:none;font-size:13px;font-weight:600;color:#134e6f}
+.dl:hover{border-color:#0f766e;background:#ecf8f6}
+code{background:#edf2f7;padding:1px 5px;border-radius:4px;font-size:.92em;word-break:break-word}
+dialog{border:0;border-radius:12px;width:min(1120px,95vw);padding:14px;color:inherit}
+dialog::backdrop{background:#0d2136cc}
+dialog img{display:block;width:100%;max-height:78vh;object-fit:contain;margin-top:10px;border-radius:6px;background:#fff}
+#failure{color:#b02a2a;font-weight:600}
+footer{font-size:12.5px;color:#596d84;margin-top:22px}
+@media(max-width:960px){
+  .hero{grid-template-columns:1fr;gap:18px}
+  .insight{border-right:0;padding-right:0;border-bottom:1px solid #e3e9f0;padding-bottom:16px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .steps3,.figs,.figs3,.siblings{grid-template-columns:1fr}
+  .rnumbers{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+  main{padding:0 10px 36px}
+  section,details{padding:13px}
+  .kpis{grid-template-columns:1fr}
+  .bar{gap:6px}
+  .bar span{width:106px;font-size:12.2px}
+  .bar b{min-width:64px;font-size:12.2px}
+  .bar em{display:none}
+  th,td{padding:6px 7px;font-size:12.2px}
+  .cards{grid-template-columns:1fr}
+  button,select,input{font-size:13px;padding:6px 8px}
+}
+
+/* Shared experiment navigation */
+body>header{background:#102b41;color:white}
+body>header>nav{width:100%;max-width:1360px;margin:auto;height:60px;min-height:60px;padding:0 clamp(12px,3vw,32px);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap}
+body>header>nav>a{font:500 14px/20px system-ui,sans-serif;white-space:nowrap;color:white;text-decoration:none}
+body>header>nav>a:hover{text-decoration:underline}
+body>header>nav>#switch{display:block;box-sizing:border-box;min-width:0;width:min(60%,335px);max-width:none;margin:0;height:36px;padding:0 8px;border:1px solid #c7d5df;border-radius:7px;background-color:white;color:#18344c;font:400 14px/1.4 system-ui,sans-serif;text-overflow:ellipsis}
+</style></head>
+<body>
+<header><nav><a href="./?library">← 返回实验库</a><select id="switch" aria-label="切换实验"></select></nav></header>
+<main>
+  <p id="failure" role="alert"></p>
+  <div id="app">正在加载实验方案、测试方法与全量数据…</div>
+  <footer>Cathorn Experiments · 透明玻璃器皿 &lt; 1 mm 机械臂闭环视觉感知与硬件选型基准 · 数据与物理仿真源自 Mitsuba 3 光线追踪与 LabUtopia（CC BY-NC 4.0）</footer>
+</main>
+<dialog id="zoom">
+  <div class="line"><b id="zoomCap"></b><button type="button" id="zoomClose">关闭</button></div>
+  <img id="zoomImg" alt="">
+</dialog>
+<script type="module">
+const $ = id => document.getElementById(id)
+const esc = x => String(x ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const colors = ['#c95b3c','#2678b2','#0f8570','#e09f24','#6a3d9a','#475569']
+const load = async url => { const r = await fetch(url); if (!r.ok) throw Error(url); return r.json() }
+
+window.addEventListener('unhandledrejection', () => { $('failure').textContent = '实验数据加载失败，请刷新页面重试。' })
+$('zoomClose').onclick = () => $('zoom').close()
+$('zoom').onclick = e => { if (e.target === $('zoom')) $('zoom').close() }
+
+const [catalog, bundle] = await Promise.all([load('catalog.json'), load('servo/data.json')])
+const qParam = new URLSearchParams(location.search).get('experiment')
+let code = bundle[qParam] ? qParam : 'CV-009'
+
+const menu = $('switch')
+function syncMenu() {
+  menu.replaceChildren(...catalog.map(e => new Option(e.id + ' · ' + e.kind, e.id)))
+  menu.value = code
+}
+syncMenu()
+window.addEventListener('pageshow', () => { menu.value = code })
+menu.onchange = () => {
+  const next = menu.value
+  if (bundle[next]) {
+    code = next
+    history.replaceState(null, '', 'servo.html?experiment=' + encodeURIComponent(code))
+    renderExperiment()
+    window.scrollTo(0, 0)
+  } else {
+    location.href = './?experiment=' + encodeURIComponent(next)
+  }
+}
+
+function zoomable(el) {
+  el.querySelectorAll('figure img').forEach(img => {
+    img.tabIndex = 0
+    const open = () => {
+      $('zoomCap').textContent = img.alt || '图像放大预览'
+      $('zoomImg').src = img.src
+      $('zoomImg').alt = img.alt || ''
+      $('zoom').showModal()
+    }
+    img.onclick = open
+    img.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open() } }
+  })
+}
+
+function fmtVal(n, unit) {
+  if (n == null || Number.isNaN(Number(n))) return '—'
+  const v = Number(n)
+  if (unit === '%') return v.toFixed(1) + '%'
+  if (unit === '次' || unit === '组') return String(Math.round(v)) + ' ' + unit
+  if (unit === '¥') return '¥' + v.toLocaleString('zh-CN')
+  return v.toFixed(3) + (unit ? ' ' + unit : '')
+}
+
+function badgeHtml(text, tone) {
+  const cls = tone === 'ok' ? 'ok' : tone === 'bad' ? 'bad' : 'mid'
+  return `<span class="${cls}">${esc(text)}</span>`
+}
+
+function renderExperiment() {
+  const item = catalog.find(x => x.id === code) || { id: code, project: 'Computer Vision', kind: '', title: '', scope: '', date: '2026-12-19' }
+  const d = bundle[code]
+  syncMenu()
+  document.title = `${code} · ${item.title} · Cathorn 实验室`
+
+  let metricIdx = d.default_metric || 0
+  let activeRegime = 'ALL'
+  let activeStatus = 'ALL'
+  let caseIdx = 0
+  let sensorSceneIdx = 0
+
+  const siblingHtml = `
+    <div class="siblings" role="navigation" aria-label="闭环引导关联实验切换">
+      <button type="button" data-sib="CV-009" aria-pressed="${code === 'CV-009'}">
+        <b>CV-009 · 路线 A / B / C 硬件采购前芯片级与机械臂闭环硬碰硬仿真</b>
+        <small>24 组非对称吹制形变场景 × 5 套传感器配置（120 次 6 轴 UR5e 闭环）+ 2 组物理失效边界扫描</small>
+      </button>
+      <button type="button" data-sib="CV-008" aria-pressed="${code === 'CV-008'}">
+        <b>CV-008 · Dahua-Glass6D 三层闭环架构与 6 工况 × 57 组物理实测</b>
+        <small>单帧被动开环六大死穴拆解 · 侧翼标定垫 + 腕部正交三视角 + 工具同框伺服 + 4 种光学模态信噪比</small>
+      </button>
+    </div>`
+
+  const kpiHtml = `<div class="kpis">${d.kpis.map(k => `<div class="kpi"><b>${esc(k.value)}</b><span>${esc(k.label)}</span></div>`).join('')}</div>`
+
+  const archCardsHtml = `<div class="cards">${d.architecture.cards.map(c => `
+    <div class="card ${esc(c.tone || '')}">
+      <div class="line"><h3>${esc(c.title)}</h3>${c.badge ? badgeHtml(c.badge, c.tone === 'rec' ? 'ok' : c.tone === 'warn' ? 'bad' : 'mid') : ''}</div>
+      ${c.cost ? `<small class="mono">增量硬件成本：${esc(c.cost)}</small>` : ''}
+      <p>${esc(c.body)}</p>
+      ${c.boundary ? `<p class="muted"><strong>适用与边界：</strong>${esc(c.boundary)}</p>` : ''}
+    </div>`).join('')}</div>`
+
+  const calloutsHtml = (d.findings || []).map(f => `
+    <div class="callout ${f.warn ? 'warn' : ''}">
+      <strong>${esc(f.title)}</strong><br>${esc(f.body)}
+    </div>`).join('')
+
+  const ioRowsHtml = d.io_spec.rows.map(r => `
+    <tr>
+      <td><strong>${esc(r.stage)}</strong></td>
+      <td>${esc(r.open_loop)}</td>
+      <td>${esc(r.closed_loop)}</td>
+      <td>${esc(r.hidden_gt)}</td>
+    </tr>`).join('')
+
+  const physRowsHtml = d.physics_table.map(([k, v]) => `<tr><td><strong>${esc(k)}</strong></td><td>${esc(v)}</td></tr>`).join('')
+
+  const figsHtml = `<div class="figs ${d.figures.length === 1 ? 'one' : ''}">${d.figures.map(f => `
+    <figure>
+      <img src="${esc(f.src)}" alt="${esc(f.title)}">
+      <figcaption><strong>${esc(f.title)}</strong> — ${esc(f.caption)}</figcaption>
+    </figure>`).join('')}</div>`
+
+  const sensorCompareSection = d.sensor_scenes?.length ? `
+    <section id="sensor-panel">
+      <div class="line">
+        <h2>三种传感器芯片级原生图像实拍同台对照</h2>
+        <div class="tools" id="sensorTabs"></div>
+      </div>
+      <p class="muted" id="sensorDesc"></p>
+      <div class="figs3" id="sensorImgs"></div>
+      <div class="scroll" id="sensorScores"></div>
+    </section>` : ''
+
+  const extraTablesHtml = (d.extra_tables || []).map(t => `
+    <section>
+      <div class="line">
+        <h2>${esc(t.title)}</h2>
+        ${t.csv ? `<a class="dl" href="${esc(t.csv)}" download>⬇ 下载 ${esc(t.csv.split('/').pop())}</a>` : ''}
+      </div>
+      <p class="muted">${esc(t.note)}</p>
+      <div class="scroll">
+        <table>
+          <thead><tr>${t.headers.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead>
+          <tbody>${t.rows.map(row => `<tr>${row.map((cell, ci) => `<td>${ci === 0 ? '<strong>' + esc(cell) + '</strong>' : esc(cell)}</td>`).join('')}</tr>`).join('')}</tbody>
+        </table>
+      </div>
+    </section>`).join('')
+
+  const csvLinksHtml = d.csv_files.map(c => `<a class="dl" href="${esc(c.path)}" download>⬇ ${esc(c.label)}</a>`).join('')
+
+  $('app').innerHTML = `
+    <div class="intro">
+      <div class="tools"><span class="tag">${esc(item.kind)}</span><small class="mono">${esc(code)} / ${esc(item.project)}</small></div>
+      <h1>${esc(item.title)}</h1>
+      <small>${esc(item.scope)}　·　${esc(item.date)}</small>
+    </div>
+    ${siblingHtml}
+
+    <section class="hero">
+      <div class="insight">
+        <div class="green">●　实验结论与工程选型判断</div>
+        <h2>${esc(d.conclusion)}</h2>
+        <p>${esc(d.summary_detail)}</p>
+        <p class="muted"><strong>适用范围与局限边界：</strong>${esc(d.limits)}</p>
+      </div>
+      <div>
+        <div class="line">
+          <select id="metricPick" aria-label="比较指标">${d.metrics.map((m, idx) => `<option value="${idx}" ${idx === metricIdx ? 'selected' : ''}>${esc(m[0])}</option>`).join('')}</select>
+          <small id="metricDir"></small>
+        </div>
+        <div id="metricBars"></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>核心量化结果总览</h2>
+      ${kpiHtml}
+      <div class="scroll" id="summaryTableWrap"></div>
+      <p class="muted">${esc(d.timing)}</p>
+    </section>
+
+    <section id="solution">
+      <h2>一、技术方案与物理原理（${esc(d.architecture.heading)}）</h2>
+      <p>${esc(d.architecture.lead)}</p>
+      ${archCardsHtml}
+      ${d.architecture.formula ? `<div class="callout"><strong>闭环误差抵消机理：</strong>${esc(d.architecture.formula)}</div>` : ''}
+      ${calloutsHtml}
+    </section>
+
+    <section id="methodology">
+      <h2>二、测试方法、Input / Output 边界与物理模拟流程</h2>
+      <div class="steps3">
+        ${d.steps.map(([h, body], idx) => `<div><b>0${idx + 1}　${esc(h)}</b><span>${esc(body)}</span></div>`).join('')}
+      </div>
+      <h3>开环基线 vs 闭环方案：Input、Output 与物理真值严格隔离对照</h3>
+      <p class="muted">${esc(d.io_spec.lead)}</p>
+      <div class="scroll">
+        <table class="wrap-table">
+          <thead><tr><th>链路环节</th><th>开环基线（${esc(d.io_spec.open_name)}）</th><th>闭环方案（${esc(d.io_spec.closed_name)}）</th><th>物理仿真真值世界（对所有算法保密，仅用于物理成像与最终打分）</th></tr></thead>
+          <tbody>${ioRowsHtml}</tbody>
+        </table>
+      </div>
+      <details open style="margin-top:14px">
+        <summary>非理想光学、芯片级噪声、吹制形变与 6 轴机械臂建模参数明细</summary>
+        <div class="scroll">
+          <table class="wrap-table">
+            <thead><tr><th>物理环节</th><th>严格建模实现与参数</th></tr></thead>
+            <tbody>${physRowsHtml}</tbody>
+          </table>
+        </div>
+        ${d.notes.map(n => `<p class="muted">${esc(n)}</p>`).join('')}
+      </details>
+    </section>
+
+    <section id="charts">
+      <h2>三、实验结果图表与典型物理场景（点击任意图像放大核查）</h2>
+      ${figsHtml}
+    </section>
+
+    ${sensorCompareSection}
+
+    <section id="regimes">
+      <h2>四、各细分工况达标率与中位误差拆解</h2>
+      <p class="muted">所有“可信达标”均要求算法在不读取任何真值的前提下自主判定 <code>trusted = 1</code> 且真实三维误差严格 <code>&lt; 1.0 mm</code>；若算法判为可信但真实误差 <code>≥ 1.0 mm</code>，计入“静默误放”。</p>
+      <div class="scroll">
+        <table>
+          <thead><tr>${d.regime_table.headers.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead>
+          <tbody>${d.regime_table.rows.map(r => `<tr>${r.map((c, ci) => `<td>${ci === 0 ? '<strong>' + esc(c) + '</strong>' : esc(c)}</td>`).join('')}</tr>`).join('')}</tbody>
+        </table>
+      </div>
+    </section>
+
+    ${extraTablesHtml}
+
+    <section id="inspector">
+      <div class="line">
+        <h2>五、全量逐样本结果检查器与原始 CSV 下载（共 ${d.records.length} 条记录）</h2>
+        <div class="tools">${csvLinksHtml}</div>
+      </div>
+      <div class="tools" style="margin:12px 0">
+        <select id="regFilter" aria-label="按工况筛选"></select>
+        <select id="stFilter" aria-label="按达标状态筛选">
+          <option value="ALL">全部状态</option>
+          <option value="PASS">推荐主方案达标 (&lt; 1 mm)</option>
+          <option value="FAIL">存在未达标或安全拒测</option>
+        </select>
+        <button type="button" id="prevCase">上一条</button>
+        <select id="casePick" aria-label="选择单条样本"></select>
+        <button type="button" id="nextCase">下一条</button>
+        <small id="caseCount"></small>
+      </div>
+      <div id="caseCard"></div>
+      <h3 style="margin-top:16px">当前筛选下的完整逐样本明细表（点击任意行在上方展开详情）</h3>
+      <div class="scroll" id="fullTable"></div>
+    </section>`
+
+  document.querySelectorAll('[data-sib]').forEach(btn => {
+    btn.onclick = () => {
+      const target = btn.dataset.sib
+      if (target !== code && bundle[target]) {
+        code = target
+        history.replaceState(null, '', 'servo.html?experiment=' + encodeURIComponent(code))
+        renderExperiment()
+        window.scrollTo(0, 0)
+      }
+    }
+  })
+
+  function drawMetrics() {
+    const [mName, unit, higherBetter] = d.metrics[metricIdx]
+    const vals = d.summary_rows.map(r => r.values[metricIdx])
+    const best = (higherBetter ? Math.max : Math.min)(...vals)
+    const maxAbs = unit === '%' ? 100 : (Math.max(...vals.map(v => Math.abs(v))) || 1)
+    $('metricDir').textContent = (higherBetter ? '↑ 越高越好' : '↓ 越低越好') + ' · ' + mName
+    $('metricBars').innerHTML = d.summary_rows.map((r, j) => {
+      const v = vals[j]
+      const wPct = Math.max(1.5, Math.min(100, Math.abs(v) / maxAbs * 100))
+      return `<div class="bar">
+        <span title="${esc(r.name)}">${esc(r.short || r.name)}</span>
+        <div class="track"><i style="background:${colors[j % colors.length]};width:${wPct}%"></i></div>
+        <b>${esc(fmtVal(v, unit))}</b>
+        <em>${v === best ? '最优' : ''}</em>
+      </div>`
+    }).join('')
+
+    $('summaryTableWrap').innerHTML = `<table>
+      <thead><tr><th>方案配置</th>${d.metrics.map(m => `<th>${esc(m[0])}${m[2] ? ' ↑' : ' ↓'}</th>`).join('')}<th>工程定位</th></tr></thead>
+      <tbody>${d.summary_rows.map(r => `<tr>
+        <td><strong>${esc(r.name)}</strong></td>
+        ${r.values.map((v, k) => {
+          const colVals = d.summary_rows.map(x => x.values[k])
+          const colBest = (d.metrics[k][2] ? Math.max : Math.min)(...colVals)
+          const isBest = v === colBest
+          return `<td style="${isBest ? 'color:#007965;font-weight:700;background:#edfaf6' : ''}">${esc(fmtVal(v, d.metrics[k][1]))}</td>`
+        }).join('')}
+        <td>${badgeHtml(r.verdict, r.verdict_tone)}</td>
+      </tr>`).join('')}</tbody>
+    </table>`
+  }
+
+  $('metricPick').onchange = e => { metricIdx = +e.target.value; drawMetrics() }
+  drawMetrics()
+
+  if (d.sensor_scenes?.length) {
+    const drawSensorScene = () => {
+      const sc = d.sensor_scenes[sensorSceneIdx]
+      $('sensorTabs').innerHTML = d.sensor_scenes.map((s, idx) =>
+        `<button type="button" aria-pressed="${idx === sensorSceneIdx}" data-sidx="${idx}">${esc(s.label)}</button>`
+      ).join('')
+      $('sensorTabs').querySelectorAll('button').forEach(b => {
+        b.onclick = () => { sensorSceneIdx = +b.dataset.sidx; drawSensorScene() }
+      })
+      $('sensorDesc').textContent = sc.desc
+      $('sensorImgs').innerHTML = sc.views.map(v => `
+        <figure>
+          <img src="${esc(v.src)}" alt="${esc(sc.id + ' · ' + v.title)}">
+          <figcaption><strong>${esc(v.title)}</strong> — ${esc(v.note)}</figcaption>
+        </figure>`).join('')
+      $('sensorScores').innerHTML = `<table>
+        <thead><tr>${sc.score_headers.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead>
+        <tbody><tr>${sc.score_values.map((v, i) => `<td>${i === 0 ? '<strong>' + esc(v) + '</strong>' : esc(v)}</td>`).join('')}</tr></tbody>
+      </table>`
+      zoomable($('sensor-panel'))
+    }
+    drawSensorScene()
+  }
+
+  // Populate regime filter
+  const regGroups = ['ALL', ...new Set(d.records.map(r => r.group))]
+  $('regFilter').innerHTML = regGroups.map(g => {
+    const cnt = g === 'ALL' ? d.records.length : d.records.filter(r => r.group === g).length
+    return `<option value="${esc(g)}">${esc(g === 'ALL' ? '全部工况' : g)} (${cnt})</option>`
+  }).join('')
+
+  function filteredRecords() {
+    return d.records.filter(r => {
+      if (activeRegime !== 'ALL' && r.group !== activeRegime) return false
+      if (activeStatus === 'PASS' && !r.primary_pass) return false
+      if (activeStatus === 'FAIL' && r.primary_pass) return false
+      return true
+    })
+  }
+
+  function drawInspector() {
+    const rows = filteredRecords()
+    if (!rows.length) {
+      $('casePick').innerHTML = '<option>无匹配记录</option>'
+      $('caseCount').textContent = '0 / 0'
+      $('caseCard').innerHTML = '<p class="muted">当前筛选条件下没有样本，请切换上方筛选器。</p>'
+      $('fullTable').innerHTML = ''
+      return
+    }
+    if (caseIdx >= rows.length) caseIdx = 0
+    $('casePick').innerHTML = rows.map((r, idx) =>
+      `<option value="${idx}" ${idx === caseIdx ? 'selected' : ''}>${esc(r.id)} · ${esc(r.group)} · ${esc(r.headline)}</option>`
+    ).join('')
+    $('prevCase').disabled = caseIdx === 0
+    $('nextCase').disabled = caseIdx === rows.length - 1
+    $('caseCount').textContent = `${caseIdx + 1} / ${rows.length}`
+
+    const cur = rows[caseIdx]
+    $('caseCard').innerHTML = `
+      <div style="border:1px solid #d9e5ee;border-radius:10px;padding:14px;background:#fbfdff">
+        <div class="line">
+          <h3>${esc(cur.id)} · ${esc(cur.group)} — ${esc(cur.subtitle)}</h3>
+          ${badgeHtml(cur.primary_pass ? '主推方案达标 (< 1 mm)' : '边界/拒测样本', cur.primary_pass ? 'ok' : 'mid')}
+        </div>
+        <div class="rnumbers">
+          ${cur.kv.map(([k, v]) => `<div><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join('')}
+        </div>
+        ${cur.note ? `<p class="muted">${esc(cur.note)}</p>` : ''}
+      </div>`
+
+    $('fullTable').innerHTML = `<table>
+      <thead><tr>${d.record_headers.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead>
+      <tbody>${rows.map((r, idx) => `<tr class="clickable ${idx === caseIdx ? 'sel' : ''}" data-ridx="${idx}">
+        ${r.cols.map((c, ci) => `<td>${ci === 0 ? '<strong>' + esc(c) + '</strong>' : esc(c)}</td>`).join('')}
+      </tr>`).join('')}</tbody>
+    </table>`
+
+    $('fullTable').querySelectorAll('tr[data-ridx]').forEach(tr => {
+      tr.onclick = () => { caseIdx = +tr.dataset.ridx; drawInspector() }
+    })
+  }
+
+  $('regFilter').onchange = e => { activeRegime = e.target.value; caseIdx = 0; drawInspector() }
+  $('stFilter').onchange = e => { activeStatus = e.target.value; caseIdx = 0; drawInspector() }
+  $('casePick').onchange = e => { caseIdx = +e.target.value; drawInspector() }
+  $('prevCase').onclick = () => { if (caseIdx > 0) { caseIdx--; drawInspector() } }
+  $('nextCase').onclick = () => { const rows = filteredRecords(); if (caseIdx < rows.length - 1) { caseIdx++; drawInspector() } }
+  drawInspector()
+
+  zoomable($('charts'))
+}
+
+renderExperiment()
+</script></body></html>

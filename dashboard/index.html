@@ -58,11 +58,13 @@ function library(){
 }
 function route(i){
  const x=catalog[i]
- if(x.viewer==='lab')location.replace('lab.html?'+(x.id==='CV-007'?'depth':'mask'))
+ if(x.viewer==='servo')location.replace('servo.html?experiment='+encodeURIComponent(x.id))
+ else if(x.viewer==='lab')location.replace('lab.html?'+(x.id==='CV-007'?'depth':'mask'))
  else if(['grid','sweep','rimgrid','size'].includes(x.viewer))location.replace(x.viewer+'/index.html')
  else openExp(i)
 }
 function openExp(i){
+ if(catalog[i].viewer==='servo'){location.href='servo.html?experiment='+encodeURIComponent(catalog[i].id);return}
  if(catalog[i].viewer==='lab'){location.href='lab.html?'+(catalog[i].id==='CV-007'?'depth':'mask');return}
  if(['grid','sweep','rimgrid','size'].includes(catalog[i].viewer)){location.href=catalog[i].viewer+'/index.html';return}
  $('topbar').innerHTML='<nav><a href="./?library" id="home">← 返回实验库</a><select id="switch" aria-label="切换实验">'+opts(catalog.map(t=>t.id+' · '+t.kind),i)+'</select></nav>'

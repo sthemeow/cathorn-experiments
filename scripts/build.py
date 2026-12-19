@@ -14,6 +14,39 @@ if catalog != ordered(catalog):
     raise ValueError("Catalog must use descending experiment numbers, main before branches")
 assets = {"catalog.json"}
 for e in catalog:
+    if e.get("viewer") == "servo":
+        import csv, math
+        servo_all = json.loads((data / "servo/data.json").read_text())
+        if e["id"] not in servo_all:
+            raise ValueError("Missing servo experiment payload: " + e["id"])
+        sv = servo_all[e["id"]]
+        req_keys = (
+            "conclusion", "summary_detail", "limits", "timing",
+            "metrics", "summary_rows", "kpis", "architecture",
+            "steps", "io_spec", "physics_table", "figures",
+            "regime_table", "csv_files", "record_headers", "records",
+        )
+        if not all(sv.get(k) for k in req_keys):
+            raise ValueError("Incomplete servo method, conclusion or detailed records: " + e["id"])
+        for srow in sv["summary_rows"]:
+            if len(srow["values"]) != len(sv["metrics"]) or not all(math.isfinite(float(v)) for v in srow["values"]):
+                raise ValueError("Invalid servo summary metric row: " + e["id"])
+        assets.add("servo/data.json")
+        for fig in sv["figures"]:
+            assets.add(fig["src"])
+        for sc in sv.get("sensor_scenes", []):
+            for vw in sc["views"]:
+                assets.add(vw["src"])
+        for et in sv.get("extra_tables", []):
+            if et.get("csv"):
+                assets.add(et["csv"])
+        for cf in sv["csv_files"]:
+            cpath = cf["path"]
+            assets.add(cpath)
+            with (data / cpath).open("r", encoding="utf-8") as fh:
+                crows = list(csv.DictReader(fh))
+            if len(crows) != cf["expected_rows"]:
+                raise ValueError(f"Row count mismatch in {cpath}: {len(crows)} != {cf['expected_rows']}")
     if e.get("viewer") == "lab":
         import csv, io, math
         lab = json.loads((data / "sweep/batch.json").read_text())[e["id"]]
@@ -117,6 +150,9 @@ for a in sorted(assets):
     (dest / a).parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(data / a, dest / a)
 pages = {"index.html"}
+if any(e.get("viewer") == "servo" for e in catalog):
+    pages.add("servo.html")
+    shutil.copyfile(root / "dashboard/servo.html", dest / "servo.html")
 if any(e.get("viewer") == "lab" for e in catalog):
     pages.add("lab.html")
     shutil.copyfile(root / "dashboard/lab.html", dest / "lab.html")
