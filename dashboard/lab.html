@@ -118,6 +118,11 @@ async function paint(id,methods,token){
  const u='sweep/'+id.split('_')[0]+'.json'
  if(u!==url){url=u;last=load(u)}
  const q=(await last)[id],pictures=q[code]
+ if(!depth && methods.includes('guard')){
+  for(const row of data.filter(r=>r.id===id && r.method==='guard')){
+   pictures['guard'+row.eye]=pictures[(row.fallback?'sam3_text_union':'dinotext')+row.eye]
+  }
+ }
  const frame=async n=>{
   const div=document.createElement('div');div.className='frame';div.innerHTML='<h3>'+labels[n]+'</h3>'
   function fig(title,im){
