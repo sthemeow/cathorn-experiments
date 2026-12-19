@@ -243,11 +243,16 @@ function renderExperiment() {
       <div class="scroll" id="sensorScores"></div>
     </section>` : ''
 
+  const csvBlobMap = Object.fromEntries(d.csv_files.map(c => [
+    c.filename,
+    URL.createObjectURL(new Blob(['\ufeff', c.content], { type: 'text/csv;charset=utf-8' })),
+  ]))
+
   const extraTablesHtml = (d.extra_tables || []).map(t => `
     <section>
       <div class="line">
         <h2>${esc(t.title)}</h2>
-        ${t.csv ? `<a class="dl" href="${esc(t.csv)}" download>⬇ 下载 ${esc(t.csv.split('/').pop())}</a>` : ''}
+        ${t.csv && csvBlobMap[t.csv] ? `<a class="dl" href="${esc(csvBlobMap[t.csv])}" download="${esc(t.csv)}">⬇ 下载 ${esc(t.csv)}</a>` : ''}
       </div>
       <p class="muted">${esc(t.note)}</p>
       <div class="scroll">
@@ -258,7 +263,7 @@ function renderExperiment() {
       </div>
     </section>`).join('')
 
-  const csvLinksHtml = d.csv_files.map(c => `<a class="dl" href="${esc(c.path)}" download>⬇ ${esc(c.label)}</a>`).join('')
+  const csvLinksHtml = d.csv_files.map(c => `<a class="dl" href="${esc(csvBlobMap[c.filename])}" download="${esc(c.filename)}">⬇ ${esc(c.label)}</a>`).join('')
 
   $('app').innerHTML = `
     <div class="intro">

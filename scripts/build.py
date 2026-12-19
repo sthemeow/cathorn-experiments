@@ -15,7 +15,7 @@ if catalog != ordered(catalog):
 assets = {"catalog.json"}
 for e in catalog:
     if e.get("viewer") == "servo":
-        import csv, math
+        import csv, io, math
         servo_all = json.loads((data / "servo/data.json").read_text())
         if e["id"] not in servo_all:
             raise ValueError("Missing servo experiment payload: " + e["id"])
@@ -33,20 +33,20 @@ for e in catalog:
                 raise ValueError("Invalid servo summary metric row: " + e["id"])
         assets.add("servo/data.json")
         for fig in sv["figures"]:
-            assets.add(fig["src"])
+            if not fig.get("src", "").startswith("data:image/jpeg;base64,"):
+                raise ValueError("Expected inline base64 JPEG figure in servo/data.json")
         for sc in sv.get("sensor_scenes", []):
             for vw in sc["views"]:
-                assets.add(vw["src"])
+                if not vw.get("src", "").startswith("data:image/jpeg;base64,"):
+                    raise ValueError("Expected inline base64 JPEG sensor view in servo/data.json")
+        csv_names = {cf["filename"] for cf in sv["csv_files"]}
         for et in sv.get("extra_tables", []):
-            if et.get("csv"):
-                assets.add(et["csv"])
+            if et.get("csv") and et["csv"] not in csv_names:
+                raise ValueError("Missing extra_table CSV in csv_files: " + et["csv"])
         for cf in sv["csv_files"]:
-            cpath = cf["path"]
-            assets.add(cpath)
-            with (data / cpath).open("r", encoding="utf-8") as fh:
-                crows = list(csv.DictReader(fh))
+            crows = list(csv.DictReader(io.StringIO(cf["content"])))
             if len(crows) != cf["expected_rows"]:
-                raise ValueError(f"Row count mismatch in {cpath}: {len(crows)} != {cf['expected_rows']}")
+                raise ValueError(f"Row count mismatch in {cf['filename']}: {len(crows)} != {cf['expected_rows']}")
     if e.get("viewer") == "lab":
         import csv, io, math
         lab = json.loads((data / "sweep/batch.json").read_text())[e["id"]]
