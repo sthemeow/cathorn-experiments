@@ -196,7 +196,7 @@ function renderExperiment() {
         <small>24 组非对称吹制形变场景 × 5 套传感器配置（120 次 6 轴 UR5e 闭环）+ 2 组物理失效边界扫描</small>
       </button>
       <button type="button" data-sib="CV-008" aria-pressed="${code === 'CV-008'}">
-        <b>CV-008 · Dahua-Glass6D 三层闭环架构与 6 工况 × 57 组物理实测</b>
+        <b>CV-008 · Dahua-Glass6D 三层闭环架构与 6 工况 × 57 组物理光追仿真</b>
         <small>单帧被动开环六大死穴拆解 · 侧翼标定垫 + 腕部正交三视角 + 工具同框伺服 + 4 种光学模态信噪比</small>
       </button>
     </div>`
@@ -235,7 +235,7 @@ function renderExperiment() {
   const sensorCompareSection = d.sensor_scenes?.length ? `
     <section id="sensor-panel">
       <div class="line">
-        <h2>三种传感器芯片级原生图像实拍同台对照</h2>
+        <h2>三种传感器芯片级仿真成像同台对照</h2>
         <div class="tools" id="sensorTabs"></div>
       </div>
       <p class="muted" id="sensorDesc"></p>
