@@ -34,6 +34,7 @@ with sync_playwright() as p:
   print(w,positions[0],ids,flush=True)
   q.select_option('#switch',label='CV-009 · 硬件选型与机械臂闭环仿真');q.wait_for_url('**/servo.html?experiment=CV-009');q.wait_for_selector('#inspector #fullTable tbody tr:nth-child(24)')
   q.select_option('#switch',label='CV-008 · 三层闭环架构与多工况仿真');q.wait_for_url('**/servo.html?experiment=CV-008');q.wait_for_selector('#inspector #fullTable tbody tr:nth-child(57)')
+  q.select_option('#switch',label='CV-007-T · 稠密双目物理上限证明');q.wait_for_url('**/servo.html?experiment=CV-007-T');q.wait_for_selector('#inspector #fullTable tbody tr:nth-child(42)');q.wait_for_selector('#calc-wall1');q.wait_for_selector('#calc-wall3')
   q.select_option('#switch',label='CV-006 · 掩码质量');q.wait_for_url('**/lab.html?mask')
   q.select_option('#switch','CV-005');q.wait_for_selector('#cupGroup')
   q.locator('header nav a').click();q.wait_for_selector('#entries button')

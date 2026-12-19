@@ -60,6 +60,7 @@ const {steps,notes,conclusion,limits,timing,labels,csv}=test
 $('steps').innerHTML=steps.map(([h,t],i)=>'<div><b>0'+(i+1)+'　'+h+'</b>'+t+'</div>').join('')
 $('recipe').innerHTML=notes.map(t=>'<p>'+t+'</p>').join('')
 $('result').textContent=conclusion;$('limit').textContent=limits;$('foot').textContent=timing
+if(depth && catalog.some(x=>x.id==='CV-007-T'))$('limit').insertAdjacentHTML('afterend','<p style="margin-top:10px"><a href="./servo.html?experiment=CV-007-T"><strong>理论终章（CV-007-T）</strong>：为什么「掩码填灰 / SeeClear + 稠密双目深度」在物理原理上存在 5–15 mm 天然天花板？（式 1–11 推导、逐步代入演算与本批 168 对双曲定律 R² = 0.9992 核验） →</a></p>')
 $('csv').href=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}));$('csv').download=code+'.csv'
 const [head,...records]=csv.trim().split('\n'),keys=head.trim().split(',')
 const data=records.map(t=>Object.fromEntries(t.trim().split(',').map((v,i)=>[keys[i],['id','method','eye'].includes(keys[i])?v:v===''?null:Number(v)])))

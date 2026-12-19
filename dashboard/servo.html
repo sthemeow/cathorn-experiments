@@ -21,10 +21,35 @@ summary{cursor:pointer;font-weight:650;display:flex;align-items:center;justify-c
 .tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 .tag{font-size:12px;color:#0e5a52;background:#e3f6f2;padding:4px 9px;border-radius:6px;font-weight:650}
 .mono{font:13px ui-monospace,SFMono-Regular,Consolas,monospace}
-.siblings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
-.siblings button{text-align:left;padding:11px 14px;line-height:1.5;border-radius:10px}
+.siblings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.siblings button{text-align:left;padding:11px 13px;line-height:1.48;border-radius:10px;min-width:0}
 .siblings button[aria-pressed=true]{background:#e6f6f2;color:#094e45;border-color:#0f8273;font-weight:600}
-.siblings button b{display:block;font-size:14.5px}
+.siblings button b{display:block;font-size:14px}
+.eq-box{background:#f8fafc;border:1px solid #d7e2ec;border-left:4px solid #1565c0;border-radius:8px;padding:12px 16px;margin:11px 0;overflow-x:auto;max-width:100%}
+.eq-box.green{border-left-color:#0f766e;background:#f3fbf9}
+.eq-box.amber{border-left-color:#d97706;background:#fffbf2}
+.eq-row{display:flex;align-items:center;justify-content:space-between;gap:14px;min-width:max-content}
+.math{font:15.8px/1.88 "Cambria Math","STIX Two Math","Times New Roman",serif;color:#0f172a}
+.math i{font-style:italic}
+.eq-num{font:600 12.8px/1 system-ui,sans-serif;color:#64748b;white-space:nowrap}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px;line-height:1.25}
+.frac>.num{border-bottom:1.2px solid #1e293b;padding:0 5px 1px}
+.frac>.den{padding:1px 5px 0}
+.ubrace{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 4px}
+.ubrace>.expr{border-bottom:2px solid #64748b;border-radius:0 0 6px 6px;padding:0 6px 2px}
+.ubrace>.sub{font:600 11.5px/1.3 system-ui,sans-serif;color:#475569;margin-top:3px}
+.calc-box{background:#102338;color:#e8f1f8;border-radius:10px;padding:14px 16px;margin:11px 0;font:13.6px/1.72 ui-monospace,SFMono-Regular,Consolas,monospace;overflow-x:auto;max-width:100%;white-space:pre}
+.calc-box b{color:#6ee7b7}
+.calc-box em{color:#fcd34d;font-style:normal}
+.widget{background:#f5f9fc;border:1px solid #cfe0ec;border-radius:11px;padding:15px;margin:13px 0}
+.widget-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:11px;margin-top:9px}
+.widget label{display:block;font-size:13px;font-weight:600;color:#2c465e;min-width:0}
+.widget input[type=range]{width:100%;margin-top:5px;accent-color:#0f766e;padding:0;border:0;background:transparent}
+.w-out{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:9px;margin-top:11px}
+.w-card{background:#fff;border:1px solid #d7e3ec;border-radius:8px;padding:9px 11px;min-width:0}
+.w-card small{display:block;font-size:11.8px;color:#5a7084}
+.w-card b{font-size:17px;color:#0b5d56}
+.w-card.bad b{color:#b91c1c}
 .hero{display:grid;grid-template-columns:1fr 1.15fr;gap:26px;align-items:start}
 .insight{border-right:1px solid #e3e9f0;padding-right:22px}
 .insight h2{font-size:19.5px;line-height:1.45;margin-top:8px}
@@ -190,14 +215,18 @@ function renderExperiment() {
   let sensorSceneIdx = 0
 
   const siblingHtml = `
-    <div class="siblings" role="navigation" aria-label="闭环引导关联实验切换">
+    <div class="siblings" role="navigation" aria-label="关联实验切换">
       <button type="button" data-sib="CV-009" aria-pressed="${code === 'CV-009'}">
-        <b>CV-009 · 路线 A / B / C 硬件采购前芯片级与机械臂闭环硬碰硬仿真</b>
-        <small>24 组非对称吹制形变场景 × 5 套传感器配置（120 次 6 轴 UR5e 闭环）+ 2 组物理失效边界扫描</small>
+        <b>CV-009 · 路线 A / B / C 硬件闭环仿真</b>
+        <small>24 组吹制形变场景 × 5 套传感器 + 6 轴 UR5e 闭环选型</small>
       </button>
       <button type="button" data-sib="CV-008" aria-pressed="${code === 'CV-008'}">
-        <b>CV-008 · Dahua-Glass6D 三层闭环架构与 6 工况 × 57 组物理光追仿真</b>
-        <small>单帧被动开环六大死穴拆解 · 侧翼标定垫 + 腕部正交三视角 + 工具同框伺服 + 4 种光学模态信噪比</small>
+        <b>CV-008 · Dahua-Glass6D 三层闭环架构</b>
+        <small>6 工况 × 57 组光追仿真 + 4 种光学模态信噪比对照</small>
+      </button>
+      <button type="button" data-sib="CV-007-T" aria-pressed="${code === 'CV-007-T'}">
+        <b>CV-007-T · 稠密双目 5–15 mm 物理上限证明</b>
+        <small>承接 CV-001～007：式 (1)–(11) 推导、逐步演算与像素实证</small>
       </button>
     </div>`
 
@@ -297,12 +326,18 @@ function renderExperiment() {
     </section>
 
     <section id="solution">
-      <h2>一、技术方案与物理原理（${esc(d.architecture.heading)}）</h2>
+      <div class="line">
+        <h2>一、${esc(d.section1_title || ('技术方案与物理原理（' + d.architecture.heading + '）'))}</h2>
+        ${code === 'CV-008' ? '<button type="button" data-sib="CV-007-T">查看 CV-007-T：稠密双目 5–15 mm 天花板严格数学证明 →</button>' : ''}
+        ${code === 'CV-007-T' ? '<div class="tools"><a class="dl" href="./lab.html?depth">← 对照 CV-007 受控掩码实验</a><button type="button" data-sib="CV-008">进入 CV-008 三层闭环新架构 →</button></div>' : ''}
+      </div>
       <p>${esc(d.architecture.lead)}</p>
       ${archCardsHtml}
-      ${d.architecture.formula ? `<div class="callout"><strong>闭环误差抵消机理：</strong>${esc(d.architecture.formula)}</div>` : ''}
+      ${d.architecture.formula ? `<div class="callout"><strong>${esc(d.architecture.formula_label || '闭环误差抵消机理')}：</strong>${esc(d.architecture.formula)}</div>` : ''}
       ${calloutsHtml}
     </section>
+
+    ${d.theory_html || ''}
 
     <section id="methodology">
       <h2>二、测试方法、Input / Output 边界与物理模拟流程</h2>
@@ -506,6 +541,56 @@ function renderExperiment() {
   $('prevCase').onclick = () => { if (caseIdx > 0) { caseIdx--; drawInspector() } }
   $('nextCase').onclick = () => { const rows = filteredRecords(); if (caseIdx < rows.length - 1) { caseIdx++; drawInspector() } }
   drawInspector()
+
+  if ($('w1_r')) {
+    const updateWall1 = () => {
+      const R = parseFloat($('w1_r').value)
+      const k = parseFloat($('w1_k').value)
+      $('w1_r_lbl').textContent = R.toFixed(1)
+      $('w1_k_lbl').textContent = k.toFixed(2)
+      const cErr = (1 - k) * R
+      const mErr = (Math.PI / 4) * (1 - k) * R
+      const thresh = 1.0 / Math.max(1 - k, 1e-6)
+      let passPct = 100.0
+      if (thresh < R) {
+        const xCut = Math.sqrt(R * R - thresh * thresh)
+        passPct = ((R - xCut) / R) * 100.0
+      }
+      $('w1_chord_max').textContent = R.toFixed(2) + ' mm'
+      $('w1_center_err').textContent = '+' + cErr.toFixed(2) + ' mm'
+      $('w1_mean_err').textContent = mErr.toFixed(2) + ' mm'
+      $('w1_pass1_pct').textContent = passPct.toFixed(1) + '%'
+    }
+    $('w1_r').oninput = $('w1_k').oninput = updateWall1
+    updateWall1()
+  }
+
+  if ($('w3_z')) {
+    const updateWall3 = () => {
+      const Z0 = parseFloat($('w3_z').value)
+      const fx = parseFloat($('w3_fx').value)
+      const Bmm = parseFloat($('w3_b').value)
+      const duL = parseFloat($('w3_dul').value)
+      const duR = parseFloat($('w3_dur').value)
+      $('w3_z_lbl').textContent = Z0.toFixed(3)
+      $('w3_fx_lbl').textContent = fx.toFixed(0)
+      $('w3_b_lbl').textContent = Bmm.toFixed(0)
+      const sgn = v => (v >= 0 ? '+' : '') + v.toFixed(1)
+      $('w3_du_lbl').textContent = sgn(duL) + ', ' + sgn(duR)
+      const Bm = Bmm * 1e-3
+      const d0 = (fx * Bm) / Z0
+      const dd = duL - duR
+      const sens = (Z0 * Z0) / (fx * Bm) * 1000.0
+      const dNew = Math.max(d0 + dd, 0.5)
+      const dz = ((fx * Bm) / dNew - Z0) * 1000.0
+      $('w3_d0').textContent = d0.toFixed(2) + ' px'
+      $('w3_dd').textContent = (dd >= 0 ? '+' : '') + dd.toFixed(2) + ' px'
+      $('w3_sens').textContent = sens.toFixed(2) + ' mm/px'
+      $('w3_dz').textContent = (dz >= 0 ? '+' : '') + dz.toFixed(2) + ' mm'
+    }
+    for (const id of ['w3_z', 'w3_fx', 'w3_b', 'w3_dul', 'w3_dur']) $(id).oninput = updateWall3
+    updateWall3()
+  }
 
   zoomable($('charts'))
 }
