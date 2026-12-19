@@ -48,7 +48,11 @@ for e in catalog:
                     if eyes!=({"L","R"} if e["id"]=="CV-006" else {None}):
                         raise ValueError("Missing eye")
                     for suffix in ("E" if m=="raw" else "LR" if e["id"]=="CV-006" else "LRE"):
-                        if not masks[m+suffix].startswith("data:image/"):
+                        source = m
+                        if m == "guard" and e["id"] == "CV-006":
+                            row = next(x for x in by_id[k] if x["method"] == m and x["eye"] == suffix)
+                            source = {"0": "dinotext", "1": "sam3_text_union"}[row["fallback"]]
+                        if not masks[source+suffix].startswith("data:image/"):
                             raise ValueError("Missing preview")
     if e.get("viewer") == "sweep":
         records = json.loads((data / "sweep/data.json").read_text())
