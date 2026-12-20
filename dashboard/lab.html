@@ -18,7 +18,16 @@ body>header>nav>#switch{display:block;box-sizing:border-box;min-width:0;width:mi
 <body><header><nav><a href="./?library">← 返回实验库</a><select id="switch" aria-label="切换实验"></select></nav></header><main>
 <h1 id="title"></h1><div id="scope" class="note"></div><p id="failure"></p>
 <section><h2>测试方法</h2><div id="steps"></div><details open><summary>模型、设置与评分口径</summary><div id="recipe"></div></details><h2>实验结论</h2><p class="conclusion" id="result"></p><p class="note" id="limit"></p></section>
-<section hidden id="guard"><h2>加框后圈错背景，能用纯文字结果纠正吗？</h2>
+<section hidden id="check52"><div class="row"><h2>换图复验 · 多一个局部框，整图比较能发现吗？</h2><a id="csv52" download="CV006-grid-guard.csv">逐眼 CSV · 64 行</a></div>
+<p>使用 CV-003 的 16 对 640×384 仿真照片，同一布景、三件器皿、四种距离和四种基线。每个配置只有一对左右图。以下结果单独统计，不计入原 336 张。</p>
+<details open><summary>输入、模型和计时</summary>
+<p>每眼独立运行 Grounding DINO Tiny，提示为 glass flask. graduated cylinder. glass bottle. glass beaker. 检测与文字阈值均为 0.20，按交并比 0.50 去重，取前十，排除边长小于 8 px 或面积超过画面 70% 的框。每眼均剩三个。压力组在末尾追加固定框 [5,5,110,110)，不按真值调整。</p>
+<p>SAM 3 静态模型 sam3.pt 用 glass beaker 和 glass 分别预测，阈值 0.15，候选取并集。纯文字不传框，另两组一次传入该眼所有框。联合预测与纯文字预测的交并比低于 50% 才回退到纯文字。只对原图分割，未使用 CAD、图像填充或测距。选择后与渲染真值比较，32 眼等权，边界 F1 容差 1 像素。</p>
+<p>RTX 3090 每对平均耗时含首次推理和读写，不含加载模型。找框 0.478 秒，纯文字 0.822 秒，三框或四框分割分别为 0.534、0.806 秒。比较和选择每眼约 0.028 毫秒（内存中重复 100 次取均值）。四框组复用检测和纯文字结果。CSV 的秒数按对重复，decision_ms 按眼，overlap 是固定框内真值像素数。</p></details>
+<p class="conclusion">自然检测的 32 张图全部保留三框结果，均优于纯文字。加框后 32 张都比纯文字差，却无一回退。两种预测仍重合 78.54%–83.85%，局部误圈被整图平均掩盖了。</p>
+<div id="avg52" class="scroll"></div><p>固定框在 24 张图上只覆盖背景，另外 8 张与器皿部分重合。此处测的是人为干扰，无法估计自然误检频率。相机参数变化也不能代替独立场景。</p>
+<label>按四框交并比从低到高 <select id="pick52" style="max-width:100%"></select></label><p id="detail52"></p>
+<div class="grid" id="pics52"></div><p class="note">原图标出追加框。青色为正确，黄色为漏检，红色为误检。三框与四框图也分别是执行回退规则后的结果。</p></section><section hidden id="guard"><h2>加框后圈错背景，能用纯文字结果纠正吗？</h2>
 <p>逐眼比较两种预测。交并比低于 50% 时改用纯文字。这条规则在看过原有失败后设计，若两种预测一起出错，就可能无法发现。</p>
 <div id="summary45" class="scroll"></div>
 <p>22 张四框图中，16 张触发回退，平均交并比由 26.67% 升至 97.14%。其余 6 张保留联合提示，平均 98.28%。全部 336 张中，320 张优于纯文字，16 张持平。回退后最低交并比为 96.72%。</p>
@@ -189,6 +198,35 @@ if(depth){
 
 if(!depth){
  $('instances').hidden=false
+{
+ const {rows,pics,csv}=meta.check52, natural=rows.filter(x=>x.boxes==='3'), extra=rows.filter(x=>x.boxes==='4').sort((a,b)=>a.joint_iou-b.joint_iou)
+ $('check52').hidden=false
+ $('csv52').href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}))
+ const fmt=x=>Number(x).toFixed(2)+'%',avg=(rs,k)=>fmt(rs.reduce((s,x)=>s+Number(x[k]),0)/rs.length)
+ $('avg52').innerHTML=table(['提示','交并比','边界 F1','回退次数'],[['纯文字',natural,'text'],['自然三框',natural,'joint'],['追加第四框',extra,'joint']].map(([n,r,m])=>[n,avg(r,m+'_iou'),avg(r,m+'_bf'),m==='text'?'—':r.filter(x=>+x.fallback).length+'/32']))
+ const pick=$('pick52')
+ extra.forEach((x,i)=>pick.add(new Option(x.id+' '+(x.eye==='L'?'左':'右')+' · '+fmt(x.joint_iou),i)))
+ pick.onchange=async()=>{
+  const x=extra[pick.value],y=natural.find(t=>t.id===x.id&&t.eye===x.eye)
+  const ims=await Promise.all(pics[x.id+x.eye].map(async src=>{const im=new Image();im.src=src;await im.decode();return im}))
+  if(x!==extra[pick.value])return
+  $('detail52').textContent=x.d+' m · 基线 '+x.b+' mm · 追加框内真值 '+x.overlap+' 像素 · 四框与纯文字重合 '+fmt(x.agreement)+' · 保留四框'
+  $('pics52').replaceChildren()
+  const c=document.createElement('canvas');c.width=640;c.height=384
+  const ctx=c.getContext('2d',{willReadFrequently:true})
+  const pixels=i=>{ctx.drawImage(ims[i],0,0);return ctx.getImageData(0,0,640,384)}
+  const g=pixels(1).data
+  ;[0,2,3,4].forEach((n,j)=>{
+    const f=document.createElement('figure'),cap=document.createElement('figcaption'),v=c.cloneNode(),t=v.getContext('2d')
+    cap.textContent=['原图 · 追加框位置','纯文字 '+fmt(x.text_iou),'三框 '+fmt(y.joint_iou),'四框 '+fmt(x.joint_iou)][j]
+    if(!n){t.drawImage(ims[0],0,0);t.strokeStyle='#ff3340';t.lineWidth=2;t.strokeRect(5,5,105,105)}
+    else{const m=pixels(n);for(let i=0;i<g.length;i+=4)m.data.set(m.data[i]?(g[i]?[0,180,157]:[255,51,62]):g[i]?[255,196,0]:[18,31,42],i);t.putImageData(m,0,0)}
+    v.style.width='100%';f.append(cap,v);$('pics52').append(f)
+  })
+  if(location.hash==='#check52')$('check52').scrollIntoView()
+ }
+ pick.onchange()
+}
  $('guard').hidden=false
  $('summary45').innerHTML=group(data,['sam3_text_union','dinotext','guard'])
  const four=data.filter(r=>r.method==='guard'&&r.boxes===4).sort((x,y)=>x.agreement_pct-y.agreement_pct)
