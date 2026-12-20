@@ -58,27 +58,34 @@ body>header>nav>a:hover{text-decoration:underline}
 body>header>nav>#switch{display:block;box-sizing:border-box;min-width:0;width:min(60%,335px);max-width:none;margin:0;height:36px;padding:0 8px;border:1px solid #c7d5df;border-radius:7px;background-color:white;color:#18344c;font:400 14px/1.4 system-ui,sans-serif;text-overflow:ellipsis}
 </style></head>
 <body><header><nav><a href="../?library">← 返回实验库</a><select id="switch" aria-label="切换实验"></select></nav></header>
-<main><h1>拍摄距离和相机间距如何影响玻璃测距？</h1><p id="summary"></p><p id="context" class="note">每组均测四个视角。SAM 3 文字组只用左右照片和文字找玻璃，无 CAD、DINO 或 Trans4Trans。CAD 掩码组复用 <a href="../lab.html?mask">CV-006</a> 的 DINO 找框 → SAM 3 描边 → 7 款 CAD 双目对齐。只把投影的黑白掩码交给改图步骤，模型位姿、尺寸和渲染深度均不传给测距模型。两眼分别合并检测区域，填灰只将掩码内 RGB 设为 127。SeeClear 生成不透明外观，融合时也可能改变掩码外像素，内外改动数见耗时 CSV。FoundationStereo 估计左图视差，深度（mm）= 焦距（px）× 相机间距（mm）÷ 视差（px）。仿真真值仅供评分与最后两组对照。SeeClear 采用合并掩码，未按论文逐件生成。<a href="#segmentation" id="jumpSeg">比较四种玻璃分割方法 ↓</a>　<a href="#performance" id="speedlink"></a></p>
-<section><h2>同一改图方法下，换掩码有什么影响？</h2><div class="scroll"><table><thead><tr><th>改图</th><th>≤10 mm 变化<br>百分点</th><th>&lt;1 mm 变化<br>百分点</th><th>平均误差变化<br>mm</th><th>耗时变化<br>秒 / 对</th><th>达标率提高<br>照片对</th><th>达标率提高<br>配置</th></tr></thead><tbody id="delta41"></tbody></table></div><p class="note">变化 = CAD 掩码组减 SAM 3 文字组。误差和用时为负代表改善。提高按 ≤10 mm 比例严格增加计算，配置按四视角均值比较。两组找框、分割提示和左右配对也不同，差异不能单独归因于 CAD。只测试了同一布置的三件器皿。</p></section><section><h2>全部 168 对 · 玻璃区域</h2><div class="scroll"><table><thead><tr><th>流程</th><th>≤10 mm</th><th>&lt;1 mm</th><th>平均绝对误差 mm</th><th>中位误差 mm</th><th>秒 / 对</th></tr></thead><tbody id="all40"></tbody></table></div><p class="note">每张左图在有效玻璃像素上统计绝对误差，再将 168 张图等权平均。中位误差列为各图中位数的均值。末两行为已知真实轮廓的辅助对照。</p></section><section id="overview">
+<main><h1>透明和不透明器皿，双目测距能有多准？</h1><section id="material"><h2>原图直测 · 只换器皿材质</h2>
+<p>在 LabUtopia 001 的同一布景里，用 Mitsuba 将三件透明玻璃器皿（折射率 1.5）换成无纹理、不透光的灰色漫反射表面（线性 RGB 反射率均为 0.5），重新计算光照和阴影。沿用相机、背景、几何和随机种子。每眼 640 × 384，96 采样/像素。7 个距离 × 6 种相机间距 × 4 个视角，逐对匹配原透明组。</p>
+<p>两组都只将校正后的左右 RGB 原图交给 FoundationStereo ViT-Small（11-33-40，FP16 混合精度，32 次迭代）。无文字提示、分割、图像改写、CAD 拟合或回退。左眼光轴深度（mm）= 焦距（px）× 相机间距（mm）÷ 预测视差（px）。透明组复用原始视差，不透明组重新推理。</p>
+<p>两组首个表面的深度和左右轮廓逐像素核对。仅评分时用渲染标签划分区域。保留左眼真值深度有效且投影在右图内的像素，不另剔除遮挡。先在每张图算比例和平均绝对误差，再对 168 张等权平均。全图含背景。<span id="clock53"></span></p>
+<p id="summary"></p><div class="scroll"><table><thead><tr><th>距离</th><th>透明 ≤10 mm</th><th>不透明 ≤10 mm</th><th>不透明 &lt;1 mm</th><th>不透明 MAE (mm)</th><th>不透明最佳间距</th><th>该间距 ≤10 mm</th></tr></thead><tbody id="distance53"></tbody></table></div><p class="note">每行汇总 6 种间距 × 4 个视角。末两列按四视角平均达标率选择本次最好的相机间距，仅供同批比较。点击距离查看该配置的输入和误差图。</p><h3>按器皿和背景分别评分</h3>
+<div class="scroll"><table><thead><tr><th>评分区域</th><th>透明 ≤10 mm</th><th>不透明 ≤10 mm</th><th>透明 &lt;1 mm</th><th>不透明 &lt;1 mm</th><th>透明 MAE (mm)</th><th>不透明 MAE (mm)</th></tr></thead><tbody id="region53"></tbody></table></div>
+<p class="note">MAE 为平均绝对误差。CSV 中三件器皿依次对应 conical_bottle02、graduated_cylinder_03 和 conical_bottle03。无纹理漫反射只代表一种不透明材质，真实表面纹理、反光和相机标定误差均会影响结果。每个距离都调整焦距以维持成像尺度。<a href="#overview">查看两组热图与原图 ↓</a>　<a href="depths.csv" download>逐对及逐件 CSV</a>　<a href="performance.csv" download>耗时 CSV</a></p></section>
+<h2>透明器皿的其他处理方法</h2><p id="context" class="note">下方分割检查仅展示透明组。CSV 中 glass 沿用器皿区域的字段名，opaque 为不透明原图，base 为透明原图。SAM 3 文字组只用左右照片和文字找玻璃，无 CAD、DINO 或 Trans4Trans。CAD 掩码组复用 <a href="../lab.html?mask">CV-006</a> 的 DINO 找框 → SAM 3 描边 → 7 款 CAD 双目对齐。只把投影的黑白掩码交给改图步骤，模型位姿、尺寸和渲染深度均不传给测距模型。两眼分别合并检测区域，填灰只将掩码内 RGB 设为 127。SeeClear 生成不透明外观，融合时也可能改变掩码外像素，内外改动数见耗时 CSV。FoundationStereo 估计左图视差，深度（mm）= 焦距（px）× 相机间距（mm）÷ 视差（px）。仿真真值仅供评分与最后两组对照。SeeClear 采用合并掩码，未按论文逐件生成。<a href="#segmentation" id="jumpSeg">比较四种玻璃分割方法 ↓</a>　<a href="#performance" id="speedlink"></a></p>
+<section><h2>同一改图方法下，换掩码有什么影响？</h2><div class="scroll"><table><thead><tr><th>改图</th><th>≤10 mm 变化<br>百分点</th><th>&lt;1 mm 变化<br>百分点</th><th>平均误差变化<br>mm</th><th>耗时变化<br>秒 / 对</th><th>达标率提高<br>照片对</th><th>达标率提高<br>配置</th></tr></thead><tbody id="delta41"></tbody></table></div><p class="note">变化 = CAD 掩码组减 SAM 3 文字组。误差和用时为负代表改善。提高按 ≤10 mm 比例严格增加计算，配置按四视角均值比较。两组找框、分割提示和左右配对也不同，差异不能单独归因于 CAD。只测试了同一布置的三件器皿。</p></section><section><h2>全部 168 对 · 器皿区域</h2><div class="scroll"><table><thead><tr><th>流程</th><th>≤10 mm</th><th>&lt;1 mm</th><th>平均绝对误差 mm</th><th>中位误差 mm</th><th>秒 / 对</th></tr></thead><tbody id="all40"></tbody></table></div><p class="note">每张左图在有效器皿像素上统计绝对误差，再将 168 张图等权平均。中位误差列为各图中位数的均值。末两行为已知真实轮廓的辅助对照。</p></section><section id="overview">
 <div class="row"><h2>测距方法对比</h2><div class="tabs" style="margin:0"><button id="cr">达标率 ↑</button><button id="ce">平均绝对误差 ↓</button><select id="transform" aria-label="误差色标"><option value="log">对数色标</option><option value="linear">线性色标</option></select></div></div>
 <p class="note">行是拍摄距离（m），列是相机间距（mm）。每格为四个视角的均值，颜色越深越好。点击任意格查看下方详情。</p>
 <p class="note" id="explain"></p><div class="ramp"></div><div class="ticks note" id="marks"></div>
-<div class="tabs"><button id="gray41">同样填灰，换掩码</button><button id="see41">同用 SeeClear，换掩码</button></div><div class="maps" id="real"></div>
+<div class="tabs"><button id="material53">透明与不透明原图</button><button id="gray41">同样填灰，换掩码</button><button id="see41">同用 SeeClear，换掩码</button></div><div class="maps" id="real"></div>
 </section>
 <div>
 <div style="min-width:0">
 <section><div class="row"><h2 id="config"></h2><span id="score" aria-live="polite"></span></div>
 <div class="tabs" id="tabs"></div><div class="note" id="angleHint"></div>
 <div class="tabs" id="angles"></div>
-<div class="scroll"><table><thead><tr><th>视角</th><th>玻璃达标率 ↑</th><th>玻璃平均绝对<br>误差 mm ↓</th><th>视差错误率 ↓</th><th>本流程耗时 s</th></tr></thead><tbody id="byAngle"></tbody><tfoot id="fourMean"></tfoot></table></div>
+<div class="scroll"><table><thead><tr><th>视角</th><th>器皿达标率 ↑</th><th>器皿平均绝对<br>误差 mm ↓</th><th>视差错误率 ↓</th><th>本流程耗时 s</th></tr></thead><tbody id="byAngle"></tbody><tfoot id="fourMean"></tfoot></table></div>
 <div class="row" id="viewtitle"><h2 id="eye"></h2><span class="note" id="calib"></span></div>
 <div id="loadError" role="alert"></div>
 <div class="trio" id="photos"></div>
-<p class="note">点击图片放大。左目玻璃深度绝对误差　0<i class="legend"></i>≥ 30 mm　灰色区域不参与玻璃评分。</p>
-<div class="scroll"><table><thead><tr><th>测距输入</th><th>达标率 ↑</th><th>&lt;1 mm</th><th>最小 mm</th><th>中位 mm</th><th>最大 mm</th><th>玻璃平均绝对<br>误差 mm ↓</th><th>玻璃视差<br>错误率 ↓</th><th>背景平均绝对<br>误差 mm ↓</th></tr></thead><tbody id="stats"></tbody></table></div>
-<p class="note">达标率指玻璃深度误差 ≤ 10 mm 的像素占比。视差错误率统计误差 > 3 px 的比例。最后两行额外使用仿真真值轮廓，仅作辅助对照。</p></section>
+<p class="note">点击图片放大。左目器皿深度绝对误差　0<i class="legend"></i>≥ 30 mm　灰色区域不参与器皿评分。</p>
+<div class="scroll"><table><thead><tr><th>测距输入</th><th>达标率 ↑</th><th>&lt;1 mm</th><th>最小 mm</th><th>中位 mm</th><th>最大 mm</th><th>器皿平均绝对<br>误差 mm ↓</th><th>器皿视差<br>错误率 ↓</th><th>背景平均绝对<br>误差 mm ↓</th></tr></thead><tbody id="stats"></tbody></table></div>
+<p class="note">达标率指器皿深度误差 ≤ 10 mm 的像素占比。视差错误率统计误差 > 3 px 的比例。最后两行额外使用仿真真值轮廓，仅作辅助对照。</p></section>
 <section id="segmentation"><div class="row"><h2>找玻璃 · 四种分割方法</h2><a href="segmentation.csv" download>逐图指标与计时 CSV</a></div>
-<p>同一批 336 张图，Tiny 初筛后再让 SAM 3 细化，玻璃区域交并比为 <strong>41.78%</strong>。直接让 SAM 3 按文字找玻璃为 <strong>97.13%</strong>。DINO + SAM 3 + CAD 投影为 <strong>98.99%</strong>。这是所有器皿合并后的像素分割成绩，不能代表逐件识别或测距精度。</p>
+<p>同一批 336 张图，Tiny 初筛后再让 SAM 3 细化，器皿区域交并比为 <strong>41.78%</strong>。直接让 SAM 3 按文字找玻璃为 <strong>97.13%</strong>。DINO + SAM 3 + CAD 投影为 <strong>98.99%</strong>。这是所有器皿合并后的像素分割成绩，不能代表逐件识别或测距精度。</p>
 <div class="scroll"><table><thead><tr><th>全部样本</th><th>交并比</th><th>召回率</th><th>精确率</th><th>平均秒 / 对</th></tr></thead><tbody id="segAll"></tbody></table></div>
 <details><summary>两种模型怎么配合？为什么选 Tiny？</summary>
 <p>Trans4Trans 用多尺度特征为像素分类。原实验把每张图缩放到 512×512，过滤小于 1,000 像素的连通区域。SAM 3 逐块接收粗掩码、选择估计重合度最高的候选，再与原掩码合并和清理边缘。初筛完全漏掉的目标没有单独提示。</p>
@@ -87,22 +94,22 @@ body>header>nav>#switch{display:block;box-sizing:border-box;min-width:0;width:mi
 <div class="row"><h3>四视角分割热图</h3><select id="segMetric" aria-label="分割指标"><option value="iou">交并比</option><option value="recall">召回率</option><option value="precision">精确率</option></select></div>
 <p class="note" id="segScale"></p><div id="smaps" class="maps"></div>
 <h3>左右目对照 <small id="maskAngle"></small></h3><div id="segAngles" class="tabs"></div>
-<p class="note">白色代表玻璃。点击图片放大。交并比衡量预测与真值的重合，召回率表示玻璃像素找回多少，精确率表示检出的像素中多少是真的。每张图等权，计时来自独立批次，含读图与保存结果，不含加载模型。</p>
+<p class="note">白色代表玻璃。点击图片放大。交并比衡量预测与真值的重合，召回率表示器皿像素找回多少，精确率表示检出的像素中多少是真的。每张图等权，计时来自独立批次，含读图与保存结果，不含加载模型。</p>
 <div id="masks" class="pair"></div>
 <div class="scroll"><table><thead><tr><th>当前视角</th><th>交并比</th><th>召回率</th><th>精确率</th><th>本对秒数</th></tr></thead><tbody id="maskStats"></tbody></table></div>
 <a href="#overview">回到双目测距热图 ↑</a></section><section><h2>换一个距离，结果还一样吗？</h2>
-<p class="note">按距离汇总所有相机间距与四个视角的平均玻璃达标率。点距离可保留当前相机间距并切换样本。</p>
+<p class="note">按距离汇总所有相机间距与四个视角的平均器皿达标率。点距离可保留当前相机间距并切换样本。</p>
 <div class="scroll"><table><thead id="grouphead"></thead><tbody id="groupbody"></tbody></table></div>
 </section>
 <section id="performance"><h2>流程效率 · Performance</h2>
-<p class="note">单张 NVIDIA RTX 3090，原流程分两批（100 对和 68 对）串行推理，文字组与 CAD 掩码组另批运行。扩展样本的 CPU 渲染与首批部分推理重叠，耗时可能受影响。每对图含左、右两张。逐对耗时包含图像读写与 GPU 同步，排除模型加载，保留首次推理开销。流程耗时为各阶段逐对耗时之和，吞吐量按总对数除以累计流程耗时计算。</p>
+<p class="note">单张 NVIDIA RTX 3090，原流程分两批（100 对和 68 对）串行推理，文字组、CAD 掩码组和不透明组另批运行。不透明组边渲染边推理，未单独计含启动整批时间。扩展样本的 CPU 渲染与首批部分推理重叠，耗时可能受影响。每对图含左、右两张。逐对耗时包含图像读写与 GPU 同步，排除模型加载，保留首次推理开销。流程耗时为各阶段逐对耗时之和，吞吐量按总对数除以累计流程耗时计算。</p>
 <div id="overall" class="timing"></div><p class="note" id="spread"></p><div class="scroll"><table><thead><tr><th>测距流程</th><th>均值 s/对</th><th>中位数 s/对</th><th>P95 s/对</th><th>吞吐量 对/s</th><th>含启动整批 s</th></tr></thead><tbody id="perf"></tbody></table></div>
 <div class="row"><b>分阶段耗时</b><small id="timingSelection"></small></div>
 <div class="scroll"><table><thead><tr><th>阶段</th><th>当前视角 s</th><th>本组均值 s/对</th><th>全部均值 s/对</th><th>含启动整批 s</th></tr></thead><tbody id="stages"></tbody></table></div>
 <p class="note">P95 表示至少 95% 的样本在该时间内完成。深色行对应所选流程。旧流程整批耗时含两次启动和加载。文字组复用 SAM 3 的逐图输出和计时，加上本次合并、改图和测距的耗时。CAD 掩码组计入 CV-006 的检测、分割和拟合耗时，以及本次改图和测距耗时。拟合采用 10 进程并行，按每对自身用时记录。两组均缺少分割启动时间，整批一栏留空。多条流程会复用分割结果，整批时长不可跨流程相加。仿真渲染和评分不计入推理耗时。</p></section><details open><summary>实验设置与解释范围</summary>
 <p>LabUtopia 001 局部场景由 Mitsuba 渲染，分辨率 640 × 384。拍摄距离从两个相机光心的中点量到器皿组参考点。相机间距是两个光心之间的直线距离，专业上叫“基线长度”。每个角度下相机沿固定方向移动，焦距按距离等比调整，使参考平面的成像尺度保持一致。局部场景没有房间围墙，5 m 结果未验证真实房间的安装空间。</p>
-<p>参考点视差 = 焦距 × 相机间距 ÷ 拍摄距离。相机间距固定时，参考点视差保持不变，但相同像素误差在远处对应更大的深度误差。不同玻璃表面到相机的距离会有差异。</p>
-<p>七条自动流程以双目 RGB 为输入，CAD 掩码另用含实际器皿型号的模型库和双目标定，测距使用 FoundationStereo ViT-Small，双目模型迭代 32 次，SeeClear 固定种子 42、快速模式、10 步生成。各组四个视角等权平均，再对参数组合等权平均。角度变化体现视角差异，未重复测试同一视角的随机波动。结果仅适用于本次布置。报告中的照片使用 WebP 压缩预览，推理使用原始 PNG。</p><p><a href="performance.csv" download>逐对耗时 CSV（秒）</a>　<a href="batch.json" download>含启动整批耗时 JSON</a>　<a href="depths.csv" download>测距 CSV</a>　<a href="masks.csv" download>分割 CSV</a></p></details>
+<p>参考点视差 = 焦距 × 相机间距 ÷ 拍摄距离。相机间距固定时，参考点视差保持不变，但相同像素误差在远处对应更大的深度误差。不同器皿表面到相机的距离会有差异。</p>
+<p>八条自动流程以双目 RGB 为输入，CAD 掩码另用含实际器皿型号的模型库和双目标定，测距使用 FoundationStereo ViT-Small，双目模型迭代 32 次，SeeClear 固定种子 42、快速模式、10 步生成。各组四个视角等权平均，再对参数组合等权平均。角度变化体现视角差异，未重复测试同一视角的随机波动。结果仅适用于本次布置。报告中的照片使用 WebP 压缩预览，推理使用原始 PNG。</p><p><a href="performance.csv" download>逐对耗时 CSV（秒）</a>　<a href="batch.json" download>含启动整批耗时 JSON</a>　<a href="depths.csv" download>测距 CSV</a>　<a href="masks.csv" download>分割 CSV</a></p></details>
 </div></div><p><a href="depths.csv">测距 CSV</a> · <a href="masks.csv">分割 CSV</a> · <a href="performance.csv">耗时 CSV</a></p></main>
 <dialog id="zoom"><div class="row"><b id="zoomTitle"></b><button onclick="this.closest('dialog').close()">关闭</button></div><img alt="" id="zoomImage"></dialog>
 
@@ -129,7 +136,7 @@ async function picture(id,file){
  return sweepPhotos[id][file]
 }
 
-const $=id=>document.getElementById(id),D=unique('d'),B=unique('b'),A=unique('angle'),names={base:'原图',gray:'Tiny + SAM 3 填灰',see:'Tiny + SAM 3 SeeClear',textgray:'SAM 3 文字填灰',textsee:'SAM 3 文字 SeeClear',cadgray:'CAD 掩码填灰',cadsee:'CAD 掩码 SeeClear',gt_gray:'真值填灰',gt_see:'真值 SeeClear'},keys=Object.keys(names)
+const $=id=>document.getElementById(id),D=unique('d'),B=unique('b'),A=unique('angle'),names={base:'透明原图',opaque:'不透明原图',gray:'Tiny + SAM 3 填灰',see:'Tiny + SAM 3 SeeClear',textgray:'SAM 3 文字填灰',textsee:'SAM 3 文字 SeeClear',cadgray:'CAD 掩码填灰',cadsee:'CAD 掩码 SeeClear',gt_gray:'真值填灰',gt_see:'真值 SeeClear'},keys=Object.keys(names)
 const pct=x=>Number(x).toFixed(2)+'%',f=x=>Number(x).toFixed(2),acc=(r,k)=>r.arms[k].glass.acc10
 function unique(key){return [...new Set(DATA.map(x=>x[key]))].sort((a,b)=>a-b)}
 const avg=(xs,fn)=>xs.reduce((t,x)=>t+fn(x),0)/xs.length
@@ -138,14 +145,23 @@ const groups=D.flatMap(d=>B.map(b=>({d,b,rows:group(d,b)})))
 if(groups.some(g=>g.rows.length!==4||new Set(g.rows.map(x=>x.angle)).size!==4))throw Error('四视角数据缺失')
 const rate=(g,k)=>avg(g.rows,x=>acc(x,k))
 const mean=k=>avg(DATA,x=>acc(x,k))
-const bestAuto=groups.reduce((a,g)=>rate(g,'textgray')>rate(a,'textgray')?g:a)
+const bestAuto=groups.reduce((a,g)=>rate(g,'opaque')>rate(a,'opaque')?g:a)
 const win40=(a,b)=>groups.filter(g=>rate(g,a)>rate(g,b)).length
-$('summary').innerHTML='同一批 168 对照片，只换生成掩码的流程。按玻璃像素深度误差 ≤10 mm 统计，从 SAM 3 文字换成 CAD 投影后，填灰达标率从 '+pct(mean('textgray'))+' 变为 <strong>'+pct(mean('cadgray'))+'</strong>，SeeClear 从 '+pct(mean('textsee'))+' 变为 <strong>'+pct(mean('cadsee'))+'</strong>。原图为 '+pct(mean('base'))+'。'
-let di=D.indexOf(bestAuto.d),bi=B.indexOf(bestAuto.b),selected='cadgray'
+const top53=d=>groups.filter(g=>g.d===d).reduce((a,g)=>rate(g,'opaque')>rate(a,'opaque')?g:a)
+$('distance53').innerHTML=D.map((d,i)=>{
+ const at=DATA.filter(x=>x.d===d),g=top53(d)
+ return '<tr><td><button data-i="'+i+'">'+d+' m</button></td>'+[pct(avg(at,x=>acc(x,'base'))),pct(avg(at,x=>acc(x,'opaque'))),pct(avg(at,x=>x.arms.opaque.glass.acc1)),f(avg(at,x=>x.arms.opaque.glass.mae)),g.b+' mm',pct(rate(g,'opaque'))].map(x=>'<td>'+x+'</td>').join('')+'</tr>'
+}).join('')
+$('distance53').onclick=e=>{if(e.target.dataset.i!==undefined){di=+e.target.dataset.i;bi=B.indexOf(top53(D[di]).b);$('material53').click();$('config').scrollIntoView({block:'center'})}}
+const score53=(m,k,area='glass')=>avg(DATA,r=>r.arms[m][area][k])
+$('clock53').textContent='每对不透明渲染及真值导出 '+avg(DATA,x=>x.time.render53).toFixed(3)+' 秒。透明与不透明测距各 '+avg(DATA,x=>x.time.base).toFixed(3)+'、'+avg(DATA,x=>x.time.opaque).toFixed(3)+' 秒，含读写，不含模型加载。Mitsuba 在 CPU 渲染，FoundationStereo 在 RTX 3090 上使用 CUDA。两阶段重叠运行，推理耗时不含等待下一对图的时间。'
+$('summary').innerHTML='器皿表面误差 ≤10 mm 的像素比例从 '+pct(mean('base'))+' 提高到 <strong>'+pct(mean('opaque'))+'</strong>，42 个配置中有 '+win40('opaque','base')+' 个提高。不透明组平均绝对误差为 '+f(score53('opaque','mae'))+' mm，误差小于 1 mm 的像素仅占 '+pct(score53('opaque','acc1'))+'。'
+$('region53').innerHTML=Object.entries({glass:'三件器皿合计',conical_bottle02:'锥形瓶 02',graduated_cylinder_03:'量筒 03',conical_bottle03:'锥形瓶 03',background:'背景',all:'全图'}).map(([area,label])=>'<tr><td>'+label+'</td>'+['acc10','acc1','mae'].flatMap(k=>['base','opaque'].map(m=>'<td>'+(k==='mae'?f:pct)(score53(m,k,area))+'</td>')).join('')+'</tr>').join('')
+let di=D.indexOf(bestAuto.d),bi=B.indexOf(bestAuto.b),selected='opaque'
 let angle=A[0]
 const deg=a=>(a>0?'+':'')+a+'°'
-const stageNames={t4t:'Trans4Trans 初筛',sam:'SAM 3 细化',base:'原图测距',gray:'Tiny + SAM 3 填灰',control:'Tiny + SAM 3 填灰后测距',see:'Tiny + SAM 3 SeeClear 生成',treated:'Tiny + SAM 3 SeeClear 后测距',text:'SAM 3 文字分割',merge:'合并文字掩码',textgray:'文字填灰',textcontrol:'文字填灰后测距',textsee:'文字 SeeClear 生成',texttreated:'文字 SeeClear 后测距',cadbox:'DINO 找框',cadsam:'框内 SAM 3',cadfit:'CAD 投影拟合',cadgray:'CAD 掩码填灰',cadcontrol:'CAD 掩码填灰后测距',cadsee:'CAD 掩码生成',cadtreated:'CAD 掩码生成后测距',gt_gray:'真值填灰',gt_control:'真值填灰后测距',gt_see:'真值 SeeClear 生成',gt_treated:'真值 SeeClear 后测距',render:'渲染（单列）'}
-const paths={base:['base'],gray:['t4t','sam','gray','control'],see:['t4t','sam','see','treated'],textgray:['text','merge','textgray','textcontrol'],textsee:['text','merge','textsee','texttreated'],cadgray:['cadbox','cadsam','cadfit','cadgray','cadcontrol'],cadsee:['cadbox','cadsam','cadfit','cadsee','cadtreated'],gt_gray:['gt_gray','gt_control'],gt_see:['gt_see','gt_treated']}
+const stageNames={render53:'不透明场景渲染和真值导出',opaque:'不透明原图测距',t4t:'Trans4Trans 初筛',sam:'SAM 3 细化',base:'原图测距',gray:'Tiny + SAM 3 填灰',control:'Tiny + SAM 3 填灰后测距',see:'Tiny + SAM 3 SeeClear 生成',treated:'Tiny + SAM 3 SeeClear 后测距',text:'SAM 3 文字分割',merge:'合并文字掩码',textgray:'文字填灰',textcontrol:'文字填灰后测距',textsee:'文字 SeeClear 生成',texttreated:'文字 SeeClear 后测距',cadbox:'DINO 找框',cadsam:'框内 SAM 3',cadfit:'CAD 投影拟合',cadgray:'CAD 掩码填灰',cadcontrol:'CAD 掩码填灰后测距',cadsee:'CAD 掩码生成',cadtreated:'CAD 掩码生成后测距',gt_gray:'真值填灰',gt_control:'真值填灰后测距',gt_see:'真值 SeeClear 生成',gt_treated:'真值 SeeClear 后测距',render:'渲染（单列）'}
+const paths={opaque:['opaque'],base:['base'],gray:['t4t','sam','gray','control'],see:['t4t','sam','see','treated'],textgray:['text','merge','textgray','textcontrol'],textsee:['text','merge','textsee','texttreated'],cadgray:['cadbox','cadsam','cadfit','cadgray','cadcontrol'],cadsee:['cadbox','cadsam','cadfit','cadsee','cadtreated'],gt_gray:['gt_gray','gt_control'],gt_see:['gt_see','gt_treated']}
 const total=(obj,k)=>paths[k].reduce((s,j)=>s+obj[j],0)
 const cost=(x,k)=>total(x.time,k)
 const sec=x=>Number(x).toFixed(3)
@@ -198,7 +214,7 @@ sides.forEach(side=>{
  sel.id='pick_'+side
  sel.setAttribute('aria-label',(side==='left'?'左':'右')+'图测距方法')
  sel.innerHTML=keys.map(m=>'<option value="'+m+'">'+names[m]+(m.startsWith('gt')?'（辅助对照）':'')+'</option>').join('')
- sel.value=side==='left'?'textgray':'cadgray'
+ sel.value=side==='left'?'base':'opaque'
  sel.onchange=draw
  const top=document.createElement('div')
  top.id='top_'+side;top.className='note'
@@ -211,6 +227,7 @@ sides.forEach(side=>{
  card.append(sel,top,map);$('real').append(card)
 })
 $('transform').onchange=draw
+$('material53').onclick=()=>{$('pick_left').value='base';$('pick_right').value=selected='opaque';draw()}
 for(const key of ['gray','see'])$(key+'41').onclick=()=>{
  $('pick_left').value='text'+key;$('pick_right').value=selected='cad'+key;draw()
 }
@@ -260,7 +277,7 @@ function draw(){
  $('transform').hidden=!errorMode
  $('cr').setAttribute('aria-pressed',!errorMode)
  $('ce').setAttribute('aria-pressed',errorMode)
- $('explain').textContent='九种方法共用 0 至 '+display(maximum)+' 的全局色标。'+(log?'最大误差较大，用 log(1 + 误差) 拉开小误差的色差，刻度单位为 mm。':'颜色按数值线性变化。')
+ $('explain').textContent='十种方法共用 0 至 '+display(maximum)+' 的全局色标。'+(log?'最大误差较大，用 log(1 + 误差) 拉开小误差的色差，刻度单位为 mm。':'颜色按数值线性变化。')
  const start=errorMode?[96,10,20]:[242,252,248], end=errorMode?[255,246,228]:[0,65,69]
  const rgb=c=>'rgb('+c.join(',')+')'
  document.querySelector('.ramp').style.background='linear-gradient(to right,'+rgb(start)+','+rgb(end)+')'
@@ -284,7 +301,7 @@ function draw(){
  })
  $('config').textContent=d+' m 拍摄距离 · '+b+' mm 相机间距'
  $('score').textContent='四视角均值 · '+(errorMode?'平均绝对误差 ':'达标率 ')+display(avg(rows,single))
- $('calib').textContent='焦距 '+r.fx+' px　·　参考点视差 '+b+' px　·　有效玻璃像素 '+r.arms[k].glass.n.toLocaleString()
+ $('calib').textContent='焦距 '+r.fx+' px　·　参考点视差 '+b+' px　·　有效器皿像素 '+r.arms[k].glass.n.toLocaleString()
  Array.from($('tabs').children).forEach((btn,i)=>btn.setAttribute('aria-pressed',keys[i]===k))
  $('angleHint').textContent=names[k]+' · 点击视角查看单对图像和测距详情'
  $('angles').innerHTML=rows.map(x=>'<button aria-pressed="'+(x===r)+'" data-angle="'+x.angle+'">'+deg(x.angle)+'<span>'+display(single(x))+'</span></button>').join('')
@@ -293,7 +310,7 @@ function draw(){
  $('eye').textContent='当前视角 '+deg(angle)+' · '+names[k]
  $('maskAngle').textContent=' · '+deg(angle)
  showTiming(rows,r,k)
- $('photos').innerHTML=fig(k+'-left','左目输入')+fig(k+'-right','右目输入')+fig(k+'-error','玻璃误差图')
+ $('photos').innerHTML=fig(k+'-left','左目输入')+fig(k+'-right','右目输入')+fig(k+'-error','器皿误差图')
  $('stats').innerHTML=keys.map(m=>{
   const a=r.arms[m],g=a.glass
   return '<tr class="'+(m===k?'active':'')+'"><td><button data-method="'+m+'">'+names[m]+'</button></td><td>'+pct(g.acc10)+'</td><td>'+pct(g.acc1)+'</td><td>'+f(g.minimum)+'</td><td>'+f(g.median)+'</td><td>'+f(g.maximum)+'</td><td>'+f(g.mae)+'</td><td>'+pct(g.bad3)+'</td><td>'+f(a.background.mae)+'</td></tr>'
