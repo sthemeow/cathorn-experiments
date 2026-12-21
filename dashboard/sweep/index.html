@@ -58,13 +58,25 @@ body>header>nav>a:hover{text-decoration:underline}
 body>header>nav>#switch{display:block;box-sizing:border-box;min-width:0;width:min(60%,335px);max-width:none;margin:0;height:36px;padding:0 8px;border:1px solid #c7d5df;border-radius:7px;background-color:white;color:#18344c;font:400 14px/1.4 system-ui,sans-serif;text-overflow:ellipsis}
 #frames55 .trio{grid-template-columns:repeat(3,minmax(0,1fr))}#transfer .mini button{padding:6px 0;font-size:12px}#transfer select,#fewshot select{max-width:100%}#transfer,#fewshot{scroll-margin-top:5px}#transfer .conclusion,#fewshot .conclusion{padding:12px;background:#e4f6ef;border-left:4px solid #037c66}#transfer .maps>div{min-width:0}#transfer img,#fewshot img{min-width:0}#transfer .scroll,#fewshot .scroll{max-width:100%}@media(max-width:560px){#frames55 .trio{gap:3px}#transfer .mini button{font-size:10px}}</style></head>
 <body><header><nav><a href="../?library">← 返回实验库</a><select id="switch" aria-label="切换实验"></select></nav></header>
-<main><h1>透明和不透明器皿，双目测距能有多准？</h1><p><a href="#near64">一米内</a>　<a href="#keypose">KeyPose 四组</a>　<a href="#light">快速定位</a>　<a href="#transfer">双目重绘一致性</a>　<a href="#fewshot">少样本与三维中心</a>　<a href="#material">不透明基线</a>　<a href="#overview">原十组对照</a></p><section id="material"><h2>原图直测 · 只换器皿材质</h2>
+<main><h1>透明和不透明器皿，双目测距能有多准？</h1><p><a href="#range67">八档近距</a>　<a href="#near64">一米内</a>　<a href="#keypose">KeyPose 四组</a>　<a href="#light">快速定位</a>　<a href="#transfer">双目重绘一致性</a>　<a href="#fewshot">少样本与三维中心</a>　<a href="#material">不透明基线</a>　<a href="#overview">原十组对照</a></p><section id="material"><h2>原图直测 · 只换器皿材质</h2>
 <p>在 LabUtopia 001 的同一布景里，用 Mitsuba 将三件透明玻璃器皿（折射率 1.5）换成无纹理、不透光的灰色漫反射表面（线性 RGB 反射率均为 0.5），重新计算光照和阴影。沿用相机、背景、几何和随机种子。每眼 640 × 384，96 采样/像素。7 个距离 × 6 种相机间距 × 4 个视角，逐对匹配原透明组。</p>
 <p>两组都只将校正后的左右 RGB 原图交给 FoundationStereo ViT-Small（11-33-40，FP16 混合精度，32 次迭代）。无文字提示、分割、图像改写、CAD 拟合或回退。左眼光轴深度（mm）= 焦距（px）× 相机间距（mm）÷ 预测视差（px）。透明组复用原始视差，不透明组重新推理。</p>
 <p>两组首个表面的深度和左右轮廓逐像素核对。仅评分时用渲染标签划分区域。保留左眼真值深度有效且投影在右图内的像素，不另剔除遮挡。先在每张图算比例和平均绝对误差，再对 168 张等权平均。全图含背景。<span id="clock53"></span></p>
 <p id="summary"></p><div class="scroll"><table><thead><tr><th>距离</th><th>透明 ≤10 mm</th><th>不透明 ≤10 mm</th><th>不透明 &lt;1 mm</th><th>不透明 MAE (mm)</th><th>不透明最佳间距</th><th>该间距 ≤10 mm</th></tr></thead><tbody id="distance53"></tbody></table></div><p class="note">每行汇总 6 种间距 × 4 个视角。末两列按四视角平均达标率选择本次最好的相机间距，仅供同批比较。点击距离查看该配置的输入和误差图。</p><h3>按器皿和背景分别评分</h3>
 <div class="scroll"><table><thead><tr><th>评分区域</th><th>透明 ≤10 mm</th><th>不透明 ≤10 mm</th><th>透明 &lt;1 mm</th><th>不透明 &lt;1 mm</th><th>透明 MAE (mm)</th><th>不透明 MAE (mm)</th></tr></thead><tbody id="region53"></tbody></table></div>
 <p class="note">MAE 为平均绝对误差。CSV 中三件器皿依次对应 conical_bottle02、graduated_cylinder_03 和 conical_bottle03。无纹理漫反射只代表一种不透明材质，真实表面纹理、反光和相机标定误差均会影响结果。每个距离都调整焦距以维持成像尺度。<a href="#overview">查看两组热图与原图 ↓</a>　<a href="depths.csv" download>逐对及逐件 CSV</a>　<a href="performance.csv" download>耗时 CSV</a></p></section>
+<section id="range67"><div class="row"><h2>固定镜头 · 0.25 到 1 米的八个机位距离</h2><a id="zip67" download="fixed67.zip">逐件数据与增量代码 ZIP</a></div>
+<details open><summary>透明原图如何得到中心和表面距离</summary>
+<p>新增 0.25 和 0.75 m，其他六档复用下方固定镜头实测。Mitsuba 每档四方向（−24°、−8°、8°、24°），每方向两只锥形瓶和一支量筒，640×384，96 spp，焦距 500 px，基线 80 mm。档位按双目中点到固定瞄准点计算，包含该机位所有器皿，不按实际距离筛选。25 cm 档实际中心距离为 224–381 mm，75 cm 档为 719–870 mm。</p>
+<p>SAM 3（sam3.pt）以 glass beaker 和 glass 找实例，分数 0.35、IoU 0.55 去重，按框中心高度、尺寸和水平视差配对。原图不填充。KeyPose 按左右框偏移裁 360×240 或 540×360，缩至 180×120 预测单中心。FoundationStereo ViT-Small 11-33-40 运行 32 次，用左框中心和掩码内视差中位数直接定位，或再用双眼框与视差岭回归校正。均沿用按视角留出的原训练折。深度 = 焦距 × 基线 ÷ 视差，再反投影。未用 CAD、帧间跟踪或回退。</p>
+<p>预测后才按真值中心投影匹配。新增两档用左右渲染实例编号核验配对身份。25 cm 有 6 个正确配对的框中心偏离投影超过 50 px，保留并计分。没有配对的计作未达标，误差中位数仅含有输出者。触边指该眼可见真值掩码碰到画面边界。表面单独取左眼真值玻璃像素，比较 FS 深度与第一交点的光轴深度，每图取平均绝对误差，再取四图中位数。</p>
+<details><summary>分阶段耗时 · 每对平均毫秒</summary><p>RTX 3090，SAM 和 FS 含首对推理，新增两档两者并行执行，有资源竞争。KP 按批量预热，25 cm 每对只推理两件。各列独立计时，不含加载、部分读盘与去重，不能相加作为整机延迟。</p><div class="scroll"><table><thead><tr><th>档位/m</th><th>渲染</th><th>SAM</th><th>配对</th><th>小裁剪</th><th>KP小</th><th>大裁剪</th><th>KP大</th><th>FS</th><th>取中位与校正</th></tr></thead><tbody><tr><td>0.25</td><td>2710.18</td><td>1336.32</td><td>0.49</td><td>4.46</td><td>8.72</td><td>4.44</td><td>7.96</td><td>1099.46</td><td>0.71</td></tr><tr><td>0.50</td><td>1932.37</td><td>633.41</td><td>0.50</td><td>6.36</td><td>7.61</td><td>6.33</td><td>7.07</td><td>808.13</td><td>0.66</td></tr><tr><td>0.60</td><td>1739.88</td><td>455.35</td><td>0.45</td><td>6.24</td><td>7.23</td><td>6.26</td><td>6.93</td><td>463.82</td><td>0.58</td></tr><tr><td>0.70</td><td>1575.95</td><td>450.15</td><td>0.48</td><td>6.52</td><td>7.49</td><td>6.40</td><td>7.12</td><td>466.25</td><td>0.55</td></tr><tr><td>0.75</td><td>1577.01</td><td>524.53</td><td>0.53</td><td>6.67</td><td>10.88</td><td>6.93</td><td>10.77</td><td>1025.67</td><td>0.69</td></tr><tr><td>0.80</td><td>1465.16</td><td>456.62</td><td>0.46</td><td>6.35</td><td>7.22</td><td>6.92</td><td>7.22</td><td>467.93</td><td>0.52</td></tr><tr><td>0.90</td><td>1385.19</td><td>453.37</td><td>0.46</td><td>6.50</td><td>7.32</td><td>6.36</td><td>7.04</td><td>469.06</td><td>0.60</td></tr><tr><td>1.00</td><td>1325.33</td><td>453.87</td><td>0.48</td><td>6.46</td><td>7.39</td><td>6.38</td><td>7.11</td><td>449.29</td><td>0.55</td></tr></tbody></table></div></details></details>
+<p class="conclusion">靠近到 0.25 m 时，12 件次中 11 次至少一眼触边，1 次右眼漏检，另 3 次未配对成功。只看三档都有输出的 8 件次，从 0.50 到 0.25 m，KP 小裁图中心误差中位数从 12.22 升到 41.92 mm，FS 校正从 27.40 升到 38.34 mm。表面测深误差同期下降。</p>
+<p>前四种方法比较三维中心误差中位数（mm）。末列单列表面深度误差（mm），不参与中心排名。</p><div class="scroll"><table><thead><tr><th>标称距离</th><th>输出</th><th>KP小</th><th>KP大</th><th>FS直接</th><th>FS校正</th><th>FS表面</th></tr></thead><tbody><tr><td>0.25 m</td><td>8/12</td><td>41.92</td><td>41.89</td><td>35.98</td><td>38.34</td><td>20.47</td></tr><tr><td>0.50 m</td><td>12/12</td><td>8.63</td><td>12.43</td><td>25.79</td><td>22.14</td><td>46.51</td></tr><tr><td>0.60 m</td><td>12/12</td><td>7.35</td><td>18.62</td><td>29.36</td><td>29.26</td><td>54.90</td></tr><tr><td>0.70 m</td><td>12/12</td><td>7.49</td><td>23.71</td><td>42.46</td><td>43.20</td><td>66.68</td></tr><tr><td>0.75 m</td><td>12/12</td><td>10.56</td><td>22.05</td><td>46.56</td><td>55.82</td><td>67.52</td></tr><tr><td>0.80 m</td><td>12/12</td><td>16.15</td><td>28.85</td><td>45.51</td><td>60.82</td><td>73.32</td></tr><tr><td>0.90 m</td><td>12/12</td><td>16.13</td><td>30.77</td><td>43.60</td><td>82.25</td><td>83.24</td></tr><tr><td>1.00 m</td><td>12/12</td><td>21.68</td><td>36.89</td><td>46.98</td><td>104.22</td><td>78.06</td></tr></tbody></table></div>
+<div class="row" style="flex-wrap:wrap"><label>机位 <select id="dist67"><option value="250">0.25 m</option><option value="500">0.50 m</option><option value="600">0.60 m</option><option value="700">0.70 m</option><option value="750">0.75 m</option><option value="800">0.80 m</option><option value="900">0.90 m</option><option value="1000">1.00 m</option></select></label><label>方向 <select id="ang67"><option value="-24">−24°</option><option value="-8">−8°</option><option value="8">8°</option><option value="24">24°</option></select></label><label>方法 <select id="method67"><option value="key">KP 小裁图</option><option value="wide">KP 大裁图</option><option value="raw">FS 直接</option><option value="fs">FS 校正</option></select></label></div>
+<p>左眼和右眼 · 绿圈为真值，粉色十字为预测。中心投影超出画面时仅在表中记录。</p>
+<style>#eyes67{display:grid;grid-template-columns:1fr 1fr;gap:10px}#eyes67 canvas{width:100%;min-width:0}@media(max-width:720px){#eyes67{grid-template-columns:1fr}}</style><div id="eyes67"></div><div id="obj67" class="scroll"></div>
+<p>下载包按 d（标称毫米）、angle、name 和 method 检索。dist 是双目中点到真值中心的直线距离。audit.csv 含新增的 24 件次及未配对记录，allfixed.csv 覆盖八档。历史六档未逐眼标记触边。</p></section>
 <section id="near64"><h2>一米内，越靠近越准吗？</h2>
 <p><b>先按真实距离筛选。</b> 用双目中点到容器包围盒中心的欧氏距离，严格小于 1,000 mm 才入选。按件次统计三维中心误差中位数（mm）。另算预测距离与真实距离之差的绝对值。三个容器在不同方向重复出现。</p>
 <details open><summary>两套实验怎样拍摄、预测和计分</summary>
@@ -619,6 +631,35 @@ async function show(r){
 }
 $('metric63').onchange=paint;paint()
 if(location.hash==='#keypose')requestAnimationFrame(()=>$('keypose').scrollIntoView())
+}
+
+{
+const {groups,archive}=DATA[0].extension67
+$('zip67').href=URL.createObjectURL(new Blob([Uint8Array.from(atob(archive),c=>c.charCodeAt(0))],{type:'application/zip'}))
+let ver=0
+async function draw67(){
+const seq=++ver,{pics,a,gt}=groups[$('dist67').value][$('ang67').value],m=$('method67').value
+const rows=Object.entries(gt).sort().map(([n,g])=>[n,g,a.find(r=>r.name===n&&r.method===m)])
+const views=await Promise.all(pics.map(async(src,j)=>{
+ const im=new Image();im.src='data:image/jpeg;base64,'+src;await im.decode()
+ const c=document.createElement('canvas');c.width=640;c.height=384;const ctx=c.getContext('2d');ctx.drawImage(im,0,0)
+ for(const [n,g,r] of rows)for(const t of ['t','']){
+ const o=t?g:r;if(!o)continue
+ const u=319.5+(o[t+'x']-80*j)*500/o[t+'z'],v=191.5+o[t+'y']*500/o[t+'z']
+ ctx.beginPath();ctx.strokeStyle=t?'#24ff82':'#ff1087';ctx.lineWidth=3
+ if(t)ctx.arc(u,v,8,0,2*Math.PI);else{ctx.moveTo(u-7,v);ctx.lineTo(u+7,v);ctx.moveTo(u,v-7);ctx.lineTo(u,v+7)}
+ ctx.stroke()
+ }
+ return c
+}))
+if(seq!==ver)return
+$('eyes67').replaceChildren(...views)
+const fmt=x=>Number(x).toFixed(2)
+$('obj67').innerHTML='<table><thead><tr><th>器皿</th><th>真值距离 mm</th><th>触边</th><th>中心误差 mm</th><th>距离绝对误差 mm</th></tr></thead><tbody>'+rows.map(([n,g,r])=>'<tr><td>'+(n.startsWith('grad')?'量筒':'锥形瓶 '+n.slice(-2))+'</td><td>'+fmt(g.dist)+'</td><td>'+(!g.left?'未标注':g.left==='edge'?(g.right==='edge'?'双眼':'左眼'):g.right==='edge'?'右眼':'无')+'</td><td>'+(r?fmt(r.error):g.detR==='0'?'右眼漏检':'未配对')+'</td><td>'+(r?fmt(r.range_error):'—')+'</td></tr>').join('')+'</tbody></table>'
+$('obj67').dataset.loaded=[$('dist67').value,$('ang67').value,m].join('/')
+}
+for(const k of ['dist67','ang67','method67'])$(k).onchange=draw67
+draw67().then(()=>{if(location.hash==='#range67')$('range67').scrollIntoView()})
 }
 
 </script></body></html>
