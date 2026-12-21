@@ -58,13 +58,36 @@ body>header>nav>a:hover{text-decoration:underline}
 body>header>nav>#switch{display:block;box-sizing:border-box;min-width:0;width:min(60%,335px);max-width:none;margin:0;height:36px;padding:0 8px;border:1px solid #c7d5df;border-radius:7px;background-color:white;color:#18344c;font:400 14px/1.4 system-ui,sans-serif;text-overflow:ellipsis}
 #frames55 .trio{grid-template-columns:repeat(3,minmax(0,1fr))}#transfer .mini button{padding:6px 0;font-size:12px}#transfer select,#fewshot select{max-width:100%}#transfer,#fewshot{scroll-margin-top:5px}#transfer .conclusion,#fewshot .conclusion{padding:12px;background:#e4f6ef;border-left:4px solid #037c66}#transfer .maps>div{min-width:0}#transfer img,#fewshot img{min-width:0}#transfer .scroll,#fewshot .scroll{max-width:100%}@media(max-width:560px){#frames55 .trio{gap:3px}#transfer .mini button{font-size:10px}}</style></head>
 <body><header><nav><a href="../?library">← 返回实验库</a><select id="switch" aria-label="切换实验"></select></nav></header>
-<main><h1>透明和不透明器皿，双目测距能有多准？</h1><p><a href="#light">快速定位</a>　<a href="#transfer">双目重绘一致性</a>　<a href="#fewshot">少样本与三维中心</a>　<a href="#material">不透明基线</a>　<a href="#overview">原十组对照</a></p><section id="material"><h2>原图直测 · 只换器皿材质</h2>
+<main><h1>透明和不透明器皿，双目测距能有多准？</h1><p><a href="#keypose">KeyPose 四组</a>　<a href="#light">快速定位</a>　<a href="#transfer">双目重绘一致性</a>　<a href="#fewshot">少样本与三维中心</a>　<a href="#material">不透明基线</a>　<a href="#overview">原十组对照</a></p><section id="material"><h2>原图直测 · 只换器皿材质</h2>
 <p>在 LabUtopia 001 的同一布景里，用 Mitsuba 将三件透明玻璃器皿（折射率 1.5）换成无纹理、不透光的灰色漫反射表面（线性 RGB 反射率均为 0.5），重新计算光照和阴影。沿用相机、背景、几何和随机种子。每眼 640 × 384，96 采样/像素。7 个距离 × 6 种相机间距 × 4 个视角，逐对匹配原透明组。</p>
 <p>两组都只将校正后的左右 RGB 原图交给 FoundationStereo ViT-Small（11-33-40，FP16 混合精度，32 次迭代）。无文字提示、分割、图像改写、CAD 拟合或回退。左眼光轴深度（mm）= 焦距（px）× 相机间距（mm）÷ 预测视差（px）。透明组复用原始视差，不透明组重新推理。</p>
 <p>两组首个表面的深度和左右轮廓逐像素核对。仅评分时用渲染标签划分区域。保留左眼真值深度有效且投影在右图内的像素，不另剔除遮挡。先在每张图算比例和平均绝对误差，再对 168 张等权平均。全图含背景。<span id="clock53"></span></p>
 <p id="summary"></p><div class="scroll"><table><thead><tr><th>距离</th><th>透明 ≤10 mm</th><th>不透明 ≤10 mm</th><th>不透明 &lt;1 mm</th><th>不透明 MAE (mm)</th><th>不透明最佳间距</th><th>该间距 ≤10 mm</th></tr></thead><tbody id="distance53"></tbody></table></div><p class="note">每行汇总 6 种间距 × 4 个视角。末两列按四视角平均达标率选择本次最好的相机间距，仅供同批比较。点击距离查看该配置的输入和误差图。</p><h3>按器皿和背景分别评分</h3>
 <div class="scroll"><table><thead><tr><th>评分区域</th><th>透明 ≤10 mm</th><th>不透明 ≤10 mm</th><th>透明 &lt;1 mm</th><th>不透明 &lt;1 mm</th><th>透明 MAE (mm)</th><th>不透明 MAE (mm)</th></tr></thead><tbody id="region53"></tbody></table></div>
 <p class="note">MAE 为平均绝对误差。CSV 中三件器皿依次对应 conical_bottle02、graduated_cylinder_03 和 conical_bottle03。无纹理漫反射只代表一种不透明材质，真实表面纹理、反光和相机标定误差均会影响结果。每个距离都调整焦距以维持成像尺度。<a href="#overview">查看两组热图与原图 ↓</a>　<a href="depths.csv" download>逐对及逐件 CSV</a>　<a href="performance.csv" download>耗时 CSV</a></p></section>
+<section id="keypose">
+<h2>KeyPose 和 FoundationStereo · 同一批容器的三维中心</h2>
+<p>沿用 CV-004 的 168 对 640×384 双目图，每对 2 个锥形瓶和 1 个量筒，共 504 件。每件评分点都是局部包围盒中心。使用透明原图、填灰、SeeClear 和不透明漫反射重渲染四种输入。下方的表面深度实验另有评分口径。</p>
+<details open><summary>先固定目标，再换材质</summary>
+<p>同一对的四组都用透明原图上的 SAM 3（sam3.pt）预测实例。glass beaker 和 glass 两个提示，分数 0.35，掩码交并比 0.55 去重。按框高低、大小和水平视差一对一配对。填灰和 SeeClear 沿用原实验较宽松的分数 0.15 掩码并集，分别填 127 或左右眼独立生成（快速模式、10 步、种子 42）。不透明组在原场景换材质重渲染，仍借用透明图的框。因此测的是固定找框后的输入变化，未测不透明图独立找框。四组都不向模型提供真值框。</p>
+<p><b>KeyPose 重训。</b> 官方模型下载地址返回 403。使用 <a href="https://github.com/google-research/google-research/tree/master/keypose">Google 官方 nets.py</a> 双眼早期融合、48 通道空洞卷积、回归分支，改成一个中心点。从头训练，批归一化动量 0.95，Adam，批量 12，每折 600 步。损失为中心在左图的横纵坐标和视差的平滑绝对误差，未使用原版多视角投影损失。以左框为中心、右框水平对齐，裁 360×240 或 540×360，均按整数坐标采样至 180×120，越界补黑。还原左右裁剪偏移后，以焦距 × 基线 ÷ 视差求深度，再反投影到左眼坐标。按左右预测框核查，小裁图每组 168 件量筒被截断，大裁图截断 0 件。大裁图保留完整高度，也带入更多邻近物体。</p>
+<p><b>FoundationStereo（FS）。</b> 复用 ViT-Small 11-33-40、32 次迭代的四组原始视差。直接组取左实例内视差中位数和框中心。校正组将中位视差、相对框视差的差值及双眼框位置、宽高、裁剪偏移输入岭回归（标准化，λ=1），预测与 KeyPose 相同的三个量。仅框组使用同样的回归，移除 FS 的两个特征。另列历史 CAD 方案，七款模型按双眼轮廓外移 1.5 px 拟合，FS 深度作软约束，前三再精修，低分拒绝。仅该方案使用准确 CAD。</p>
+<p><b>训练与计分。</b> 按 −24°、−8°、8°、24° 四折，每折将同一角度下所有距离、间距和材质一起留出。两种裁图各自训练，每折四种材质混合共 1,512 个训练样本，504 个测试样本。回归校正同样分折。测试真值只配对评分。三维误差为预测与真值的欧氏距离，按件等权；不输出算不达标。各折重复使用相同三件器皿和布局，焦距随距离改变。这是同款换角度测试，无法推断新瓶型、10 cm 近距或机械臂停车精度。</p>
+<p><b>耗时。</b> RTX 3090，秒/双目对，三件一次组批。找框列取旧 SAM 3 提示耗时，处理含并集及填灰或生成，推理为网络用时，其他包括裁剪或中位数、校正及 CAD 拟合。合计按各阶段均值相加，推理只输入图像，框的左右偏移在还原视差时使用，不含重渲染、训练、加载、部分公共框提取与配对、传输及机械臂动作。FS 沿用历史计时，运行负载和软件栈不同。纯推理取预热后的结果。</p>
+</details>
+<p class="conclusion" id="reason63"><strong>本轮看三维中心中位误差，四种输入都是 FS 加校正优于两种 KeyPose。</strong> FS 加校正从透明图的 16.72 mm 降到不透明图的 13.51 mm。KeyPose 小裁图四组为 17.22–17.78 mm。扩大裁图后四组中位数都未改善，部分长尾误差缩小。小裁图 SeeClear 只让 243/504 件误差下降，处理另耗约 2.08 秒/对。透明图 KeyPose 三件推理约 9 ms，计入找框与裁剪约 0.88 秒/对。若有准确 CAD，旧基线在透明图中位误差 2.23 mm，127/504 件小于 1 mm。本次使用同一组预测框、单次训练种子和简化损失，结论只适用于这套流程。
+</p>
+<p><a id="dl63" download="centers63.csv">逐件中心 CSV</a>　<a id="ds63" download="summary63.csv">汇总与计时 CSV</a>　<a id="dm63" download="inputs63.csv">自动框、裁剪与视差 CSV</a></p>
+<div class="scroll" id="scores63"></div>
+<p>误差单位 mm，阈值列按 504 件计数。仅框组不读取处理后图像，重复列示便于配对。右侧可横向滚动查看时间。CSV 中 core 包括模型与附加计算，total 再加找框及图像处理。逐件 CSV 中同一对的时间重复三次。</p>
+<h3>逐格对比</h3>
+<label>评分 <select id="metric63"><option value="pass10">≤10 mm 比例</option><option value="pass1">小于 1 mm 比例</option><option value="error">平均三维误差 mm</option></select></label>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px" id="maps63"></div>
+<p id="scale63"></p><details open><summary>同图同件配对 · 左右组按上方两个选择器的顺序</summary><div id="paired63" class="scroll"></div></details><div id="angles63"></div><p id="label63"></p>
+<div id="pics63" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:12px"></div>
+<p>每组从上到下为左图、右图、左眼分割合并叠图。绿色圆圈表示真值中心，粉色十字为预测中心。投影接近时深度仍可能偏差很大。实例叠图中青色为预测，红色为多分，橙色为漏分。</p>
+<div class="scroll" id="items63"></div></section>
+
 <section id="light">
 <h2>快速定位 · 一次分割能省多少时间？</h2>
 <p>将 640 × 384 的透明双目原图上下拼成一张，隔开 32 行灰色像素。SAM 3（sam3.pt，BF16）用 glass 提示一次，拆回两眼，按置信度 0.35、面积大于 64 像素且小于单眼 70%、掩码交并比 0.55 去重。按框的高度位置与大小做左右一对一匹配，视差须大于 1 像素。掩码只用于几何计算，保留原图。快速路线全程不用深度网络、台面标记或已知物件数量。</p>
@@ -515,6 +538,77 @@ async function show58(id){
 }
 $('set58').onchange=init58;init58()
 if(location.hash==='#light')requestAnimationFrame(()=>$('light').scrollIntoView())
+}
+
+{
+const [pts,stats]=await Promise.all(DATA[0].kp63.map(async(s,i)=>{
+ const z=new Blob([Uint8Array.from(atob(s),x=>x.charCodeAt(0))])
+ const csv=await new Response(z.stream().pipeThrough(new DecompressionStream('gzip'))).text()
+ $(['dl63','ds63','dm63'][i]).href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}))
+ const [h,...lines]=csv.trim().split(/\r?\n/),fields=h.split(',')
+ return lines.map(l=>Object.fromEntries(l.split(',').map((v,j)=>[fields[j],isFinite(+v)?+v:v])))
+}))
+const method={key:'KeyPose 小裁图',wide:'KeyPose 大裁图',fs:'FS + 中心校正',box:'仅框校正',raw:'FS 直接取中位',cad:'FS + 已知 CAD'},arm={base:'透明',textgray:'填灰',textsee:'SeeClear',opaque:'不透明'}
+const key=r=>r.method+r.arm,title=r=>method[r.method]+' · '+arm[r.arm]
+const table=(id,h,a)=>$(id).innerHTML='<table><thead><tr>'+h.split('|').map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+a.map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+const list=Object.keys(method).flatMap(m=>stats.filter(r=>r.method===m))
+table('scores63','方法|输入|中位|平均|P95|最小|最大|<1|≤10|找框|处理|推理|其他|合计',list.map(r=>[method[r.method],arm[r.arm],...[r.median,r.mean,r.p95,r.minimum,r.maximum].map(f),r.pass1,r.pass10,...[r.seg,r.edit,r.infer,r.core-r.infer,r.total].map(x=>x.toFixed(4))]))
+const buckets={}
+for(const r of pts)(buckets[key(r)]??={})[r.id]??=[]
+for(const r of pts)buckets[key(r)][r.id].push(r)
+let idx=0,ang=0,ver=0
+const pick=[0,1].map(j=>{
+ $('maps63').insertAdjacentHTML('beforeend','<div style="min-width:0"><select style="max-width:100%" aria-label="中心定位 '+j+'" id="pick63'+j+'"></select><div class="mini" id="grid63'+j+'"></div></div>')
+ const s=$('pick63'+j);s.innerHTML=list.map(r=>'<option value="'+key(r)+'">'+title(r)+'</option>').join('');s.value=j?'fsbase':'keybase';s.onchange=paint;return s
+})
+function paint(){
+ const flat=pick.map(s=>Object.values(buckets[s.value]).flat())
+ const right=new Map(flat[1].map(r=>[r.id+r.name,r]))
+ const med=a=>{const b=a.map(x=>x.error).sort((x,y)=>x-y);return f((b[b.length/2-1]+b[b.length/2])/2)}
+ const parts=[['全部',flat[0]],...[...new Set(flat[0].map(x=>x.name))].map(n=>[n,flat[0].filter(x=>x.name===n)]),...D.map(d=>[d+' m',flat[0].filter(x=>x.d===d)])]
+ table('paired63','条件|件数|左组中位 mm|右组中位 mm|左组更准|持平|右组更准|左组 <1|右组 <1',parts.map(([n,a])=>{
+  const b=a.map(x=>right.get(x.id+x.name)),win=a.filter((x,i)=>x.error<b[i].error).length,tie=a.filter((x,i)=>x.error===b[i].error).length
+  return [n,a.length,med(a),med(b),win,tie,a.length-win-tie,a.filter(x=>x.pass1).length,b.filter(x=>x.pass1).length]
+ }))
+ const h=$('metric63').value,err=h==='error'
+ const scores=Object.fromEntries(list.map(r=>[key(r),groups.map(g=>avg(g.rows.flatMap(t=>buckets[key(r)][t.id]),x=>x[h])*(err?1:100))]))
+ const max=Math.max(...Object.values(scores).flat())
+ $('scale63').textContent='纵轴距离 m，横轴间距 mm。每格含四视角 12 件。全方法共用 0–'+f(max)+(err?' mm':'%')+'，越深越好。点格子切换图像。'
+ pick.forEach((s,j)=>{
+ const grid=$('grid63'+j);grid.innerHTML='<b>m</b>'+B.map(b=>'<span>'+b+'</span>').join('')
+ scores[s.value].forEach((v,i)=>{
+ if(i%6===0)grid.insertAdjacentHTML('beforeend','<b>'+groups[i].d+'</b>')
+ const btn=document.createElement('button'),w=err?1-v/max:v/max;btn.textContent=v.toFixed(v>=100?0:1);btn.style.background='hsl(177 52% '+(95-72*w)+'%)';btn.style.color=w>.58?'white':'#153733';btn.setAttribute('aria-pressed',i===idx);btn.onclick=()=>{idx=i;paint()};grid.append(btn)
+ })
+ })
+ $('angles63').innerHTML=''
+ groups[idx].rows.forEach((r,i)=>{const b=document.createElement('button');b.textContent=r.angle+'°';b.disabled=i===ang;b.onclick=()=>{ang=i;paint()};$('angles63').append(b)})
+ show(groups[idx].rows[ang])
+}
+async function show(r){
+ const token=++ver,rows=pick.map(s=>buckets[s.value][r.id])
+ $('label63').textContent=r.id+' · '+r.d+' m · '+r.b+' mm · '+r.angle+'°'
+ table('items63','路线|器皿|三维误差|X 差|Y 差|Z 差|合计 s/对',rows.flat().map(x=>[title(x),x.name,...[x.error,x.x-x.tx,x.y-x.ty,x.z-x.tz].map(f),x.total.toFixed(4)]))
+ $('pics63').textContent='加载中…'
+ const panels=await Promise.all(rows.map(async a=>{
+ const div=document.createElement('div');div.textContent=title(a[0])
+ const canvas=document.createElement('canvas');canvas.width=640;canvas.height=1152;canvas.style='display:block;width:100%';div.append(canvas);const ctx=canvas.getContext('2d')
+ await Promise.all([a[0].arm+'-left.png',a[0].arm+'-right.png',r.id+'old'].map(async(file,j)=>{
+ const im=new Image();im.src=await picture(r.id,file);await im.decode()
+ ctx.drawImage(im,0,0,im.width,im.height/(j===2?2:1),0,384*j,640,384)
+ if(j<2)for(const x of a)for(const t of ['t','']){
+ const u=319.5+(x[t+'x']-j*x.b)*x.d*1000/x[t+'z'],v=191.5+x[t+'y']*x.d*1000/x[t+'z']+384*j
+ ctx.beginPath();ctx.strokeStyle=t?'#24ff82':'#ff1087';ctx.lineWidth=2
+ if(t)ctx.arc(u,v,7,0,2*Math.PI);else{ctx.moveTo(u-6,v);ctx.lineTo(u+6,v);ctx.moveTo(u,v-6);ctx.lineTo(u,v+6)}
+ ctx.stroke()
+ }
+ }))
+ return div
+ }))
+ if(ver===token)$('pics63').replaceChildren(...panels)
+}
+$('metric63').onchange=paint;paint()
+if(location.hash==='#keypose')requestAnimationFrame(()=>$('keypose').scrollIntoView())
 }
 
 </script></body></html>
