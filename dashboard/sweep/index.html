@@ -58,13 +58,34 @@ body>header>nav>a:hover{text-decoration:underline}
 body>header>nav>#switch{display:block;box-sizing:border-box;min-width:0;width:min(60%,335px);max-width:none;margin:0;height:36px;padding:0 8px;border:1px solid #c7d5df;border-radius:7px;background-color:white;color:#18344c;font:400 14px/1.4 system-ui,sans-serif;text-overflow:ellipsis}
 #frames55 .trio{grid-template-columns:repeat(3,minmax(0,1fr))}#transfer .mini button{padding:6px 0;font-size:12px}#transfer select,#fewshot select{max-width:100%}#transfer,#fewshot{scroll-margin-top:5px}#transfer .conclusion,#fewshot .conclusion{padding:12px;background:#e4f6ef;border-left:4px solid #037c66}#transfer .maps>div{min-width:0}#transfer img,#fewshot img{min-width:0}#transfer .scroll,#fewshot .scroll{max-width:100%}@media(max-width:560px){#frames55 .trio{gap:3px}#transfer .mini button{font-size:10px}}</style></head>
 <body><header><nav><a href="../?library">← 返回实验库</a><select id="switch" aria-label="切换实验"></select></nav></header>
-<main><h1>透明和不透明器皿，双目测距能有多准？</h1><p><a href="#transfer">双目重绘一致性</a>　<a href="#fewshot">少样本与三维中心</a>　<a href="#material">不透明基线</a>　<a href="#overview">原十组对照</a></p><section id="material"><h2>原图直测 · 只换器皿材质</h2>
+<main><h1>透明和不透明器皿，双目测距能有多准？</h1><p><a href="#light">快速定位</a>　<a href="#transfer">双目重绘一致性</a>　<a href="#fewshot">少样本与三维中心</a>　<a href="#material">不透明基线</a>　<a href="#overview">原十组对照</a></p><section id="material"><h2>原图直测 · 只换器皿材质</h2>
 <p>在 LabUtopia 001 的同一布景里，用 Mitsuba 将三件透明玻璃器皿（折射率 1.5）换成无纹理、不透光的灰色漫反射表面（线性 RGB 反射率均为 0.5），重新计算光照和阴影。沿用相机、背景、几何和随机种子。每眼 640 × 384，96 采样/像素。7 个距离 × 6 种相机间距 × 4 个视角，逐对匹配原透明组。</p>
 <p>两组都只将校正后的左右 RGB 原图交给 FoundationStereo ViT-Small（11-33-40，FP16 混合精度，32 次迭代）。无文字提示、分割、图像改写、CAD 拟合或回退。左眼光轴深度（mm）= 焦距（px）× 相机间距（mm）÷ 预测视差（px）。透明组复用原始视差，不透明组重新推理。</p>
 <p>两组首个表面的深度和左右轮廓逐像素核对。仅评分时用渲染标签划分区域。保留左眼真值深度有效且投影在右图内的像素，不另剔除遮挡。先在每张图算比例和平均绝对误差，再对 168 张等权平均。全图含背景。<span id="clock53"></span></p>
 <p id="summary"></p><div class="scroll"><table><thead><tr><th>距离</th><th>透明 ≤10 mm</th><th>不透明 ≤10 mm</th><th>不透明 &lt;1 mm</th><th>不透明 MAE (mm)</th><th>不透明最佳间距</th><th>该间距 ≤10 mm</th></tr></thead><tbody id="distance53"></tbody></table></div><p class="note">每行汇总 6 种间距 × 4 个视角。末两列按四视角平均达标率选择本次最好的相机间距，仅供同批比较。点击距离查看该配置的输入和误差图。</p><h3>按器皿和背景分别评分</h3>
 <div class="scroll"><table><thead><tr><th>评分区域</th><th>透明 ≤10 mm</th><th>不透明 ≤10 mm</th><th>透明 &lt;1 mm</th><th>不透明 &lt;1 mm</th><th>透明 MAE (mm)</th><th>不透明 MAE (mm)</th></tr></thead><tbody id="region53"></tbody></table></div>
 <p class="note">MAE 为平均绝对误差。CSV 中三件器皿依次对应 conical_bottle02、graduated_cylinder_03 和 conical_bottle03。无纹理漫反射只代表一种不透明材质，真实表面纹理、反光和相机标定误差均会影响结果。每个距离都调整焦距以维持成像尺度。<a href="#overview">查看两组热图与原图 ↓</a>　<a href="depths.csv" download>逐对及逐件 CSV</a>　<a href="performance.csv" download>耗时 CSV</a></p></section>
+<section id="light">
+<h2>快速定位 · 一次分割能省多少时间？</h2>
+<p>将 640 × 384 的透明双目原图上下拼成一张，隔开 32 行灰色像素。SAM 3（sam3.pt，BF16）用 glass 提示一次，拆回两眼，按置信度 0.35、面积大于 64 像素且小于单眼 70%、掩码交并比 0.55 去重。按框的高度位置与大小做左右一对一匹配，视差须大于 1 像素。掩码只用于几何计算，保留原图。快速路线全程不用深度网络、台面标记或已知物件数量。</p>
+<details open><summary>几何计算、基线与计时口径</summary>
+<p>无模型组用框中心，或取 61 个相对高度的横向轮廓中点，按中位视差计算深度（焦距 × 双目间距 ÷ 视差），再反投影为左相机坐标。只输出中心估计，不给型号。</p>
+<p>有模型组用三角测量估算宽高，按尺寸和长宽比从 7 个 CAD 筛出两个，或保留全部。双眼各取 32 个方向的轮廓最远点，按标注的像素量外移，迭代至多 9 次求位姿。精修组再对最优一个模型渲染双眼轮廓，沿预测掩码的有符号距离梯度调整位姿至多 6 次。精修 0 和 0.5 同时改变初筛投影偏移与精修残差偏移，不能单独归因于其中一步。配对失败或视差不足不给坐标，计为未达标。</p>
+<p>分眼组每眼单独提示 glass。双词组每眼用 glass beaker 和 glass，复用旧掩码。原基线另从透明原图用 FoundationStereo ViT-Small 11-33-40（32 次）求深度作软约束，7 个模型按双眼轮廓拟合（外移 1.5 px），前三个再精修，低分拒绝，不用深度点替代中心。计时为 RTX 3090 分割、原图双目和 CPU 配对拟合的实测阶段均值之和，按对等权。拼图与分眼含读图，旧组沿用历史计时，缓存与并行负载不同。未计模型加载、仿真、真值评分、机械臂移动。</p></details>
+<p>原 168 对含固定三件，96 采样。另用 Mitsuba 随机生成 24 对，每对从同一库无重复取 1–4 件，64 采样，距离抽自 0.65–2.8 m，间距 55、105 或 155 mm，焦距随距离调整。单眼分别按实例交并比 ≥0.5 一对一匹配真值。以左眼对应物的 CAD 包围盒中心为评分点，按件统计三维欧氏误差，真值仅评分。未额外要求型号正确才计距离达标。</p>
+<p class="conclusion"><strong>建议先拼图，再精修一个模型。</strong> 原场景平均每对 2.129 → 0.326 秒，中心中位误差 2.23 → 2.01 mm，低于 1 mm 从 127 增至 140 件。随机布局中位数也下降，但低于 1 mm 从 14 降至 12 件。去掉 CAD 的中轴法更快，两批均无一件低于 1 mm。仅适合粗定位。</p>
+<p>已观察两批结果后追加偏移与精修试验，均属开发对照。需准确标定、平行校正、轮廓可分，精修还需尺寸准确、器皿直立且朝向接近初始值。重复型号、真实折射与严重遮挡未充分验证。型号命中仅限已知库，中心误差不等于杯口、抓取点或工具末端误差。</p>
+<p><a id="loc58" download="centers58.csv">逐件定位 CSV</a>　<a id="det58" download="instances58.csv">逐眼分割 CSV</a></p>
+<label>数据集 <select id="set58"><option value="s">原场景 · 504 件</option><option value="u">随机布局 · 60 件</option></select></label>
+<div class="scroll" id="detect58"></div><div class="scroll" id="scores58"></div>
+<p class="note">时间单位为秒，距离误差单位为 mm。型号、配对与阈值列为件数。CSV 的时间按同一图对重复，汇总只取一次。每个偏移量均以像素计。</p>
+<h3>配对查看</h3>
+<div id="maps58" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px"></div>
+<p id="legend58"></p><div id="views58"></div><p id="label58"></p>
+<div id="pics58" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr));gap:10px"></div>
+<p class="note">上为左眼，下为右眼。青色为预测区域与轮廓，红色为多分，橙色为漏分。颜色只表示掩码差异。</p>
+<div class="scroll" id="items58"></div></section>
+
 <section id="transfer">
 <h2>左右眼重绘一致，距离就更准吗？</h2>
 <p>CV-004 原 168 对透明图，保持相机和评分区域不变。SAM 3 用 glass beaker 和 glass 两次提示，取分数超过 0.15 的候选并集。固定两眼预测掩码。基线一将掩码内填灰 127，再用 FoundationStereo ViT-Small 11-33-40（32 次迭代）得到初始视差。基线二由 SeeClear（快速模式、10 步、种子 42）各自生成左右图后测距。</p>
@@ -431,6 +452,69 @@ async function paint(){
 }
 paint()
 if(['#transfer','#fewshot'].includes(location.hash))requestAnimationFrame(()=>$(location.hash.slice(1)).scrollIntoView())
+}
+
+{
+const [loc,det]=await Promise.all(DATA[0].study58.map(async(s,i)=>{
+ const b=new Blob([Uint8Array.from(atob(s),x=>x.charCodeAt(0))])
+ const csv=await new Response(b.stream().pipeThrough(new DecompressionStream('gzip'))).text()
+ $(i?'det58':'loc58').href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}))
+ const [header,...lines]=csv.trim().split(/\r?\n/),h=header.split(',')
+ return lines.map(l=>Object.fromEntries(l.split(',').map((x,j)=>[h[j],x!==''&&isFinite(+x)?+x:x])))
+}))
+const mode={old:'双词',tile:'拼图',solo:'分眼'},alg={baseline:'原基线',axis:'中轴',box:'框中心',edge0:'精修 0',edge:'精修 0.5',raw2:'两款 0.5',quarter:'两款 0.75',mid:'两款 1',top2:'两款 1.5',full:'七款 1.5'}
+const title=r=>mode[r.mode]+' · '+alg[r.method],key=r=>r.mode+r.method
+const table=(id,h,a)=>$(id).innerHTML='<table><thead><tr>'+h.split('|').map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+a.map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+const sum=(a,k)=>a.reduce((s,r)=>s+r[k],0),mean=(a,k,n=2)=>(sum(a,k)/a.length).toFixed(n)
+let arms,sel,idx=0,view=0,version=0,stress
+const maps=[0,1].map(j=>{
+ $('maps58').insertAdjacentHTML('beforeend','<div style="min-width:0"><select style="max-width:100%" aria-label="定位组 '+j+'" id="pick58'+j+'"></select><div class="mini" id="map58'+j+'"></div></div>')
+ const el=$('pick58'+j);el.onchange=paint58;return el
+})
+function init58(){
+ const set=$('set58').value;stress=set==='u';idx=view=0;arms={}
+ for(const r of loc)if(r.id[0]===set)(arms[key(r)]??=[]).push(r)
+ table('detect58','分割|匹配实例|候选|真值|并集 IoU|分割秒/对',Object.keys(mode).map(k=>{
+  const a=det.filter(x=>x.id[0]===set&&x.mode===k)
+  return [mode[k],sum(a,'matched'),sum(a,'proposals'),sum(a,'objects'),mean(a,'iou')+'%',mean(a,'segment',3)]
+ }))
+ const list=['oldbaseline','tileedge0','tileaxis',...Object.keys(arms).filter(k=>!['oldbaseline','tileedge0','tileaxis'].includes(k))]
+ table('scores58','路线|型号|配对|<1|≤10|最小|中位|均值|P95|最大|分割|双目|拟合|合计',list.map(k=>{
+ const a=arms[k],pairs=[...new Map(a.map(r=>[r.id,r])).values()],e=a.map(r=>r.error).sort((x,y)=>x-y)
+ const quant=p=>{const t=p*(e.length-1),i=Math.floor(t);return f(e[i]+(t-i)*(e[Math.ceil(t)]-e[i]))}
+ return [title(a[0]),a[0].guess?sum(a,'correct'):'—',sum(a,'paired'),sum(a,'pass1'),sum(a,'pass10'),quant(0),quant(.5),mean(a,'error'),quant(.95),quant(1),...['segment','fs','fit','total'].map(h=>mean(pairs,h,3))]
+ }))
+ maps.forEach((el,i)=>{el.innerHTML=list.map(k=>'<option value="'+k+'">'+title(arms[k][0])+'</option>').join('');el.selectedIndex=i})
+ paint58()
+}
+function paint58(){
+ sel=maps.map(el=>arms[el.value])
+ const values=Object.values(arms).map(a=>groups.map(g=>stress?0:avg(a.filter(r=>r.d===g.d&&r.b===g.b),r=>r.error)))
+ const max=Math.max(...values.flat())
+ $('legend58').textContent=stress?'选择随机双目对查看两条路线。':'纵轴距离 m，横轴间距 mm。每格为四视角共 12 件平均误差，所有路线共用 0–'+f(max)+' mm，越深越准。点击换场景。'
+ maps.forEach((el,j)=>{
+ const grid=$('map58'+j);grid.innerHTML='';if(stress)return
+ grid.innerHTML='<b>m</b>'+B.map(b=>'<span>'+b+'</span>').join('')
+ values[Object.keys(arms).indexOf(el.value)].forEach((v,i)=>{
+ if(i%6===0)grid.insertAdjacentHTML('beforeend','<b>'+groups[i].d+'</b>')
+ const btn=document.createElement('button');btn.textContent=v.toFixed(1);btn.style.background='hsl(175 50% '+(23+72*v/max)+'%)';btn.style.color=v/max<.42?'white':'#153733';btn.setAttribute('aria-pressed',i===idx);btn.onclick=()=>{idx=i;paint58()};grid.append(btn)
+ })
+ })
+ $('views58').innerHTML=''
+ const ids=stress?[...new Set(sel[0].map(r=>r.id))]:groups[idx].rows.map(r=>r.id)
+ ids.forEach((id,i)=>{const b=document.createElement('button');b.textContent=stress?id:groups[idx].rows[i].angle+'°';b.disabled=i===view;b.onclick=()=>{view=i;paint58()};$('views58').append(b)})
+ show58(ids[view])
+}
+async function show58(id){
+ const token=++version,rows=sel.map(a=>a.filter(r=>r.id===id)),r=rows[0][0]
+ $('label58').textContent=id+' · '+f(r.d)+' m · '+f(r.b)+' mm · '+f(r.angle)+'°'
+ table('items58','路线|真值|预测型号|中心误差 mm|X|Y|Z|耗时 s/对',rows.flat().map(x=>[title(x),x.name,x.guess||'—',...[x.error,x.x,x.y,x.z].map(f),x.total.toFixed(3)]))
+ $('pics58').textContent='加载中…'
+ const pics=await Promise.all(['rgb',...rows.map(a=>a[0].mode)].map(k=>picture(stress?DATA[view].id:id,id+k)))
+ if(token===version)$('pics58').innerHTML=pics.map((s,i)=>'<div>'+(!i?'原图':title(rows[i-1][0]))+'<img style="display:block;width:100%;height:auto" alt="双眼 '+id+'" src="'+s+'"></div>').join('')
+}
+$('set58').onchange=init58;init58()
+if(location.hash==='#light')requestAnimationFrame(()=>$('light').scrollIntoView())
 }
 
 </script></body></html>
