@@ -1,4 +1,5 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>透明器皿 &lt;1 mm 机械臂闭环引导与传感器选型 · Cathorn 实验室</title>
+<script>(()=>{try{const k='cathorn_experiments_theme',s=localStorage.getItem(k),m=matchMedia('(prefers-color-scheme: dark)'),t=s==='dark'||s==='light'?s:(m.matches?'dark':'light');document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t}catch{}})()</script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f2f5f8;color:#172740;font:15px/1.6 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
 main{width:100%;max-width:1320px;margin:auto;padding:0 clamp(12px,3vw,32px) 48px}
@@ -6,7 +7,7 @@ a{color:#155c93;text-underline-offset:3px}
 button,select,input{font:inherit;font-size:14px;border:1px solid #cfdbe4;color:inherit;background:#fff;border-radius:7px;padding:7px 11px;cursor:pointer;max-width:100%}
 button:hover,select:hover{border-color:#0b7a6b}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #5998ff}
-button.on,button[aria-pressed=true]{background:#135d66;color:#fff;border-color:#135d66}
+button.on,button[aria-pressed=true]:not(.theme-toggle){background:#135d66;color:#fff;border-color:#135d66}
 h1,h2,h3,p,figure{margin:0}
 h1{font-size:clamp(21px,2.8vw,30px);letter-spacing:-.4px;margin:6px 0;line-height:1.3}
 h2{font-size:19px;color:#122b40}
@@ -124,19 +125,85 @@ footer{font-size:12.5px;color:#596d84;margin-top:22px}
   button,select,input{font-size:13px;padding:6px 8px}
 }
 
-/* Shared experiment navigation */
+/* Shared experiment navigation & theme */
 body>header{background:#102b41;color:white}
 body>header>nav{width:100%;max-width:1360px;margin:auto;height:60px;min-height:60px;padding:0 clamp(12px,3vw,32px);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap}
 body>header>nav>a{font:500 14px/20px system-ui,sans-serif;white-space:nowrap;color:white;text-decoration:none}
 body>header>nav>a:hover{text-decoration:underline}
-body>header>nav>#switch{display:block;box-sizing:border-box;min-width:0;width:min(60%,335px);max-width:none;margin:0;height:36px;padding:0 8px;border:1px solid #c7d5df;border-radius:7px;background-color:white;color:#18344c;font:400 14px/1.4 system-ui,sans-serif;text-overflow:ellipsis}
+body>header>nav>#switch{display:block;box-sizing:border-box;min-width:0;width:min(55%,335px);max-width:none;margin:0 0 0 auto;flex:none;height:36px;padding:0 8px;border:1px solid #c7d5df;border-radius:7px;background-color:white;color:#18344c;font:400 14px/1.4 system-ui,sans-serif;text-overflow:ellipsis}
+body>header>nav>.theme-toggle{display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;width:36px;height:36px;margin:0;padding:0;border:1px solid #4d6077;border-radius:7px;background:#1d3850;color:#fff;font:500 15px/1 system-ui,sans-serif;cursor:pointer}
+body>header>nav>.theme-toggle:hover{border-color:#70a7ff;background:#274764}
+td.best{color:#007965;font-weight:700;background:#edfaf6}
+.case-box{border:1px solid #d9e5ee;border-radius:10px;padding:14px;background:#fbfdff}
+
+/* Dark theme */
+html[data-theme="dark"]{color-scheme:dark}
+html[data-theme="dark"] body{background:#0b1220;color:#e6edf7}
+html[data-theme="dark"] body>header{background:#091322;border-bottom:1px solid #1e2f47}
+html[data-theme="dark"] body>header>nav>#switch{background-color:#162338;border-color:#365070;color:#e6edf7}
+html[data-theme="dark"] section,html[data-theme="dark"] details,html[data-theme="dark"] dialog{background:#111c2e;border-color:#253752;color:#e6edf7;box-shadow:0 2px 8px #0004}
+html[data-theme="dark"] button,html[data-theme="dark"] select,html[data-theme="dark"] input{background:#162338;border-color:#2f4564;color:#e6edf7}
+html[data-theme="dark"] button:hover,html[data-theme="dark"] select:hover{border-color:#38bdf8}
+html[data-theme="dark"] button.on,html[data-theme="dark"] button[aria-pressed=true]:not(.theme-toggle){background:#0f766e;color:#fff;border-color:#14b8a6}
+html[data-theme="dark"] a{color:#60a5fa}
+html[data-theme="dark"] body>header>nav>a{color:#fff}
+html[data-theme="dark"] h2{color:#f1f5f9}
+html[data-theme="dark"] h3{color:#5eead4}
+html[data-theme="dark"] small,html[data-theme="dark"] .muted,html[data-theme="dark"] figcaption,html[data-theme="dark"] footer{color:#9ab0c9}
+html[data-theme="dark"] .tag{background:#13314a;color:#7dd3fc}
+html[data-theme="dark"] .siblings button[aria-pressed=true]{background:#123632;color:#5eead4;border-color:#2dd4bf}
+html[data-theme="dark"] .eq-box{background:#162338;border-color:#2c4363;border-left-color:#38bdf8}
+html[data-theme="dark"] .eq-box.green{background:#112b2a;border-left-color:#2dd4bf}
+html[data-theme="dark"] .eq-box.amber{background:#2b2112;border-left-color:#f59e0b}
+html[data-theme="dark"] .math{color:#e6edf7}
+html[data-theme="dark"] .frac>.num{border-bottom-color:#cbd5e1}
+html[data-theme="dark"] .eq-num,html[data-theme="dark"] .ubrace>.sub{color:#9ab0c9}
+html[data-theme="dark"] .ubrace>.expr{border-bottom-color:#64748b}
+html[data-theme="dark"] .calc-box{background:#08111f;border:1px solid #243752}
+html[data-theme="dark"] .widget{background:#142236;border-color:#29405e}
+html[data-theme="dark"] .widget label{color:#cbd5e1}
+html[data-theme="dark"] .w-card{background:#0f1a2b;border-color:#253752}
+html[data-theme="dark"] .w-card small{color:#9ab0c9}
+html[data-theme="dark"] .w-card b{color:#2dd4bf}
+html[data-theme="dark"] .w-card.bad b{color:#f87171}
+html[data-theme="dark"] .insight{border-color:#253752}
+html[data-theme="dark"] .green,html[data-theme="dark"] .bar em{color:#2dd4bf}
+html[data-theme="dark"] .track{background:#1d2d44}
+html[data-theme="dark"] .kpi{background:#112b2a;border-color:#1f4f4b}
+html[data-theme="dark"] .kpi b{color:#2dd4bf}
+html[data-theme="dark"] .kpi span{color:#9ab0c9}
+html[data-theme="dark"] .steps3>div{background:#122a2e;border-left-color:#2dd4bf}
+html[data-theme="dark"] .steps3 b{color:#5eead4}
+html[data-theme="dark"] .card{background:#162338;border-color:#29405e}
+html[data-theme="dark"] .card.rec{background:#112b2a;border-color:#2dd4bf}
+html[data-theme="dark"] .card.warn{background:#2b2112;border-color:#f59e0b}
+html[data-theme="dark"] .callout{background:#112b2a;border-left-color:#2dd4bf}
+html[data-theme="dark"] .callout.warn{background:#2c1b16;border-left-color:#f97316}
+html[data-theme="dark"] th{background:#162338;color:#cbd5e1;border-bottom-color:#253752}
+html[data-theme="dark"] td{border-bottom-color:#1f3047}
+html[data-theme="dark"] td.best{background:#123632;color:#5eead4}
+html[data-theme="dark"] tr.sel td{background:#123632}
+html[data-theme="dark"] tr.clickable:hover td{background:#1a2d45}
+html[data-theme="dark"] .ok{background:#113b31;color:#5eead4}
+html[data-theme="dark"] .bad{background:#3f1d19;color:#fca5a5}
+html[data-theme="dark"] .mid{background:#3d2c11;color:#fcd34d}
+html[data-theme="dark"] figure{background:#142236;border-color:#253752}
+html[data-theme="dark"] figure img,html[data-theme="dark"] dialog img{background:#0f1a2b}
+html[data-theme="dark"] .rnumbers div{background:#162338}
+html[data-theme="dark"] .rnumbers b{color:#f1f5f9}
+html[data-theme="dark"] .case-box{background:#142236;border-color:#29405e}
+html[data-theme="dark"] .dl{background:#162338;border-color:#2f4564;color:#7dd3fc}
+html[data-theme="dark"] .dl:hover{background:#1a334d;border-color:#2dd4bf}
+html[data-theme="dark"] code{background:#1b2b42;color:#e2e8f0}
+html[data-theme="dark"] #failure{color:#f87171}
 </style></head>
 <body>
-<header><nav><a href="./?library">← 返回实验库</a><select id="switch" aria-label="切换实验"></select></nav></header>
+<header><nav><a href="./?library">← 返回实验库</a><select id="switch" aria-label="切换实验"></select><button id="themeToggle" type="button" class="theme-toggle" aria-label="切换深浅色模式"></button></nav></header>
+<script>(()=>{const k='cathorn_experiments_theme',b=document.getElementById('themeToggle');if(!b)return;const apply=t=>{document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t;const d=t==='dark';b.innerHTML=d?'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>':'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';b.title=d?'切换为浅色模式':'切换为夜间模式';b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',String(d))};apply(document.documentElement.dataset.theme==='dark'?'dark':'light');b.onclick=()=>{const n=document.documentElement.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem(k,n)}catch{};apply(n)};try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',e=>{const s=localStorage.getItem(k);if(s!=='dark'&&s!=='light')apply(e.matches?'dark':'light')});addEventListener('storage',e=>{if(e.key===k&&(e.newValue==='dark'||e.newValue==='light'))apply(e.newValue)})}catch{}})()</script>
 <main>
   <p id="failure" role="alert"></p>
   <div id="app">正在加载实验方案、测试方法与全量数据…</div>
-  <footer>Cathorn Experiments · 透明玻璃器皿 &lt; 1 mm 机械臂闭环视觉感知与硬件选型基准 · 数据与物理仿真源自 Mitsuba 3 光线追踪与 LabUtopia（CC BY-NC 4.0）</footer>
+  <footer>Cathorn Experiments · 透明玻璃器皿 &lt; 1 mm 机械臂闭环视觉感知与硬件选型基准 · 数据与物理仿真源自 Mitsuba 3 光线追踪与 LabUtopia（CC BY-NC 4.0） · <a href="./summary.html">交互式全景总结</a></footer>
 </main>
 <dialog id="zoom">
   <div class="line"><b id="zoomCap"></b><button type="button" id="zoomClose">关闭</button></div>
@@ -454,7 +521,7 @@ function renderExperiment() {
           const colVals = d.summary_rows.map(x => x.values[k])
           const colBest = (d.metrics[k][2] ? Math.max : Math.min)(...colVals)
           const isBest = v === colBest
-          return `<td style="${isBest ? 'color:#007965;font-weight:700;background:#edfaf6' : ''}">${esc(fmtVal(v, d.metrics[k][1]))}</td>`
+          return `<td class="${isBest ? 'best' : ''}">${esc(fmtVal(v, d.metrics[k][1]))}</td>`
         }).join('')}
         <td>${badgeHtml(r.verdict, r.verdict_tone)}</td>
       </tr>`).join('')}</tbody>
@@ -523,7 +590,7 @@ function renderExperiment() {
 
     const cur = rows[caseIdx]
     $('caseCard').innerHTML = `
-      <div style="border:1px solid #d9e5ee;border-radius:10px;padding:14px;background:#fbfdff">
+      <div class="case-box">
         <div class="line">
           <h3>${esc(cur.id)} · ${esc(cur.group)} — ${esc(cur.subtitle)}</h3>
           ${badgeHtml(cur.primary_pass ? '主推方案达标 (< 1 mm)' : '边界/拒测样本', cur.primary_pass ? 'ok' : 'mid')}

@@ -1,5 +1,6 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CV-005-R · 杯口拟合与整件轮廓</title>
+<script>(()=>{try{const k='cathorn_experiments_theme',s=localStorage.getItem(k),m=matchMedia('(prefers-color-scheme: dark)'),t=s==='dark'||s==='light'?s:(m.matches?'dark':'light');document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t}catch{}})()</script>
 <style>
 *{box-sizing:border-box}body{margin:0;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif;color:#162e44;background:#f2f5f8;font-variant-numeric:tabular-nums}
 header{background:#102b41;color:white}nav,main{width:min(96%,1500px);margin:auto;padding:0 14px}nav,.row,.ticks,.tabs{display:flex;align-items:center;justify-content:space-between;gap:8px}nav{height:58px;font-size:17px}nav span{font-size:13px;color:#bad6e6}nav b:before{content:"◈";color:#62e2c8;margin-right:10px}
@@ -50,17 +51,46 @@ tfoot td{font-weight:650;background:#eff6f9}#dt,#bt{gap:1px}
 #photos{grid-template-columns:repeat(2,minmax(0,1fr))}#photos figure:last-child{grid-column:1/-1;width:min(100%,640px);margin:auto}
 @media(max-width:480px){#overview{padding:10px}.mini button{font-size:10px}#angles button span{font-size:12px}#summary{font-size:14px}section{padding:11px}}
 
-/* Shared experiment navigation */
+/* Shared experiment navigation & theme */
 body>header{background:#102b41;color:white}
 body>header>nav{width:100%;max-width:1360px;margin:auto;height:60px;min-height:60px;padding:0 clamp(12px,3vw,32px);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap}
 body>header>nav>a{font:500 14px/20px system-ui,sans-serif;white-space:nowrap;color:white;text-decoration:none}
 body>header>nav>a:hover{text-decoration:underline}
-body>header>nav>#switch{display:block;box-sizing:border-box;min-width:0;width:min(60%,335px);max-width:none;margin:0;height:36px;padding:0 8px;border:1px solid #c7d5df;border-radius:7px;background-color:white;color:#18344c;font:400 14px/1.4 system-ui,sans-serif;text-overflow:ellipsis}
+body>header>nav>#switch{display:block;box-sizing:border-box;min-width:0;width:min(55%,335px);max-width:none;margin:0 0 0 auto;flex:none;height:36px;padding:0 8px;border:1px solid #c7d5df;border-radius:7px;background-color:white;color:#18344c;font:400 14px/1.4 system-ui,sans-serif;text-overflow:ellipsis}
+body>header>nav>.theme-toggle{display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;width:36px;height:36px;margin:0;padding:0;border:1px solid #4d6077;border-radius:7px;background:#1d3850;color:#fff;font:500 15px/1 system-ui,sans-serif;cursor:pointer}
+body>header>nav>.theme-toggle:hover{border-color:#70a7ff;background:#274764}
+.warn-banner{background:#fff4e8;border-color:#f1d8bc}
+.mini button.na{background:#eee;color:#53697d}
+
+/* Dark theme */
+html[data-theme="dark"]{color-scheme:dark}
+html[data-theme="dark"] body{background:#0b1220;color:#e6edf7}
+html[data-theme="dark"] body>header{background:#091322;border-bottom:1px solid #1e2f47}
+html[data-theme="dark"] body>header>nav>#switch{background-color:#162338;border-color:#365070;color:#e6edf7}
+html[data-theme="dark"] aside,html[data-theme="dark"] section,html[data-theme="dark"] details,html[data-theme="dark"] dialog,html[data-theme="dark"] .controls,html[data-theme="dark"] .heat{background:#111c2e;border-color:#253752;color:#e6edf7}
+html[data-theme="dark"] .warn-banner{background:#2d1f12;border-color:#6b4423;color:#fde6c4}
+html[data-theme="dark"] a{color:#60a5fa}
+html[data-theme="dark"] body>header>nav>a{color:#fff}
+html[data-theme="dark"] small,html[data-theme="dark"] figcaption,html[data-theme="dark"] .note,html[data-theme="dark"] details p,html[data-theme="dark"] .ticks button{color:#9ab0c9}
+html[data-theme="dark"] output,html[data-theme="dark"] #score,html[data-theme="dark"] strong{color:#2dd4bf}
+html[data-theme="dark"] button,html[data-theme="dark"] select{background:#162338;border-color:#2f4564;color:#e6edf7}
+html[data-theme="dark"] .ticks button,html[data-theme="dark"] td button{background:none;border:0}
+html[data-theme="dark"] button:hover,html[data-theme="dark"] select:hover{border-color:#38bdf8}
+html[data-theme="dark"] .tabs button[aria-pressed=true]{background:#0f766e;border-color:#14b8a6;color:#fff}
+html[data-theme="dark"] .timing{background:#122a2e;border-left-color:#2dd4bf;color:#cbd5e1}
+html[data-theme="dark"] img,html[data-theme="dark"] dialog img{background:#0f1a2b}
+html[data-theme="dark"] th,html[data-theme="dark"] tfoot td{background:#162338;color:#cbd5e1;border-bottom-color:#253752}
+html[data-theme="dark"] td{border-bottom-color:#1f3047}
+html[data-theme="dark"] tr.active{background:#123632;color:#5eead4}
+html[data-theme="dark"] .mini button.na{background:#1d2d44;color:#9ab0c9}
+html[data-theme="dark"] .mini button[aria-pressed=true]{outline-color:#60a5fa}
+html[data-theme="dark"] .mini button:hover{outline-color:#e6edf7}
 </style></head>
-<body><header><nav><a href="../?library">← 返回实验库</a><select id="switch" aria-label="切换实验"></select></nav></header>
+<body><header><nav><a href="../?library">← 返回实验库</a><select id="switch" aria-label="切换实验"></select><button id="themeToggle" type="button" class="theme-toggle" aria-label="切换深浅色模式"></button></nav></header>
+<script>(()=>{const k='cathorn_experiments_theme',b=document.getElementById('themeToggle');if(!b)return;const apply=t=>{document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t;const d=t==='dark';b.innerHTML=d?'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>':'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';b.title=d?'切换为浅色模式':'切换为夜间模式';b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',String(d))};apply(document.documentElement.dataset.theme==='dark'?'dark':'light');b.onclick=()=>{const n=document.documentElement.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem(k,n)}catch{};apply(n)};try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',e=>{const s=localStorage.getItem(k);if(s!=='dark'&&s!=='light')apply(e.matches?'dark':'light')});addEventListener('storage',e=>{if(e.key===k&&(e.newValue==='dark'||e.newValue==='light'))apply(e.newValue)})}catch{}})()</script>
 <main>
 <h1>把杯口拟合放到 CV-004 的实验台上，整件器皿能测多准？</h1>
-<p id="summary"></p><section style="background:#fff4e8;border-color:#f1d8bc"><b>近距离烧杯实验的自检在这里失效了。</b> 504 件次里，口沿中心深度误差小于 1 mm 的只有 20 次，三维误差小于 1 mm 的有 9 次。自检通过的 134 次中，119 次深度误差仍达到或超过 1 mm。原盲测使用 2448×2048 的近距离单烧杯图，本次用 640×384 的多器皿图，另有 254 次拟合得到的口沿视角低于 10°。这些条件同时改变，无法单独判断哪一项影响最大。</section>
+<p id="summary"></p><section class="warn-banner"><b>近距离烧杯实验的自检在这里失效了。</b> 504 件次里，口沿中心深度误差小于 1 mm 的只有 20 次，三维误差小于 1 mm 的有 9 次。自检通过的 134 次中，119 次深度误差仍达到或超过 1 mm。原盲测使用 2448×2048 的近距离单烧杯图，本次用 640×384 的多器皿图，另有 254 次拟合得到的口沿视角低于 10°。这些条件同时改变，无法单独判断哪一项影响最大。</section>
 <section id="overview">
 <div class="row"><h2>四视角平均 · 42 组配置</h2><div class="tabs"><button id="acc">达标率 ↑</button><button id="mae">平均绝对误差 ↓</button><button id="coverage">覆盖率 ↑</button></div></div>
 <select id="scale" aria-label="误差色标" hidden><option value="linear">线性</option><option value="log">对数</option></select><p class="note" id="explain"></p><div class="ramp"></div><div class="ticks" id="marks"></div>
@@ -83,7 +113,7 @@ body>header>nav>#switch{display:block;box-sizing:border-box;min-width:0;width:mi
 <p>直接使用 CV-004 原始 640×384 左右图、相机标定与原图 FoundationStereo 视差。固定同一桌两只锥形瓶和一只量筒。随距离改变焦距。真值只在拟合结束后用于评分。</p>
 <p>CV-005 原版一次只处理一件已知烧杯。这里提前提供三款器皿各一件的清单。SAM 3 在两眼分别找玻璃，去掉重复掩码，再按行重叠、大小和置信度一一配对。用台面和轮廓估计粗位置，在三件 CAD 间按投影重合度分配型号。按 CAD 截面适配输入后调用冻结版 v5 的杯口精定位和自检，保留 10° 门槛。口沿中心、轴方向与半径比例用于还原整件 CAD 表面，高度固定。绕轴转角没有估计，采用固定方向，倒嘴和分面会受影响。</p>
 <p>“全部拟合”保留未通过自检的估计，用于诊断。“仅可信”去掉被拒测的结果。“缺失填 FS”在全部拟合的空白处补原图深度。简报复测用 Grounding DINO、SAM 2.1 和 7 款 CAD 对齐整件轮廓，未替换处保留 FS。两条流程的检测器、选型与回退都有差异，不能把全部差距归因于杯口。SeeClear 沿用 CV-004 合并掩码。</p>
-<p class="note">场景源自 Rui Li 等 LabUtopia 的 USD，重摆后由 Mitsuba 渲染。<a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>。只评估仿真可见表面，不代表抓取点精度。</p></section>
+<p class="note">场景源自 Rui Li 等 LabUtopia 的 USD，重摆后由 Mitsuba 渲染。<a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>。只评估仿真可见表面，不代表抓取点精度 · <a href="../summary.html">交互式全景总结</a></p></section>
 </main><dialog id="zoom"><button onclick="this.closest('dialog').close()">关闭</button><img alt="放大预览"></dialog>
 <script>
 const menu=document.getElementById('switch')
@@ -129,8 +159,7 @@ function draw(){
  if(i%6===0)map.insertAdjacentHTML('beforeend','<b>'+g[0].d+'</b>')
  const v=avg(g,k,metric),a=log?Math.log1p(v)/Math.log1p(max):v/max,t=err?1-a:a,btn=document.createElement('button')
  btn.textContent=fmt(v);btn.setAttribute('aria-pressed',i===ix)
- btn.style.background=v==null?'#eee':'hsl('+(err?354:176)+',66%,'+(97-t*82)+'%)'
- btn.style.color=v!=null&&t>.57?'white':'#102b41'
+ if(v==null)btn.className='na';else{btn.style.background='hsl('+(err?354:176)+',66%,'+(97-t*82)+'%)';btn.style.color=t>.57?'white':'#102b41'}
  btn.onclick=()=>{ix=i;draw()};map.append(btn)
  })})
  $('dist').value=Math.floor(ix/6);$('spacing').value=ix%6;$('do').textContent=r.d+' m';$('bo').textContent=r.b+' mm'

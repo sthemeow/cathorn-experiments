@@ -1,4 +1,5 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cathorn · 实验室</title>
+<script>(()=>{try{const k='cathorn_experiments_theme',s=localStorage.getItem(k),m=matchMedia('(prefers-color-scheme: dark)'),t=s==='dark'||s==='light'?s:(m.matches?'dark':'light');document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t}catch{}})()</script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f2f5f8;color:#172740;font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
 header{background:#102139;color:white}nav,main{max-width:1320px;margin:auto;padding:0 4%}nav,.line,.brand,.tools,.bar,summary,.value{display:flex;align-items:center;gap:12px}nav{height:62px}.brand{font-weight:680;font-size:18px;letter-spacing:.3px}nav button{color:white;border:1px solid #4d6077;background:#21364f;margin-left:auto}nav small{color:#adc1d9}
@@ -30,27 +31,103 @@ button,select,input{font:inherit;border:1px solid #d7dfe9;color:inherit;backgrou
 #whole a{color:#175398}#whole p{font-size:14px}#whole .tools{flex-wrap:wrap}#whole select{max-width:100%}.cupLayout{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:16px;margin-top:12px}.cupLayout>div{min-width:0}#cupMap{width:100%;max-height:245px;object-fit:contain}#cupDetail td,#cupDetail th{padding:8px}
 @media(max-width:1030px){.cupLayout{grid-template-columns:100%}}
 
-/* Shared experiment navigation */
+/* Shared experiment navigation & theme */
 body>header{background:#102b41;color:white}
 body>header>nav{width:100%;max-width:1360px;margin:auto;height:60px;min-height:60px;padding:0 clamp(12px,3vw,32px);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap}
 body>header>nav>a{font:500 14px/20px system-ui,sans-serif;white-space:nowrap;color:white;text-decoration:none}
 body>header>nav>a:hover{text-decoration:underline}
-body>header>nav>#switch{display:block;box-sizing:border-box;min-width:0;width:min(60%,335px);max-width:none;margin:0;height:36px;padding:0 8px;border:1px solid #c7d5df;border-radius:7px;background-color:white;color:#18344c;font:400 14px/1.4 system-ui,sans-serif;text-overflow:ellipsis}
-#guide57{margin:12px 0 0;padding:18px;background:white;border:1px solid #dce5ec;border-radius:14px}#guide57 h2{font-size:18px;margin:0}#guide57 a{color:#14579b;text-decoration:underline;text-underline-offset:3px}#guide57 .line{flex-wrap:wrap;justify-content:space-between}#guide57 details{border-top:1px solid #dce5ec;padding:10px 0 4px;margin-top:8px}#guide57 summary{cursor:pointer;display:list-item;font-weight:600}#guide57 .tools{flex-wrap:wrap}#new57{display:contents}.routes57{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}.routes57 article{display:flex;flex-direction:column;background:#f2f7fb;padding:14px;border-radius:10px;gap:7px}.routes57 b{color:#096353}.routes57 small{color:#4a6276}.base57{margin-top:12px}#guide57 .scroll{overflow:auto}#guide57 table{white-space:nowrap}@media(max-width:580px){#guide57{padding:12px}.routes57 article{display:block;line-height:2}.routes57 b,.routes57 small{display:block}.routes57 a{display:inline-block;margin-right:12px;font-size:14px}}</style></head><body>
+body>header>nav>a.nav-pill{margin-left:auto;padding:6px 11px;border:1px solid #2dd4bf66;border-radius:7px;background:#164e5a;color:#e6fffb;font-weight:600;text-decoration:none;flex:none}
+body>header>nav>a.nav-pill:hover{border-color:#5eead4;background:#1b6270;text-decoration:none}
+body>header>nav>#home{margin-left:0;flex:none;white-space:nowrap}
+body>header>nav>#switch{display:block;box-sizing:border-box;min-width:0;width:min(55%,335px);max-width:none;margin:0 0 0 auto;flex:none;height:36px;padding:0 8px;border:1px solid #c7d5df;border-radius:7px;background-color:white;color:#18344c;font:400 14px/1.4 system-ui,sans-serif;text-overflow:ellipsis}
+body>header>nav>.theme-toggle{display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;width:36px;height:36px;margin:0;padding:0;border:1px solid #4d6077;border-radius:7px;background:#1d3850;color:#fff;font:500 15px/1 system-ui,sans-serif;cursor:pointer}
+body>header>nav>.theme-toggle:hover{border-color:#70a7ff;background:#274764}
+.summary-card57{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:12px 0 14px;padding:13px 16px;border-radius:11px;background:linear-gradient(135deg,#eef7f6,#edf4ff);border:1px solid #bfd8ea}
+.summary-card57 strong{display:block;font-size:15px;color:#0e3852;margin:4px 0 2px}
+.summary-card57 small{display:block;color:#465f75}
+.summary-badge57{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:#135d66;color:#fff;letter-spacing:.2px}
+.summary-cta57{display:inline-flex;align-items:center;gap:4px;padding:8px 14px;border-radius:8px;background:#135d66;color:#fff !important;font-weight:600;font-size:14px;text-decoration:none !important;white-space:nowrap}
+.summary-cta57:hover{background:#0f4c54}
+.rim-pass{color:#007565}.rim-fail{color:#ae3524}
+.leg-ok{color:#11776d}.leg-mid{color:#956200}.leg-bad{color:#c02a2f}.leg-miss{color:#ac24b8}.leg-extra{color:#2a69d9}
+footer a{color:#14579b;text-decoration:none}footer a:hover{text-decoration:underline}
+#guide57{margin:12px 0 0;padding:18px;background:white;border:1px solid #dce5ec;border-radius:14px}#guide57 h2{font-size:18px;margin:0}#guide57 a{color:#14579b;text-decoration:underline;text-underline-offset:3px}#guide57 .line{flex-wrap:wrap;justify-content:space-between}#guide57 details{border-top:1px solid #dce5ec;padding:10px 0 4px;margin-top:8px}#guide57 summary{cursor:pointer;display:list-item;font-weight:600}#guide57 .tools{flex-wrap:wrap}#new57{display:contents}.routes57{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}.routes57 article{display:flex;flex-direction:column;background:#f2f7fb;padding:14px;border-radius:10px;gap:7px}.routes57 b{color:#096353}.routes57 small{color:#4a6276}.base57{margin-top:12px}#guide57 .scroll{overflow:auto}#guide57 table{white-space:nowrap}@media(max-width:580px){#guide57{padding:12px}.routes57 article{display:block;line-height:2}.routes57 b,.routes57 small{display:block}.routes57 a{display:inline-block;margin-right:12px;font-size:14px}body>header>nav>.brand{font-size:14px;gap:6px}body>header>nav>.brand svg{width:24px;height:24px}body>header>nav>a.nav-pill{padding:5px 8px;font-size:12px}body>header>nav>#home:is(button){display:none}}
+
+/* Dark theme */
+html[data-theme="dark"]{color-scheme:dark}
+html[data-theme="dark"] body{background:#0b1220;color:#e6edf7}
+html[data-theme="dark"] body>header{background:#091322;border-bottom:1px solid #1e2f47}
+html[data-theme="dark"] body>header>nav>#switch{background-color:#162338;border-color:#365070;color:#e6edf7}
+html[data-theme="dark"] section,html[data-theme="dark"] details,html[data-theme="dark"] .rail,html[data-theme="dark"] #guide57{background:#111c2e;border-color:#253752;box-shadow:0 2px 8px #0004}
+html[data-theme="dark"] button,html[data-theme="dark"] select,html[data-theme="dark"] input{background:#162338;border-color:#2f4564;color:#e6edf7}
+html[data-theme="dark"] button:hover,html[data-theme="dark"] select:hover{border-color:#38bdf8}
+html[data-theme="dark"] button.on{background:#1d63dc;border-color:#3b82f6;color:#fff}
+html[data-theme="dark"] small,html[data-theme="dark"] .muted,html[data-theme="dark"] .insight p,html[data-theme="dark"] details p,html[data-theme="dark"] figcaption,html[data-theme="dark"] footer,html[data-theme="dark"] label,html[data-theme="dark"] #purpose p{color:#9ab0c9}
+html[data-theme="dark"] body>header>nav>a{color:#fff}
+html[data-theme="dark"] body>header>nav>a.nav-pill{color:#e6fffb}
+html[data-theme="dark"] a,html[data-theme="dark"] #rim a,html[data-theme="dark"] #whole a,html[data-theme="dark"] #guide57 a,html[data-theme="dark"] footer a{color:#60a5fa}
+html[data-theme="dark"] .tag{background:#13314a;color:#7dd3fc}
+html[data-theme="dark"] .green,html[data-theme="dark"] .bar em{color:#2dd4bf}
+html[data-theme="dark"] .insight,html[data-theme="dark"] .controls,html[data-theme="dark"] .procedure,html[data-theme="dark"] #guide57 details{border-color:#253752}
+html[data-theme="dark"] .track{background:#1d2d44}
+html[data-theme="dark"] th{background:#162338;color:#cbd5e1;border-bottom-color:#253752}
+html[data-theme="dark"] td{border-bottom-color:#1f3047}
+html[data-theme="dark"] .best,html[data-theme="dark"] tr.best td{background:#123632;color:#5eead4}
+html[data-theme="dark"] .entry:hover{background:#182840}
+html[data-theme="dark"] .thumb.active{background:#182d4d;border-color:#38bdf8;box-shadow:0 0 0 1px #38bdf8}
+html[data-theme="dark"] .rail .active,html[data-theme="dark"] #pick{color:#7dd3fc}
+html[data-theme="dark"] .imgs img,html[data-theme="dark"] canvas,html[data-theme="dark"] .pairExample img{background:#0f1a2b}
+html[data-theme="dark"] .pixel{background:#091322;border:1px solid #243752}
+html[data-theme="dark"] .rnumbers div{background:#162338}
+html[data-theme="dark"] .missing{background:#3b2314;color:#fdba74}
+html[data-theme="dark"] .phases [aria-pressed=true]{background:#123632;border-color:#2dd4bf;color:#5eead4}
+html[data-theme="dark"] .procedure h3{color:#5eead4}
+html[data-theme="dark"] #example{background:#162a48;color:#93c5fd;border-color:#2b4c7e}
+html[data-theme="dark"] .routes57 article{background:#162338;border:1px solid #253752}
+html[data-theme="dark"] .routes57 b{color:#2dd4bf}
+html[data-theme="dark"] .routes57 small{color:#9ab0c9}
+html[data-theme="dark"] .summary-card57{background:linear-gradient(135deg,#112b2e,#14253e);border-color:#264a5e}
+html[data-theme="dark"] .summary-card57 strong{color:#e6edf7}
+html[data-theme="dark"] .summary-card57 small{color:#9ab0c9}
+html[data-theme="dark"] .summary-badge57{background:#0f766e;color:#e6fffb}
+html[data-theme="dark"] .summary-cta57{background:#0f766e;color:#fff !important}
+html[data-theme="dark"] .summary-cta57:hover{background:#14b8a6;color:#06201d !important}
+html[data-theme="dark"] .rim-pass{color:#34d399}html[data-theme="dark"] .rim-fail{color:#f87171}
+html[data-theme="dark"] .leg-ok{color:#34d399}html[data-theme="dark"] .leg-mid{color:#fbbf24}html[data-theme="dark"] .leg-bad{color:#f87171}html[data-theme="dark"] .leg-miss{color:#e879f9}html[data-theme="dark"] .leg-extra{color:#60a5fa}
+html[data-theme="dark"] #chart svg text{fill:#cbd5e1}
+html[data-theme="dark"] #chart svg path[stroke="#e4e8ef"]{stroke:#2a3f5c}
+html[data-theme="dark"] #issue{color:#f87171}</style></head><body>
 <header id="topbar"></header>
-<main><div id="app">正在载入实验目录…</div><p id="issue" role="alert"></p><footer>Cathorn Experiments　·　数据快照</footer></main>
+<main><div id="app">正在载入实验目录…</div><p id="issue" role="alert"></p><footer>Cathorn Experiments　·　数据快照　·　<a href="summary.html">交互式全景总结</a></footer></main>
 <script>
 const $=id=>document.getElementById(id), app=$('app'), colors=['#788faa','#078579','#4269df','#9f60ba','#b56c32']
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const opts=(arr,id)=>arr.map((v,i)=>'<option value="'+i+'" '+(i===id?'selected':'')+'>'+esc(v)+'</option>').join('')
 const fmt=(n,u)=>n.toFixed(2)+(u==='%'?'%':' '+esc(u))
 let catalog,exp,metric,v,method,seed,mode,x,y,arr,version=0
+const THEME_KEY='cathorn_experiments_theme'
+function applyTheme(t){
+ document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t
+ const btn=$('themeToggle');if(!btn)return
+ const dark=t==='dark';btn.innerHTML=dark?'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>':'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>'
+ btn.title=dark?'切换为浅色模式':'切换为夜间模式'
+ btn.setAttribute('aria-label',btn.title);btn.setAttribute('aria-pressed',String(dark))
+}
+function bindTheme(){
+ const btn=$('themeToggle');if(!btn)return
+ applyTheme(document.documentElement.dataset.theme==='dark'?'dark':'light')
+ btn.onclick=()=>{const next=document.documentElement.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem(THEME_KEY,next)}catch{};applyTheme(next)}
+}
+try{
+ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',e=>{const s=localStorage.getItem(THEME_KEY);if(s!=='dark'&&s!=='light')applyTheme(e.matches?'dark':'light')})
+ window.addEventListener('storage',e=>{if(e.key===THEME_KEY&&(e.newValue==='dark'||e.newValue==='light'))applyTheme(e.newValue)})
+}catch{}
 function library(){
- $('topbar').innerHTML=`<nav><div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 9L16 2L29 9L16 16Z" fill="#79ecdb"/><path d="M3 15L16 22L29 15M3 21L16 28L29 21" fill="none" stroke="#82aaff" stroke-width="3"/></svg>Cathorn <span style="color:#a7bfdc">Experiments</span></div><small>实验工作台</small><button id="home">▦　实验库</button></nav>`
- $('home').onclick=library
+ $('topbar').innerHTML=`<nav><div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 9L16 2L29 9L16 16Z" fill="#79ecdb"/><path d="M3 15L16 22L29 15M3 21L16 28L29 21" fill="none" stroke="#82aaff" stroke-width="3"/></svg>Cathorn <span style="color:#a7bfdc">Experiments</span></div><small>实验工作台</small><a class="nav-pill" href="summary.html">全景总结</a><button id="home">▦　实验库</button><button id="themeToggle" type="button" class="theme-toggle" aria-label="切换深浅色模式"></button></nav>`
+ $('home').onclick=library;bindTheme()
  version++;$('issue').textContent=''
  app.innerHTML='<div class="intro"><h1>实验库</h1><small>按项目、实验名称或编号查找分析</small></div><input class="search" id="search" placeholder="搜索实验…" aria-label="搜索实验"><div id="entries"></div>'
- $('entries').insertAdjacentHTML('beforebegin',"<section id=\"guide57\">\n<div class=\"line\"><h2>透明器皿研究索引</h2><a href=\"#entries\">按编号浏览 ↓</a></div>\n<p class=\"muted\">均为仿真。掩码看轮廓重合度，测距看表面像素，定位看指定点的三维误差。机械臂是否达标还要看工具末端误差、拒绝率和超差误放行。</p>\n<div class=\"routes57\">\n<article><b>机械臂与主动视角</b><div id=\"new57\"></div><a href=\"?experiment=CV-009\">传感器与闭环压力测试</a><a href=\"?experiment=CV-008\">固定换视角与同框伺服</a><small>区分给定粗定位的局部精修、图像自动定位和使用真值的诊断。</small></article>\n<article><b>杯口与三维定位</b><a href=\"sweep/index.html#range67\">0.25–1 米 · 八档近距对照</a><a href=\"sweep/index.html#near64\">一米内 · 固定镜头对比</a><a href=\"sweep/index.html#keypose\">KeyPose 与双目测深 · 四种材质</a><a href=\"sweep/index.html#light\">快速定位 · 拼图与单模型精修</a><a href=\"sweep/index.html#fewshot\">少样本微调 · 504 件中心</a><a href=\"?experiment=CV-005\">新场景与整杯误差</a><a href=\"?experiment=CV-005-D\">开发集重跑</a><a href=\"?experiment=CV-005-R\">远景杯口与整件拟合</a><a href=\"size/index.html#spacing\">CAD 尺寸、缺型号与基线</a></article>\n<article><b>双目重绘与表面测距</b><a href=\"sweep/index.html#transfer\">重投影、共享纹理与先验误差</a><a href=\"sweep/index.html#material\">透明与不透明原图</a><a href=\"sweep/index.html#overview\">原十种流程热图</a><a href=\"?experiment=CV-007\">左右眼错位对照</a><a href=\"?experiment=CV-007-T\">误差推导与计算器</a></article>\n<article><b>检测、分割与基础对照</b><a href=\"lab.html?mask#review66\">逐框复核与失败对照</a><a href=\"lab.html?mask#check52\">多框干扰和回退失败</a><a href=\"lab.html?mask#instances\">逐件误检与漏检</a><a href=\"lab.html?mask#prompts\">文字提示与检测框</a><a href=\"lab.html?mask#sizes\">CAD 偏差对分割的影响</a><a href=\"size/index.html#astra\">Astra 描边与分割模型</a></article>\n</div>\n<div class=\"base57\">早期基线　<a href=\"?experiment=CV-003\">相机参数扫描</a>　<a href=\"?experiment=CV-002\">自动分割</a>　<a href=\"?experiment=CV-001\">已知轮廓</a>　<a href=\"?experiment=CV-001-S\">随机种子</a></div>\n<details id=\"blind57\"><summary>单杯盲测 · 自动定位与给定粗定位的 40 组逐次结果</summary>\n<p>在冻结算法后生成 40 对 2448 × 2048 图像。双目间距 100 mm，拍摄距离 0.22–0.35 m。自动组用 SAM 3 的 glass beaker 和 glass 提示找杯子，用 FoundationStereo 估计深度和台面，结合 CAD 粗定位。随后用原图两眼杯沿拟合杯口中心、朝向和半径并自检。辅助组从给定的粗位置开始。以杯口中心三维误差 &lt;1 mm 且判为可信计通过，拒绝和漏测按失败计。自动组平均耗时 4.44 秒，分段计时见 CSV。</p>\n<p><b>自动组 40/40 通过，平均 0.058 mm，中位 0.038 mm，最大 0.198 mm。</b>仅限同一款两种尺寸的单只空杯、杯口无遮挡、准确标定和已知 CAD，实际俯视角 13.9°–48.9°。不代表杯底、抓取点或工具末端达到同等精度。</p>\n<p>公开真值后的补测单独看。各坐标同时在 ±15 mm 内随机偏移且方向偏 8° 时，原搜索范围找回 15/40，放宽后为 39/40。整体尺寸偏 5% 时杯口仍有 40/40 达标，但按标称高度推算杯底可偏 5–6.5 mm。80 张图中 glass 提示有 13 个低分背景误检，均未被采用。上述补测未重新盲验。</p>\n<div class=\"tools\"><a id=\"blindCsv57\" download=\"cup-blind40.csv\">40 组误差与计时 CSV</a><a href=\"cup/per_run.csv\" download>整杯表面与深度复算 CSV</a></div></details>\n<details id=\"stats57\"><summary>三组测距 · 每对图与全部像素的最小、最大、平均和中位误差</summary>\n<p>同一组相机和器皿，分别使用透明原图、SAM 3 文字并集加 SeeClear、灰色漫反射重渲染。FoundationStereo ViT-Small 迭代 32 次，用焦距 × 基线 ÷ 视差还原左眼深度。真值只用于选取能投影到右图的器皿表面并评分。无 CAD 拟合或回退。<a href=\"sweep/index.html#performance\">查看分段计时</a></p>\n<p>前 3 行先算每对图的平均绝对误差，再统计 168 对图的分布。后 3 行合并 7,074,972 个像素，每个像素等权。单位均为 mm。P95 表示 95% 的样本误差不超过该值。</p>\n<div class=\"scroll\"><table><thead><tr><th>样本</th><th>输入</th><th>最小</th><th>最大</th><th>平均</th><th>中位</th><th>P95</th></tr></thead><tbody><tr><td>图对</td><td>透明原图</td><td>21.87</td><td>79.89</td><td>58.09</td><td>60.33</td><td>70.60</td></tr><tr><td>图对</td><td>SAM 3 + SeeClear</td><td>4.66</td><td>70.44</td><td>14.35</td><td>11.79</td><td>31.37</td></tr><tr><td>图对</td><td>不透明原图</td><td>2.20</td><td>21.43</td><td>6.62</td><td>5.13</td><td>16.21</td></tr><tr><td>像素</td><td>透明原图</td><td>&lt;0.001</td><td>603.25</td><td>58.11</td><td>40.90</td><td>161.90</td></tr><tr><td>像素</td><td>SAM 3 + SeeClear</td><td>&lt;0.001</td><td>601.44</td><td>14.37</td><td>7.93</td><td>42.79</td></tr><tr><td>像素</td><td>不透明原图</td><td>&lt;0.001</td><td>599.93</td><td>6.63</td><td>4.26</td><td>19.90</td></tr></tbody></table></div>\n<div class=\"tools\"><a id=\"statsCsv57\" download=\"depth-statistics.csv\">两种口径 CSV</a><a href=\"sweep/depths.csv\" download>逐对深度 CSV</a></div></details>\n</section>\n")
+ $('entries').insertAdjacentHTML('beforebegin',"<section id=\"guide57\">\n<div class=\"line\"><h2>透明器皿研究索引</h2><a href=\"#entries\">按编号浏览 ↓</a></div>\n<div class=\"summary-card57\"><div><span class=\"summary-badge57\">全景交互工作台</span><strong>6 阶段抽象流程图 × 18 组实验 × 36 项技术 × 结论溯源</strong><small>点选实验双向高亮流程与技术，横向对比 7 大场景与分阶段最优方案，一键回跳推理证据链与全部详情页。</small></div><a class=\"summary-cta57\" href=\"summary.html\">打开全景总结 →</a></div>\n<p class=\"muted\">均为仿真。掩码看轮廓重合度，测距看表面像素，定位看指定点的三维误差。机械臂是否达标还要看工具末端误差、拒绝率和超差误放行。</p>\n<div class=\"routes57\">\n<article><b>机械臂与主动视角</b><div id=\"new57\"></div><a href=\"?experiment=CV-009\">传感器与闭环压力测试</a><a href=\"?experiment=CV-008\">固定换视角与同框伺服</a><small>区分给定粗定位的局部精修、图像自动定位和使用真值的诊断。</small></article>\n<article><b>杯口与三维定位</b><a href=\"sweep/index.html#range67\">0.25–1 米 · 八档近距对照</a><a href=\"sweep/index.html#near64\">一米内 · 固定镜头对比</a><a href=\"sweep/index.html#keypose\">KeyPose 与双目测深 · 四种材质</a><a href=\"sweep/index.html#light\">快速定位 · 拼图与单模型精修</a><a href=\"sweep/index.html#fewshot\">少样本微调 · 504 件中心</a><a href=\"?experiment=CV-005\">新场景与整杯误差</a><a href=\"?experiment=CV-005-D\">开发集重跑</a><a href=\"?experiment=CV-005-R\">远景杯口与整件拟合</a><a href=\"size/index.html#spacing\">CAD 尺寸、缺型号与基线</a></article>\n<article><b>双目重绘与表面测距</b><a href=\"sweep/index.html#transfer\">重投影、共享纹理与先验误差</a><a href=\"sweep/index.html#material\">透明与不透明原图</a><a href=\"sweep/index.html#overview\">原十种流程热图</a><a href=\"?experiment=CV-007\">左右眼错位对照</a><a href=\"?experiment=CV-007-T\">误差推导与计算器</a></article>\n<article><b>检测、分割与基础对照</b><a href=\"lab.html?mask#review66\">逐框复核与失败对照</a><a href=\"lab.html?mask#check52\">多框干扰和回退失败</a><a href=\"lab.html?mask#instances\">逐件误检与漏检</a><a href=\"lab.html?mask#prompts\">文字提示与检测框</a><a href=\"lab.html?mask#sizes\">CAD 偏差对分割的影响</a><a href=\"size/index.html#astra\">Astra 描边与分割模型</a></article>\n</div>\n<div class=\"base57\">早期基线　<a href=\"?experiment=CV-003\">相机参数扫描</a>　<a href=\"?experiment=CV-002\">自动分割</a>　<a href=\"?experiment=CV-001\">已知轮廓</a>　<a href=\"?experiment=CV-001-S\">随机种子</a></div>\n<details id=\"blind57\"><summary>单杯盲测 · 自动定位与给定粗定位的 40 组逐次结果</summary>\n<p>在冻结算法后生成 40 对 2448 × 2048 图像。双目间距 100 mm，拍摄距离 0.22–0.35 m。自动组用 SAM 3 的 glass beaker 和 glass 提示找杯子，用 FoundationStereo 估计深度和台面，结合 CAD 粗定位。随后用原图两眼杯沿拟合杯口中心、朝向和半径并自检。辅助组从给定的粗位置开始。以杯口中心三维误差 &lt;1 mm 且判为可信计通过，拒绝和漏测按失败计。自动组平均耗时 4.44 秒，分段计时见 CSV。</p>\n<p><b>自动组 40/40 通过，平均 0.058 mm，中位 0.038 mm，最大 0.198 mm。</b>仅限同一款两种尺寸的单只空杯、杯口无遮挡、准确标定和已知 CAD，实际俯视角 13.9°–48.9°。不代表杯底、抓取点或工具末端达到同等精度。</p>\n<p>公开真值后的补测单独看。各坐标同时在 ±15 mm 内随机偏移且方向偏 8° 时，原搜索范围找回 15/40，放宽后为 39/40。整体尺寸偏 5% 时杯口仍有 40/40 达标，但按标称高度推算杯底可偏 5–6.5 mm。80 张图中 glass 提示有 13 个低分背景误检，均未被采用。上述补测未重新盲验。</p>\n<div class=\"tools\"><a id=\"blindCsv57\" download=\"cup-blind40.csv\">40 组误差与计时 CSV</a><a href=\"cup/per_run.csv\" download>整杯表面与深度复算 CSV</a></div></details>\n<details id=\"stats57\"><summary>三组测距 · 每对图与全部像素的最小、最大、平均和中位误差</summary>\n<p>同一组相机和器皿，分别使用透明原图、SAM 3 文字并集加 SeeClear、灰色漫反射重渲染。FoundationStereo ViT-Small 迭代 32 次，用焦距 × 基线 ÷ 视差还原左眼深度。真值只用于选取能投影到右图的器皿表面并评分。无 CAD 拟合或回退。<a href=\"sweep/index.html#performance\">查看分段计时</a></p>\n<p>前 3 行先算每对图的平均绝对误差，再统计 168 对图的分布。后 3 行合并 7,074,972 个像素，每个像素等权。单位均为 mm。P95 表示 95% 的样本误差不超过该值。</p>\n<div class=\"scroll\"><table><thead><tr><th>样本</th><th>输入</th><th>最小</th><th>最大</th><th>平均</th><th>中位</th><th>P95</th></tr></thead><tbody><tr><td>图对</td><td>透明原图</td><td>21.87</td><td>79.89</td><td>58.09</td><td>60.33</td><td>70.60</td></tr><tr><td>图对</td><td>SAM 3 + SeeClear</td><td>4.66</td><td>70.44</td><td>14.35</td><td>11.79</td><td>31.37</td></tr><tr><td>图对</td><td>不透明原图</td><td>2.20</td><td>21.43</td><td>6.62</td><td>5.13</td><td>16.21</td></tr><tr><td>像素</td><td>透明原图</td><td>&lt;0.001</td><td>603.25</td><td>58.11</td><td>40.90</td><td>161.90</td></tr><tr><td>像素</td><td>SAM 3 + SeeClear</td><td>&lt;0.001</td><td>601.44</td><td>14.37</td><td>7.93</td><td>42.79</td></tr><tr><td>像素</td><td>不透明原图</td><td>&lt;0.001</td><td>599.93</td><td>6.63</td><td>4.26</td><td>19.90</td></tr></tbody></table></div>\n<div class=\"tools\"><a id=\"statsCsv57\" download=\"depth-statistics.csv\">两种口径 CSV</a><a href=\"sweep/depths.csv\" download>逐对深度 CSV</a></div></details>\n</section>\n")
  const n57=[]
  if(catalog.some(e=>e.id==='CV-011'))n57.push('<a href="?experiment=CV-011"><b>零 CAD 极速流式融合 · CV-011</b></a>')
  if(catalog.some(e=>e.id==='CV-010'))n57.push('<a href="?experiment=CV-010"><b>多边缘拟合与主动选视角 · CV-010</b></a>')
@@ -75,7 +152,8 @@ function openExp(i){
  if(catalog[i].viewer==='servo'){location.href='servo.html?experiment='+encodeURIComponent(catalog[i].id);return}
  if(catalog[i].viewer==='lab'){location.href='lab.html?'+(catalog[i].id==='CV-007'?'depth':'mask');return}
  if(['grid','sweep','rimgrid','size'].includes(catalog[i].viewer)){location.href=catalog[i].viewer+'/index.html';return}
- $('topbar').innerHTML='<nav><a href="./?library" id="home">← 返回实验库</a><select id="switch" aria-label="切换实验">'+opts(catalog.map(t=>t.id+' · '+t.kind),i)+'</select></nav>'
+ $('topbar').innerHTML='<nav><a href="./?library" id="home">← 返回实验库</a><select id="switch" aria-label="切换实验">'+opts(catalog.map(t=>t.id+' · '+t.kind),i)+'</select><button id="themeToggle" type="button" class="theme-toggle" aria-label="切换深浅色模式"></button></nav>'
+ bindTheme()
  history.replaceState(null,'','?experiment='+encodeURIComponent(catalog[i].id))
  window.onpageshow=()=>{$('switch').value=String(i)}
  version++;exp=catalog[i];metric=exp.metric||0;let e=exp;$('issue').textContent=''
@@ -100,7 +178,7 @@ function wholeCup(e){
  <div id="cupTable" class="scroll"></div>
  <p class="muted">三维表面误差按面积双向采样，每次测量各取 5 万点，计算到另一表面的最近距离。深度误差取左相机同一像素首次碰到杯面的深度差绝对值，只在两边都有杯面的像素上算。两种误差分别汇总所有采样点、所有重叠像素。最小值接近零只说明局部相交。</p>
  <div class="tools" style="margin-top:15px"><label>查看单次测量　<select id="cupRow"></select></label><button id="cupWorst">查看最大三维误差</button></div>
- <div class="cupLayout"><div><div id="cupDetail" class="scroll"></div><p id="coverage" class="muted"></p><p class="muted">图中显示左相机深度误差，边缘处可能从前壁跳到后壁。<br><b style="color:#11776d">■ 小于 1 mm</b>　<b style="color:#956200">■ 1 至不足 5 mm</b>　<b style="color:#c02a2f">■ 至少 5 mm</b><br><b style="color:#ac24b8">■ 漏掉的杯面</b>　<b style="color:#2a69d9">■ 多出的杯面</b></p></div><img id="cupMap" alt="该次测量的左相机杯面深度误差"></div>
+ <div class="cupLayout"><div><div id="cupDetail" class="scroll"></div><p id="coverage" class="muted"></p><p class="muted">图中显示左相机深度误差，边缘处可能从前壁跳到后壁。<br><b class="leg-ok">■ 小于 1 mm</b>　<b class="leg-mid">■ 1 至不足 5 mm</b>　<b class="leg-bad">■ 至少 5 mm</b><br><b class="leg-miss">■ 漏掉的杯面</b>　<b class="leg-extra">■ 多出的杯面</b></p></div><img id="cupMap" alt="该次测量的左相机杯面深度误差"></div>
  </section>`)
  const table=(a,title)=>'<table><thead><tr><th>'+title+' · mm</th><th>最小</th><th>最大</th><th>平均</th><th>中位数</th><th>小于 1 mm</th></tr></thead><tbody>'+['surface','depth'].map((m,i)=>{
   const v=a[m]
@@ -181,7 +259,7 @@ function rim(e){
   $('rp').disabled=i===0;$('rn').disabled=i===rows.length-1;$('rc').textContent=(i+1)+' / '+rows.length
   const pass=error(r)<1
   const cells=[['杯口三维误差',error(r)+' mm'],['杯口深度偏差',r.lip_centre_depth_error_mm+' mm'],['视线与杯口夹角',r.lip_view_angle_deg+'°'],['测量耗时',r.seconds+' s'],['粗位置误差',r.coarse_position_error_mm+' mm'],['轴倾角误差',r.axis_tilt_error_deg+'°'],['杯身深度偏差 · 标称',r.body_centre_depth_error_nominal_cad_mm+' mm'],['杯身深度偏差 · 台面',r.body_centre_depth_error_with_bench_plane_mm+' mm']]
-  $('record').innerHTML=`<h3 style="color:${pass?'#007565':'#ae3524'}">${esc(r.run_id)}　${pass?'达标':'未达标'} · 算法判为${trusted(r)?'可信':'不可信'}</h3>
+  $('record').innerHTML=`<h3 class="${pass?'rim-pass':'rim-fail'}">${esc(r.run_id)}　${pass?'达标':'未达标'} · 算法判为${trusted(r)?'可信':'不可信'}</h3>
   <div class="rnumbers">${cells.map(([k,v])=>'<div><small>'+k+'</small><br><b>'+esc(v)+'</b></div>').join('')}</div>
   <p class="muted">达标指杯口中心三维误差严格小于 1 mm。深度偏差为正表示测得偏远。点击图像查看原尺寸。</p>
   ${r.overlay?fig(r.overlay,'左右杯口放大 · 绿线为真实轮廓，红线为拟合轮廓'):'<p class="missing">重跑受 10 秒时限影响，未能复现原结果，无对应叠加图。</p>'}

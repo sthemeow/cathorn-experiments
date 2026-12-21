@@ -1,5 +1,6 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CV-004-CAD · 相机间距与尺寸偏差</title>
+<script>(()=>{try{const k='cathorn_experiments_theme',s=localStorage.getItem(k),m=matchMedia('(prefers-color-scheme: dark)'),t=s==='dark'||s==='light'?s:(m.matches?'dark':'light');document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t}catch{}})()</script>
 <style>
 *{box-sizing:border-box}body{margin:0;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif;color:#162e44;background:#f2f5f8;font-variant-numeric:tabular-nums}
 header{background:#102b41;color:white}nav,main{width:min(96%,1500px);margin:auto;padding:0 14px}nav,.row,.ticks,.tabs{display:flex;align-items:center;justify-content:space-between;gap:8px}nav{height:58px;font-size:17px}nav span{font-size:13px;color:#bad6e6}nav b:before{content:"◈";color:#62e2c8;margin-right:10px}
@@ -56,14 +57,42 @@ tfoot td{font-weight:650;background:#eff6f9}#dt,#bt{gap:1px}
 #downloads .tabs a{margin-right:8px}
 @media(max-width:640px){.ranges{grid-template-columns:1fr;gap:7px}#frames{gap:7px}#frames figcaption{font-size:12px;min-height:38px}#overview{padding:10px}.mini button{font-size:10px}.mini{gap:2px}#angles button span{font-size:12px}section{padding:12px}}
 
-/* Shared experiment navigation */
+/* Shared experiment navigation & theme */
 body>header{background:#102b41;color:white}
 body>header>nav{width:100%;max-width:1360px;margin:auto;height:60px;min-height:60px;padding:0 clamp(12px,3vw,32px);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap}
 body>header>nav>a{font:500 14px/20px system-ui,sans-serif;white-space:nowrap;color:white;text-decoration:none}
 body>header>nav>a:hover{text-decoration:underline}
-body>header>nav>#switch{display:block;box-sizing:border-box;min-width:0;width:min(60%,335px);max-width:none;margin:0;height:36px;padding:0 8px;border:1px solid #c7d5df;border-radius:7px;background-color:white;color:#18344c;font:400 14px/1.4 system-ui,sans-serif;text-overflow:ellipsis}
+body>header>nav>#switch{display:block;box-sizing:border-box;min-width:0;width:min(55%,335px);max-width:none;margin:0 0 0 auto;flex:none;height:36px;padding:0 8px;border:1px solid #c7d5df;border-radius:7px;background-color:white;color:#18344c;font:400 14px/1.4 system-ui,sans-serif;text-overflow:ellipsis}
+body>header>nav>.theme-toggle{display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;width:36px;height:36px;margin:0;padding:0;border:1px solid #4d6077;border-radius:7px;background:#1d3850;color:#fff;font:500 15px/1 system-ui,sans-serif;cursor:pointer}
+body>header>nav>.theme-toggle:hover{border-color:#70a7ff;background:#274764}
+:root{--bar-fill:#b9ebdf}
+.err-g{color:#008658}.err-y{color:#975604}.err-r{color:#d23440}.err-dr{color:#730023}
+
+/* Dark theme */
+html[data-theme="dark"]{color-scheme:dark;--bar-fill:#154d47}
+html[data-theme="dark"] body{background:#0b1220;color:#e6edf7}
+html[data-theme="dark"] body>header{background:#091322;border-bottom:1px solid #1e2f47}
+html[data-theme="dark"] body>header>nav>#switch{background-color:#162338;border-color:#365070;color:#e6edf7}
+html[data-theme="dark"] aside,html[data-theme="dark"] section,html[data-theme="dark"] details,html[data-theme="dark"] dialog,html[data-theme="dark"] .controls,html[data-theme="dark"] .heat{background:#111c2e;border-color:#253752;color:#e6edf7}
+html[data-theme="dark"] a{color:#60a5fa}
+html[data-theme="dark"] body>header>nav>a{color:#fff}
+html[data-theme="dark"] small,html[data-theme="dark"] figcaption,html[data-theme="dark"] .note,html[data-theme="dark"] details p,html[data-theme="dark"] .ticks button{color:#9ab0c9}
+html[data-theme="dark"] output,html[data-theme="dark"] #score,html[data-theme="dark"] strong{color:#2dd4bf}
+html[data-theme="dark"] button,html[data-theme="dark"] select{background:#162338;border-color:#2f4564;color:#e6edf7}
+html[data-theme="dark"] .ticks button,html[data-theme="dark"] td button{background:none;border:0}
+html[data-theme="dark"] button:hover,html[data-theme="dark"] select:hover{border-color:#38bdf8}
+html[data-theme="dark"] .tabs button[aria-pressed=true]{background:#0f766e;border-color:#14b8a6;color:#fff}
+html[data-theme="dark"] .timing{background:#122a2e;border-left-color:#2dd4bf;color:#cbd5e1}
+html[data-theme="dark"] img,html[data-theme="dark"] dialog img{background:#0f1a2b}
+html[data-theme="dark"] th,html[data-theme="dark"] tfoot td{background:#162338;color:#cbd5e1;border-bottom-color:#253752}
+html[data-theme="dark"] td{border-bottom-color:#1f3047}
+html[data-theme="dark"] tr.active{background:#123632;color:#5eead4}
+html[data-theme="dark"] .mini button[aria-pressed=true]{outline-color:#60a5fa}
+html[data-theme="dark"] .mini button:hover{outline-color:#e6edf7}
+html[data-theme="dark"] .err-g{color:#34d399}html[data-theme="dark"] .err-y{color:#fbbf24}html[data-theme="dark"] .err-r{color:#f87171}html[data-theme="dark"] .err-dr{color:#fb7185}
 </style></head>
-<body><header><nav><a href="../?library">← 返回实验库</a><select id="switch" aria-label="切换实验"></select></nav></header>
+<body><header><nav><a href="../?library">← 返回实验库</a><select id="switch" aria-label="切换实验"></select><button id="themeToggle" type="button" class="theme-toggle" aria-label="切换深浅色模式"></button></nav></header>
+<script>(()=>{const k='cathorn_experiments_theme',b=document.getElementById('themeToggle');if(!b)return;const apply=t=>{document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t;const d=t==='dark';b.innerHTML=d?'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>':'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';b.title=d?'切换为浅色模式':'切换为夜间模式';b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',String(d))};apply(document.documentElement.dataset.theme==='dark'?'dark':'light');b.onclick=()=>{const n=document.documentElement.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem(k,n)}catch{};apply(n)};try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',e=>{const s=localStorage.getItem(k);if(s!=='dark'&&s!=='light')apply(e.matches?'dark':'light')});addEventListener('storage',e=>{if(e.key===k&&(e.newValue==='dark'||e.newValue==='light'))apply(e.newValue)})}catch{}})()</script>
 <main>
 <h1>整件轮廓测距对相机间距和 CAD 误差有多敏感？</h1>
 <p id="summary"></p>
@@ -85,7 +114,7 @@ body>header>nav>#switch{display:block;box-sizing:border-box;min-width:0;width:mi
 <div class="row"><h2 id="which"></h2><label><input type="checkbox" style="width:auto" id="masks"> 显示右侧条件的双目掩码</label></div>
 <div id="status" role="status"></div>
 <div id="frames"></div>
-<p class="note">黄色轮廓表示采用拟合结果，紫色表示深度回退。误差图只给真实可见玻璃着色。<b style="color:#008658">绿 ≤10 mm</b>　<b style="color:#975604">黄 10–30 mm</b>　<b style="color:#d23440">红 30–100 mm</b>　<b style="color:#730023">深红 &gt;100 mm</b>。点击任一图可放大。</p>
+<p class="note">黄色轮廓表示采用拟合结果，紫色表示深度回退。误差图只给真实可见玻璃着色。<b class="err-g">绿 ≤10 mm</b>　<b class="err-y">黄 10–30 mm</b>　<b class="err-r">红 30–100 mm</b>　<b class="err-dr">深红 &gt;100 mm</b>。点击任一图可放大。</p>
 <div class="scroll"><table><thead><tr><th>本对结果</th><th>达标率</th><th>最小 mm</th><th>最大 mm</th><th>平均 mm</th><th>中位 mm</th><th>耗时 s</th></tr></thead><tbody id="frameStats"></tbody></table></div>
 <h3>逐件结果 · 左目可见区域</h3>
 <div class="scroll"><table><thead><tr><th>条件</th><th>真实型号</th><th>选中型号</th><th>选型把握</th><th>深度处理</th><th>达标率</th><th>最小 mm</th><th>最大 mm</th><th>平均 mm</th><th>中位 mm</th></tr></thead><tbody id="parts"></tbody></table></div>
@@ -135,7 +164,7 @@ body>header>nav>#switch{display:block;box-sizing:border-box;min-width:0;width:mi
 <p>简报方法复测先让 CAD 贴合左右两眼的整体轮廓，再用模型表面深度替换重合区域，未替换处保留原始双目深度。算法把候选尺寸当作已知量。模型过大时，把它放远也能缩小投影，双目视差与深度约束只能部分限制这种补偿。</p>
 <p>这项实验测的是所有候选都有相同百分比的尺寸偏差。只有两只锥形瓶和一只量筒反复拍摄。结果不能直接当成实物公差，等比缩放会同时改变高度和半径。CV-005 的杯口拟合允许半径变化，属于另一种方法。</p>
 <p class="note">场景源自 Rui Li 等 LabUtopia，重摆后由 Mitsuba 渲染。<a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a></p></section>
-<p class="note">场景来自 Rui Li 等 LabUtopia。重摆、渲染与测距可视化遵循 <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>。</p></main>
+<p class="note">场景来自 Rui Li 等 LabUtopia。重摆、渲染与测距可视化遵循 <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a> · <a href="../summary.html">交互式全景总结</a>。</p></main>
 <script>
 const menu=document.getElementById('switch')
 fetch('../catalog.json').then(r=>r.json()).then(entries=>{
@@ -217,7 +246,7 @@ async function refresh(){
 rows.forEach((r,i)=>{
  for(let h of ['choice','compare','leftPick'])$(h).add(new Option(label(r),i))
  const tr=document.createElement('tr')
- tr.innerHTML='<td><button>'+label(r)+'</button></td><td style="background:linear-gradient(90deg,#b9ebdf '+r.acc+'%,transparent '+r.acc+'%)">'+f(r.acc)+'%</td><td>'+sign(r.acc-rows[0].acc)+' 点</td><td>'+f(r.mae)+'</td><td>'+sign(r.bias)+'</td><td>'+r.passed+'</td><td>'+r.correct+'</td>'
+ tr.innerHTML='<td><button>'+label(r)+'</button></td><td style="background:linear-gradient(90deg,var(--bar-fill) '+r.acc+'%,transparent '+r.acc+'%)">'+f(r.acc)+'%</td><td>'+sign(r.acc-rows[0].acc)+' 点</td><td>'+f(r.mae)+'</td><td>'+sign(r.bias)+'</td><td>'+r.passed+'</td><td>'+r.correct+'</td>'
  tr.querySelector('button').onclick=()=>{left=0;pick=i;draw();$('overview').scrollIntoView()}
  $('overall').append(tr)
 })

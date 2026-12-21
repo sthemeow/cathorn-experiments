@@ -150,6 +150,9 @@ for a in sorted(assets):
     (dest / a).parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(data / a, dest / a)
 pages = {"index.html"}
+if (root / "dashboard/summary.html").is_file():
+    pages.add("summary.html")
+    shutil.copyfile(root / "dashboard/summary.html", dest / "summary.html")
 if any(e.get("viewer") == "servo" for e in catalog):
     pages.add("servo.html")
     shutil.copyfile(root / "dashboard/servo.html", dest / "servo.html")

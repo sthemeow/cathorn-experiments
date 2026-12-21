@@ -1,4 +1,5 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>双目实验 · 条件对照</title>
+<script>(()=>{try{const k='cathorn_experiments_theme',s=localStorage.getItem(k),m=matchMedia('(prefers-color-scheme: dark)'),t=s==='dark'||s==='light'?s:(m.matches?'dark':'light');document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t}catch{}})()</script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f0f4f7;color:#142e42;font:15px/1.6 system-ui,sans-serif;font-variant-numeric:tabular-nums}
 header{background:#102b41;color:white}nav,main{width:min(96%,1320px);margin:auto;padding:0 12px}nav,.row,.tabs{display:flex;align-items:center;gap:8px;flex-wrap:wrap}nav,.row{justify-content:space-between}nav{min-height:60px}nav a{color:white}a{color:#146497}button,select{padding:7px 10px;font:inherit;font-size:14px;color:inherit;background:#fff;border:1px solid #c7d5df;border-radius:7px;cursor:pointer;max-width:100%}button:hover{border-color:#008478}nav select{color:#132e42;max-width:60%}
@@ -8,14 +9,44 @@ main{padding-bottom:36px}h1{font-size:clamp(22px,3vw,32px);margin:20px 0 3px}h2{
 .map{display:grid;grid-template-columns:40px repeat(6,1fr);gap:5px;margin:10px 0;text-align:center;font-size:13px;align-items:center}.map button{font-size:14px;font-weight:650;padding:10px 0;border:0}.map button[aria-pressed=true]{outline:2px solid #2b63cf;outline-offset:1px}.grid select{width:100%;margin-top:10px}.tabs{margin:9px 0}.tabs button[aria-pressed=true]{background:#155370;color:white}label{display:block}input{width:100%;accent-color:#087c70}figure{margin:0}img,canvas{display:block;width:100%;aspect-ratio:5/3;border-radius:8px;cursor:zoom-in}figcaption{margin:4px 0;font-weight:600}.frame{min-width:0}.frame h3{margin:8px 0;font-size:16px}dialog{border:none;border-radius:12px;width:min(1100px,96vw);padding:15px}dialog::backdrop{background:#0b233ac9}dialog canvas{max-height:80vh;object-fit:contain}#failure{color:#b23823}.ramp{display:inline-block;background:linear-gradient(90deg,#f2faf8,#0a493f);width:85px;height:9px;margin:0 6px}
 @media(max-width:760px){nav,main{padding:0 3px}section,details{padding:12px}#steps,.grid{grid-template-columns:1fr;gap:8px}.map{grid-template-columns:27px repeat(6,1fr);gap:3px;font-size:11px}.map button{font-size:11px;min-width:0;padding:9px 0}td,th{padding:6px;font-size:12px}#steps div{padding:8px}nav select{font-size:12px}}
 
-/* Shared experiment navigation */
+/* Shared experiment navigation & theme */
 body>header{background:#102b41;color:white}
 body>header>nav{width:100%;max-width:1360px;margin:auto;height:60px;min-height:60px;padding:0 clamp(12px,3vw,32px);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap}
 body>header>nav>a{font:500 14px/20px system-ui,sans-serif;white-space:nowrap;color:white;text-decoration:none}
 body>header>nav>a:hover{text-decoration:underline}
-body>header>nav>#switch{display:block;box-sizing:border-box;min-width:0;width:min(60%,335px);max-width:none;margin:0;height:36px;padding:0 8px;border:1px solid #c7d5df;border-radius:7px;background-color:white;color:#18344c;font:400 14px/1.4 system-ui,sans-serif;text-overflow:ellipsis}
+body>header>nav>#switch{display:block;box-sizing:border-box;min-width:0;width:min(55%,335px);max-width:none;margin:0 0 0 auto;flex:none;height:36px;padding:0 8px;border:1px solid #c7d5df;border-radius:7px;background-color:white;color:#18344c;font:400 14px/1.4 system-ui,sans-serif;text-overflow:ellipsis}
+body>header>nav>.theme-toggle{display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;width:36px;height:36px;margin:0;padding:0;border:1px solid #4d6077;border-radius:7px;background:#1d3850;color:#fff;font:500 15px/1 system-ui,sans-serif;cursor:pointer}
+body>header>nav>.theme-toggle:hover{border-color:#70a7ff;background:#274764}
+
+/* Dark theme */
+html[data-theme="dark"]{color-scheme:dark}
+html[data-theme="dark"] body{background:#0b1220;color:#e6edf7}
+html[data-theme="dark"] body>header{background:#091322;border-bottom:1px solid #1e2f47}
+html[data-theme="dark"] body>header>nav>#switch{background-color:#162338;border-color:#365070;color:#e6edf7}
+html[data-theme="dark"] section,html[data-theme="dark"] details,html[data-theme="dark"] dialog{background:#111c2e;border-color:#253752;color:#e6edf7}
+html[data-theme="dark"] a{color:#60a5fa}
+html[data-theme="dark"] body>header>nav>a{color:#fff}
+html[data-theme="dark"] button,html[data-theme="dark"] select{background:#162338;border-color:#2f4564;color:#e6edf7}
+html[data-theme="dark"] button:hover{border-color:#38bdf8}
+html[data-theme="dark"] .tabs button[aria-pressed=true]{background:#0f766e;border-color:#14b8a6;color:#fff}
+html[data-theme="dark"] small,html[data-theme="dark"] .note,html[data-theme="dark"] figcaption{color:#9ab0c9}
+html[data-theme="dark"] #steps div{background:#122a2e;border-left-color:#2dd4bf}
+html[data-theme="dark"] #steps b,html[data-theme="dark"] strong{color:#2dd4bf}
+html[data-theme="dark"] th{background:#162338;color:#cbd5e1;border-bottom-color:#253752}
+html[data-theme="dark"] td{border-bottom-color:#1f3047}
+html[data-theme="dark"] td:first-child{background:#111c2e}
+html[data-theme="dark"] th:first-child{background:#162338}
+html[data-theme="dark"] tr.on td{background:#123632;color:#5eead4}
+html[data-theme="dark"] tr:hover td{background:#1a2d45}
+html[data-theme="dark"] .map button{background:#1d2d44;color:#9ab0c9}
+html[data-theme="dark"] .map button[aria-pressed=true]{outline-color:#60a5fa}
+html[data-theme="dark"] #plot svg path{stroke:#2a3f5c}
+html[data-theme="dark"] #plot svg g{fill:#9ab0c9}
+html[data-theme="dark"] #failure{color:#f87171}
 </style></head>
-<body><header><nav><a href="./?library">← 返回实验库</a><select id="switch" aria-label="切换实验"></select></nav></header><main>
+<body><header><nav><a href="./?library">← 返回实验库</a><select id="switch" aria-label="切换实验"></select><button id="themeToggle" type="button" class="theme-toggle" aria-label="切换深浅色模式"></button></nav></header>
+<script>(()=>{const k='cathorn_experiments_theme',b=document.getElementById('themeToggle');if(!b)return;const apply=t=>{document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t;const d=t==='dark';b.innerHTML=d?'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>':'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';b.title=d?'切换为浅色模式':'切换为夜间模式';b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',String(d))};apply(document.documentElement.dataset.theme==='dark'?'dark':'light');b.onclick=()=>{const n=document.documentElement.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem(k,n)}catch{};apply(n)};try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',e=>{const s=localStorage.getItem(k);if(s!=='dark'&&s!=='light')apply(e.matches?'dark':'light')});addEventListener('storage',e=>{if(e.key===k&&(e.newValue==='dark'||e.newValue==='light'))apply(e.newValue)})}catch{}})()</script>
+<main>
 <h1 id="title"></h1><div id="scope" class="note"></div><p id="failure"></p>
 <section><h2>测试方法</h2><div id="steps"></div><details open><summary>模型、设置与评分口径</summary><div id="recipe"></div></details><h2>实验结论</h2><p class="conclusion" id="result"></p><p class="note" id="limit"></p></section>
 <section hidden id="review66"><div class="row"><h2>多框分割 · 先回退还是先删框？</h2><a download="CV006-review.csv" id="csv66">逐眼 CSV · 496 行</a></div>
@@ -64,7 +95,7 @@ body>header>nav>#switch{display:block;box-sizing:border-box;min-width:0;width:mi
 <div class="grid"><div><select id="left" aria-label="左侧方法"></select><div id="map0" class="map"></div></div><div><select id="right" aria-label="右侧方法"></select><div id="map1" class="map"></div></div></div>
 <div class="grid"><label>拍摄距离 <b id="d"></b><input id="dist" type="range" min="0" max="6"></label><label>相机间距 <b id="b"></b><input id="space" type="range" min="0" max="5"></label></div><div class="scroll" id="angles"></div></section>
 <section><h2 id="sample"></h2><div class="tabs" id="tabs"></div><p id="key" class="note"></p><div class="scroll" id="detail"></div><div id="pictures" class="grid"></div></section>
-<p class="note">场景源自 Rui Li 等 LabUtopia，重摆后用 Mitsuba 渲染。<a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a> · 预览图经过压缩，评分使用原始数据。</p>
+<p class="note">场景源自 Rui Li 等 LabUtopia，重摆后用 Mitsuba 渲染。<a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a> · 预览图经过压缩，评分使用原始数据 · <a href="./summary.html">交互式全景总结</a></p>
 </main><dialog id="zoom"><div class="row"><b id="caption"></b><button onclick="this.closest('dialog').close()">关闭</button></div><div id="large"></div></dialog>
 <script type="module">
 const $=id=>document.getElementById(id),load=async url=>{const r=await fetch(url);if(!r.ok)throw Error(url);return r.json()}

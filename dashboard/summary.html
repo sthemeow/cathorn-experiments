@@ -1,0 +1,4290 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>透明器皿 &lt;1 mm 全周期实验与技术交互工作台</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("cathorn_experiments_theme");
+        var preferDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        var theme = saved === "dark" || saved === "light" ? saved : (preferDark ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", theme);
+        document.documentElement.style.colorScheme = theme;
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+/* =========================================================
+   Theme Tokens: Light (Default) & Dark (Night Mode)
+   Zero hardcoded light surfaces or text colors below!
+   ========================================================= */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f2f5f8;
+  --surface: #ffffff;
+  --surface-alt: #f1f5f9;
+  --surface-hover: #f8fafc;
+  --topbar-bg: rgba(255, 255, 255, 0.9);
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+
+  --text: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #475569;
+  --text-subtle: #64748b;
+
+  --badge-dark-bg: #0f172a;
+  --badge-dark-ink: #ffffff;
+
+  --primary: #2563eb;
+  --primary-soft: #eff6ff;
+  --primary-border: #93c5fd;
+  --primary-ink: #1e40af;
+
+  --ok: #059669;
+  --ok-soft: #ecfdf5;
+  --ok-border: #6ee7b7;
+  --ok-ink: #065f46;
+
+  --warn: #d97706;
+  --warn-soft: #fffbeb;
+  --warn-border: #fcd34d;
+  --warn-ink: #92400e;
+
+  --bad: #dc2626;
+  --bad-soft: #fef2f2;
+  --bad-border: #fca5a5;
+  --bad-ink: #991b1b;
+
+  --purple: #7c3aed;
+  --purple-soft: #f5f3ff;
+  --purple-border: #c4b5fd;
+  --purple-ink: #5b21b6;
+
+  --track-bg: #e2e8f0;
+  --solid-primary: #2563eb;
+  --solid-ok: #059669;
+  --solid-purple: #7c3aed;
+  --solid-bad: #dc2626;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.07);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0b1220;
+  --surface: #111c2e;
+  --surface-alt: #162338;
+  --surface-hover: #1f2b40;
+  --topbar-bg: rgba(11, 18, 32, 0.92);
+  --border: #253752;
+  --border-strong: #344663;
+
+  --text: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --text-subtle: #8295ae;
+
+  --badge-dark-bg: #e2e8f0;
+  --badge-dark-ink: #0f172a;
+
+  --primary: #60a5fa;
+  --primary-soft: rgba(59, 130, 246, 0.16);
+  --primary-border: rgba(96, 165, 250, 0.44);
+  --primary-ink: #bfdbfe;
+
+  --ok: #34d399;
+  --ok-soft: rgba(16, 185, 129, 0.15);
+  --ok-border: rgba(52, 211, 153, 0.42);
+  --ok-ink: #a7f3d0;
+
+  --warn: #fbbf24;
+  --warn-soft: rgba(245, 158, 11, 0.15);
+  --warn-border: rgba(251, 191, 36, 0.42);
+  --warn-ink: #fde68a;
+
+  --bad: #f87171;
+  --bad-soft: rgba(239, 68, 68, 0.15);
+  --bad-border: rgba(248, 113, 113, 0.44);
+  --bad-ink: #fecaca;
+
+  --purple: #a78bfa;
+  --purple-soft: rgba(139, 92, 246, 0.17);
+  --purple-border: rgba(167, 139, 250, 0.44);
+  --purple-ink: #ddd6fe;
+
+  --track-bg: #243248;
+  --solid-primary: #2563eb;
+  --solid-ok: #059669;
+  --solid-purple: #7c3aed;
+  --solid-bad: #dc2626;
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+}
+
+/* =========================================================
+   Sticky Topbar + Primary Tab Navigation + Theme Switch
+   ========================================================= */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--topbar-bg);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+
+.topbar-inner {
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 8px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.brand-badge {
+  background: var(--badge-dark-bg);
+  color: var(--badge-dark-ink);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 7px;
+  border-radius: 6px;
+}
+
+.brand-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text);
+  letter-spacing: -0.01em;
+}
+
+.tab-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--surface-alt);
+  padding: 3px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+.tab-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 6px 11px;
+  border-radius: 7px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.15s ease;
+}
+
+.tab-btn:hover {
+  color: var(--text);
+  background: var(--surface-hover);
+}
+
+.tab-btn.active {
+  background: var(--surface);
+  color: var(--primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.tab-num {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  width: 17px;
+  height: 17px;
+  border-radius: 5px;
+  background: var(--surface-alt);
+  color: var(--text-subtle);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tab-btn.active .tab-num {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.tab-count {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  padding: 1px 5px;
+  border-radius: 99px;
+  background: var(--surface-alt);
+  color: var(--text-subtle);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.theme-btn {
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 11px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.15s ease;
+}
+
+.theme-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+/* =========================================================
+   Main Container & Slim KPI Strip
+   ========================================================= */
+.container {
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 12px 18px 36px;
+}
+
+.summary-strip {
+  margin-bottom: 12px;
+}
+
+.kpi-strip {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.kpi-pill {
+  flex: 1 1 200px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  box-shadow: var(--shadow-sm);
+}
+
+.kpi-num {
+  font-family: var(--font-mono);
+  font-size: 14.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+}
+
+.kpi-num.primary { color: var(--primary); }
+.kpi-num.ok { color: var(--ok); }
+.kpi-num.bad { color: var(--bad); }
+.kpi-num.purple { color: var(--purple); }
+
+.kpi-txt {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.scope-toggle {
+  border: 1px solid var(--warn-border);
+  background: var(--warn-soft);
+  color: var(--warn-ink);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 8px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: opacity 0.15s;
+}
+
+.scope-toggle:hover { opacity: 0.9; }
+
+.scope-drawer {
+  margin-top: 8px;
+  padding: 9px 13px;
+  background: var(--warn-soft);
+  border: 1px solid var(--warn-border);
+  border-radius: 9px;
+  font-size: 12px;
+  color: var(--warn-ink);
+}
+
+/* =========================================================
+   View Panels & Sub-bars
+   ========================================================= */
+.view-panel { display: block; }
+.view-panel[hidden] { display: none; }
+
+.subbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.segmented {
+  display: inline-flex;
+  gap: 4px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  padding: 3px;
+  border-radius: 9px;
+  flex-wrap: wrap;
+}
+
+.seg-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.seg-btn:hover { color: var(--text); }
+
+.seg-btn.active {
+  background: var(--surface);
+  color: var(--primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.subbar-hint {
+  font-size: 12px;
+  color: var(--text-subtle);
+}
+
+/* =========================================================
+   VIEW 1: Toolbar, Selection Banner & 6-Stage Flowchart
+   ========================================================= */
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.preset-group {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.preset-btn {
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.preset-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.preset-btn.active {
+  background: var(--badge-dark-bg);
+  border-color: var(--badge-dark-bg);
+  color: var(--badge-dark-ink);
+}
+.preset-btn.active.tone-ok { background: var(--solid-ok); border-color: var(--solid-ok); color: #fff; }
+.preset-btn.active.tone-purple { background: var(--solid-purple); border-color: var(--solid-purple); color: #fff; }
+.preset-btn.active.tone-bad { background: var(--solid-bad); border-color: var(--solid-bad); color: #fff; }
+.preset-btn.active.tone-primary { background: var(--solid-primary); border-color: var(--solid-primary); color: #fff; }
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11.5px;
+  color: var(--text-subtle);
+}
+
+.legend-item { display: inline-flex; align-items: center; gap: 5px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.dot.winner { background: var(--ok); }
+.dot.conditional { background: var(--primary); }
+.dot.rejected { background: var(--bad); }
+
+.selection-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 13px;
+  border-radius: 9px;
+  background: var(--primary-soft);
+  border: 1px solid var(--primary-border);
+  color: var(--primary-ink);
+  margin-bottom: 10px;
+  font-size: 12.5px;
+  flex-wrap: wrap;
+}
+
+.selection-banner.mode-ok { background: var(--ok-soft); border-color: var(--ok-border); color: var(--ok-ink); }
+.selection-banner.mode-bad { background: var(--bad-soft); border-color: var(--bad-border); color: var(--bad-ink); }
+.selection-banner.mode-purple { background: var(--purple-soft); border-color: var(--purple-border); color: var(--purple-ink); }
+
+.banner-sub {
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+
+.clear-btn {
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.14s;
+}
+
+.clear-btn:hover:not(:disabled) {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--surface-hover);
+}
+
+.clear-btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+/* Flowchart */
+.flowchart-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 12px;
+  box-shadow: var(--shadow-sm);
+  overflow-x: auto;
+}
+
+.flowchart-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(195px, 1fr));
+  gap: 11px;
+}
+
+.stage-col {
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  position: relative;
+  transition: all 0.18s ease;
+}
+
+.stage-col:not(:last-child)::after {
+  content: "→";
+  position: absolute;
+  right: -11px;
+  top: 16px;
+  width: 11px;
+  text-align: center;
+  font-weight: 800;
+  font-size: 13px;
+  color: var(--text-subtle);
+  z-index: 2;
+}
+
+.stage-col.dimmed { opacity: 0.35; }
+
+.stage-col.highlighted {
+  background: var(--surface);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px var(--primary-soft);
+}
+.stage-col.highlighted.tone-ok { border-color: var(--ok); box-shadow: 0 0 0 2px var(--ok-soft); }
+.stage-col.highlighted.tone-bad { border-color: var(--bad); box-shadow: 0 0 0 2px var(--bad-soft); }
+.stage-col.highlighted.tone-purple { border-color: var(--purple); box-shadow: 0 0 0 2px var(--purple-soft); }
+
+.stage-header {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 6px;
+}
+
+.stage-code {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--primary);
+  letter-spacing: 0.04em;
+}
+
+.stage-name {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text);
+  margin-top: 1px;
+}
+
+.tech-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.tech-pill {
+  text-align: left;
+  width: 100%;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 7px;
+  padding: 5px 7px;
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  transition: all 0.14s ease;
+  border-left: 3px solid var(--border-strong);
+}
+
+.tech-pill.status-winner { border-left-color: var(--ok); }
+.tech-pill.status-conditional { border-left-color: var(--primary); }
+.tech-pill.status-rejected { border-left-color: var(--bad); }
+
+.tech-pill:hover {
+  border-color: var(--primary);
+  background: var(--surface-hover);
+}
+
+.tech-pill.dimmed { opacity: 0.3; }
+
+.tech-pill.active {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary-ink);
+}
+.tech-pill.active.status-winner {
+  background: var(--ok-soft);
+  border-color: var(--ok);
+  color: var(--ok-ink);
+}
+.tech-pill.active.status-rejected {
+  background: var(--bad-soft);
+  border-color: var(--bad);
+  color: var(--bad-ink);
+}
+
+.tech-pill-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 5px;
+  line-height: 1.3;
+}
+
+.tech-cv-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+
+.cv-micro {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--surface-alt);
+  color: var(--text-subtle);
+  line-height: 1.45;
+}
+
+.tech-pill.active .cv-micro {
+  background: var(--surface);
+  color: inherit;
+}
+
+/* =========================================================
+   VIEW 1: Compact Master-Detail Split Workspace
+   ========================================================= */
+.workspace-split {
+  display: grid;
+  grid-template-columns: 345px 1fr;
+  gap: 14px;
+  margin-top: 12px;
+  align-items: start;
+}
+
+.exp-rail {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 10px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  max-height: 580px;
+}
+
+.rail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--text-secondary);
+}
+
+.rail-filters {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.exp-list {
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.phase-chip {
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 7px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.phase-chip:hover { border-color: var(--primary); color: var(--primary); }
+
+.phase-chip.active {
+  background: var(--solid-primary);
+  border-color: var(--solid-primary);
+  color: #fff;
+}
+
+.phase-group-title {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--text-subtle);
+  margin: 8px 0 4px;
+  padding-left: 3px;
+}
+.phase-group-title:first-child { margin-top: 0; }
+
+.exp-item {
+  width: 100%;
+  text-align: left;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  border-radius: 8px;
+  padding: 8px 9px;
+  margin-bottom: 5px;
+  cursor: pointer;
+  transition: all 0.13s;
+  font-family: var(--font-sans);
+}
+
+.exp-item:hover {
+  border-color: var(--primary);
+  background: var(--surface-hover);
+}
+
+.exp-item.selected {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.exp-item.matched-by-tech {
+  border-color: var(--purple-border);
+  background: var(--purple-soft);
+}
+
+.exp-item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 3px;
+}
+
+.exp-id-badge {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.verdict-pill {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 99px;
+  white-space: nowrap;
+}
+
+.verdict-pill.ok { background: var(--ok-soft); color: var(--ok-ink); border: 1px solid var(--ok-border); }
+.verdict-pill.warning, .verdict-pill.mid, .verdict-pill.warn { background: var(--warn-soft); color: var(--warn-ink); border: 1px solid var(--warn-border); }
+.verdict-pill.bad { background: var(--bad-soft); color: var(--bad-ink); border: 1px solid var(--bad-border); }
+.verdict-pill.primary { background: var(--primary-soft); color: var(--primary-ink); border: 1px solid var(--primary-border); }
+.verdict-pill.purple { background: var(--purple-soft); color: var(--purple-ink); border: 1px solid var(--purple-border); }
+
+.exp-item-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.32;
+}
+
+.exp-item-meta {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+.mini-stage {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  padding: 1px 4px;
+  border-radius: 4px;
+}
+
+/* Right Inspector (Compact 2-Col Interior!) */
+.inspector {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 16px 18px;
+  box-shadow: var(--shadow-sm);
+  max-height: 580px;
+  overflow-y: auto;
+}
+
+.insp-header {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+}
+
+.insp-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.insp-badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.mono-tag {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 800;
+  background: var(--badge-dark-bg);
+  color: var(--badge-dark-ink);
+  padding: 2px 7px;
+  border-radius: 6px;
+}
+
+.meta-tag {
+  font-size: 11px;
+  color: var(--text-muted);
+  background: var(--surface-alt);
+  padding: 2px 7px;
+  border-radius: 6px;
+}
+
+.insp-title {
+  margin: 0 0 4px;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--text);
+}
+
+.insp-question {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.insp-headline {
+  background: var(--surface-alt);
+  border-left: 3.5px solid var(--primary);
+  padding: 9px 12px;
+  border-radius: 0 8px 8px 0;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 12px;
+  color: var(--text);
+}
+.insp-headline.ok { background: var(--ok-soft); border-left-color: var(--ok); color: var(--ok-ink); }
+.insp-headline.bad { background: var(--bad-soft); border-left-color: var(--bad); color: var(--bad-ink); }
+.insp-headline.warning, .insp-headline.mid { background: var(--warn-soft); border-left-color: var(--warn); color: var(--warn-ink); }
+
+.insp-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.insp-block { margin-bottom: 12px; }
+.insp-block:last-child { margin-bottom: 0; }
+
+.insp-block h4 {
+  margin: 0 0 6px;
+  font-size: 11.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-subtle);
+}
+
+.bar-list { display: flex; flex-direction: column; gap: 7px; }
+
+.bar-row {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 7px 10px;
+}
+
+.bar-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 4px;
+  font-size: 12px;
+}
+
+.bar-label { font-weight: 700; color: var(--text); }
+.bar-val { font-family: var(--font-mono); font-weight: 800; font-size: 11.5px; white-space: nowrap; }
+.bar-val.ok { color: var(--ok); }
+.bar-val.mid { color: var(--primary); }
+.bar-val.warn { color: var(--warn); }
+.bar-val.bad { color: var(--bad); }
+
+.bar-track {
+  height: 6px;
+  background: var(--track-bg);
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.bar-fill { height: 100%; border-radius: 99px; transition: width 0.3s ease; }
+.bar-fill.ok { background: var(--ok); }
+.bar-fill.mid { background: var(--primary); }
+.bar-fill.warn { background: var(--warn); }
+.bar-fill.bad { background: var(--bad); }
+
+.bar-sub {
+  font-size: 11px;
+  color: var(--text-subtle);
+  margin-top: 3px;
+}
+
+.chip-row { display: flex; gap: 5px; flex-wrap: wrap; }
+
+.clickable-tech {
+  border: 1px solid var(--border-strong);
+  background: var(--bg);
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  color: var(--text);
+  transition: all 0.13s;
+}
+
+.clickable-tech:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.takeaway-list {
+  margin: 0;
+  padding-left: 16px;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+.takeaway-list li { margin-bottom: 5px; }
+
+.limit-box {
+  background: var(--bg);
+  border: 1px dashed var(--border-strong);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.next-box {
+  margin-top: 10px;
+  background: var(--primary-soft);
+  border: 1px solid var(--primary-border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 12px;
+  color: var(--primary-ink);
+  font-weight: 700;
+}
+
+/* Tech Provenance Cards inside Inspector */
+.tech-exp-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tech-exp-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.tech-exp-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tech-exp-finding {
+  font-size: 12.5px;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.tech-exp-meta {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+/* =========================================================
+   VIEW 2: Scenarios & Per-Stage Comparisons
+   ========================================================= */
+.scenario-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(410px, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.scenario-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.scenario-card.tone-ok { border-color: var(--ok-border); }
+.scenario-card.tone-purple { border-color: var(--purple-border); }
+.scenario-card.tone-bad { border-color: var(--bad-border); }
+
+.sc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.scenario-card h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.35;
+}
+
+.sc-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.sc-metric {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 8px;
+}
+
+.sc-metric-lbl {
+  font-size: 10.5px;
+  color: var(--text-subtle);
+  font-weight: 700;
+}
+
+.sc-metric-val {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--text);
+  margin-top: 2px;
+  line-height: 1.3;
+}
+
+.bp-flow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+
+.bp-node {
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--surface-alt);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  padding: 2px 7px;
+  border-radius: 6px;
+}
+
+.bp-arrow { color: var(--text-subtle); font-size: 11px; font-weight: 800; }
+
+.sc-notes {
+  font-size: 12px;
+  color: var(--text-secondary);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.sc-foot {
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.action-btn {
+  border: none;
+  background: var(--solid-primary);
+  color: #fff;
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.action-btn.tone-ok { background: var(--solid-ok); }
+.action-btn.tone-purple { background: var(--solid-purple); }
+.action-btn.tone-bad { background: var(--solid-bad); }
+.action-btn:hover { opacity: 0.9; }
+
+/* Stage Comparison Cards (Tab 2B) */
+.stage-filter-bar {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.stage-compare-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.stage-compare-grid.single-col {
+  grid-template-columns: 1fr;
+}
+
+.stage-cmp-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.stage-cmp-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 8px;
+}
+
+.stage-cmp-title h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.stage-cmp-q {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.cmp-zone {
+  border-radius: 9px;
+  padding: 9px 11px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.cmp-zone.best {
+  background: var(--ok-soft);
+  border-color: var(--ok-border);
+}
+
+.cmp-zone.avoid {
+  background: var(--bad-soft);
+  border-color: var(--bad-border);
+}
+
+.cmp-zone-label {
+  font-size: 11px;
+  font-weight: 800;
+  margin-bottom: 4px;
+  color: var(--text-subtle);
+}
+.cmp-zone.best .cmp-zone-label { color: var(--ok-ink); }
+.cmp-zone.avoid .cmp-zone-label { color: var(--bad-ink); }
+
+.cmp-item {
+  font-size: 12.5px;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+.cmp-item:last-child { margin-bottom: 0; }
+
+.cmp-item-metric {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--primary);
+  margin: 2px 0;
+}
+.cmp-zone.best .cmp-item-metric { color: var(--ok-ink); }
+
+.cmp-item-desc {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.cmp-cites {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-top: 5px;
+}
+
+/* =========================================================
+   VIEW 3: Traceability, Reasoning Chain & Tech Matrix
+   ========================================================= */
+.filter-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.chip-filter-group {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.search-input {
+  padding: 6px 11px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 8px;
+  font-size: 12.5px;
+  min-width: 240px;
+  font-family: var(--font-sans);
+}
+
+.search-input::placeholder { color: var(--text-subtle); }
+
+.cite-btn {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 800;
+  background: var(--primary-soft);
+  color: var(--primary-ink);
+  border: 1px solid var(--primary-border);
+  border-radius: 5px;
+  padding: 2px 6px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.13s;
+}
+
+.cite-btn:hover {
+  background: var(--solid-primary);
+  color: #fff;
+}
+
+.reasoning-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.premise-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.premise-step {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--primary);
+}
+
+.premise-card h3 {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.35;
+  color: var(--text);
+}
+
+.premise-claim {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.evidence-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.evidence-item {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 6px 9px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+}
+
+.premise-implication {
+  margin-top: auto;
+  padding: 8px 10px;
+  background: var(--ok-soft);
+  border: 1px solid var(--ok-border);
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ok-ink);
+}
+
+.antipattern-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 10px;
+}
+
+.anti-card {
+  background: var(--surface);
+  border: 1px solid var(--bad-border);
+  border-left: 3.5px solid var(--bad);
+  border-radius: 10px;
+  padding: 11px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.anti-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--bad-ink);
+}
+
+.anti-detail {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+/* =========================================================
+   Tables & Section Sub-heads
+   ========================================================= */
+.block-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 10px 0 8px;
+}
+
+.block-head h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.block-head span {
+  font-size: 12px;
+  color: var(--text-subtle);
+}
+
+.table-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow-x: auto;
+  box-shadow: var(--shadow-sm);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+th, td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+  color: var(--text-secondary);
+}
+
+th {
+  background: var(--surface-alt);
+  font-weight: 800;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+td strong { color: var(--text); }
+
+tbody tr.clickable-row {
+  cursor: pointer;
+  transition: background 0.12s;
+}
+
+tbody tr.clickable-row:hover { background: var(--primary-soft); }
+
+.cell-sub {
+  font-size: 11px;
+  color: var(--text-subtle);
+  margin-top: 2px;
+}
+
+.inline-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.tech-link-btn {
+  border: 1px solid var(--border-strong);
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 6px;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.12s;
+}
+
+.tech-link-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+
+/* =========================================================
+   Responsive Breakpoints
+   ========================================================= */
+@media (max-width: 1160px) {
+  .workspace-split { grid-template-columns: 1fr; }
+  .exp-rail { max-height: 300px; }
+  .inspector { max-height: none; }
+  .insp-grid { grid-template-columns: 1fr; }
+  .reasoning-grid, .stage-compare-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 720px) {
+  .container { padding: 10px 12px 30px; }
+  .scenario-grid { grid-template-columns: 1fr; }
+  .sc-metrics { grid-template-columns: 1fr; }
+  .search-input { width: 100%; min-width: 0; }
+}
+
+
+/* === Cathorn Experiments Shared Topbar Integration === */
+.site-header {
+  background: #102b41;
+  color: #ffffff;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+[data-theme="dark"] .site-header {
+  background: #091322;
+  border-bottom-color: #1e2f47;
+}
+.site-header > nav {
+  width: 100%;
+  max-width: 1360px;
+  margin: auto;
+  height: 60px;
+  min-height: 60px;
+  padding: 0 clamp(12px, 3vw, 32px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+.site-header > nav > a {
+  font: 500 14px/20px system-ui, sans-serif;
+  white-space: nowrap;
+  color: #ffffff;
+  text-decoration: none;
+}
+.site-header > nav > a:hover {
+  text-decoration: underline;
+}
+.site-header > nav > #switch {
+  display: block;
+  box-sizing: border-box;
+  min-width: 0;
+  width: min(55%, 335px);
+  max-width: none;
+  margin: 0 0 0 auto;
+  flex: none;
+  height: 36px;
+  padding: 0 8px;
+  border: 1px solid #c7d5df;
+  border-radius: 7px;
+  background-color: #ffffff;
+  color: #18344c;
+  font: 400 14px/1.4 system-ui, sans-serif;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+[data-theme="dark"] .site-header > nav > #switch {
+  background-color: #162338;
+  border-color: #365070;
+  color: #e6edf7;
+}
+.site-header > nav > .theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  box-sizing: border-box;
+  width: 36px;
+  height: 36px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid #4d6077;
+  border-radius: 7px;
+  background: #1d3850;
+  color: #ffffff;
+  font: 500 15px/1 system-ui, sans-serif;
+  cursor: pointer;
+}
+.site-header > nav > .theme-toggle:hover {
+  border-color: #70a7ff;
+  background: #274764;
+}
+.ext-exp-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 7px;
+  border: 1px solid var(--primary-border);
+  background: var(--primary-soft);
+  color: var(--primary-ink);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: filter 0.15s ease;
+}
+.ext-exp-link:hover {
+  filter: brightness(0.95);
+  text-decoration: underline;
+}
+[data-theme="dark"] .ext-exp-link:hover {
+  filter: brightness(1.15);
+}
+.site-footer {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 0 clamp(12px, 3vw, 32px) 32px;
+  font-size: 12.5px;
+  color: var(--text-subtle);
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.site-footer a {
+  color: var(--primary);
+  text-decoration: none;
+}
+.site-footer a:hover {
+  text-decoration: underline;
+}
+
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <nav>
+      <a href="./?library">← 返回实验库</a>
+      <select id="switch" aria-label="切换实验"><option value="__summary__">全景总结 · 6 阶段流程 × 18 组实验</option></select>
+      <button id="themeToggle" type="button" class="theme-toggle" aria-label="切换深浅色模式"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+    </nav>
+  </header>
+  <!-- Sticky Workbench Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-badge">#Computer-Vision</span>
+        <span class="brand-title">透明器皿 &lt;1 mm 实验与技术全景</span>
+      </div>
+
+      <nav class="tab-bar" role="tablist" aria-label="主视图切换">
+        <button class="tab-btn active" role="tab" aria-selected="true" data-tab="flow">
+          <span class="tab-num">1</span>流程图 × 实验映射
+        </button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="compare">
+          <span class="tab-num">2</span>多场景 &amp; 分流程对比
+        </button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="trace">
+          <span class="tab-num">3</span>结论溯源 &amp; 技术关系
+        </button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="table">
+          <span class="tab-num">4</span>全量实验库 <span class="tab-count">18</span>
+        </button>
+      </nav>
+
+
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Slim KPI & Scope Strip (replaces tall hero) -->
+    <section class="summary-strip">
+      <div class="kpi-strip">
+        <div class="kpi-pill">
+          <span class="kpi-num primary">18 组 / 36 项</span>
+          <span class="kpi-txt">实验单元 / 流程技术（12/17–12/21）</span>
+        </div>
+        <div class="kpi-pill">
+          <span class="kpi-num bad">5–15 mm</span>
+          <span class="kpi-txt">改图+稠密双目物理上限（R²=0.9992）</span>
+        </div>
+        <div class="kpi-pill">
+          <span class="kpi-num ok">0.29 / 0.33 / 0.62 mm</span>
+          <span class="kpi-txt">最佳闭环：C2 共焦 / B5 同框 / B 偏振</span>
+        </div>
+        <div class="kpi-pill">
+          <span class="kpi-num purple">1.26 mm · 45 ms/帧</span>
+          <span class="kpi-txt">CV-011 零 CAD 库外新器皿 4 帧流式</span>
+        </div>
+        <button class="scope-toggle" id="scope-toggle" type="button" aria-expanded="false">
+          ⓘ 仿真口径声明
+        </button>
+      </div>
+      <div class="scope-drawer" id="scope-drawer" hidden>
+        <strong>口径与范围声明：</strong>全部 18 组核心实验均基于 <strong>Mitsuba 3 物理光线追踪 + UR5e 6 轴运动学仿真</strong>（尚未连接实拍相机与真机机械臂）。跨实验对比已严格标注各自评分对象（表面像素 ≤10 mm / 3D 包围盒中心 / 杯口中心 / 35% 杯身抓取点 / 机械臂末端 TCP），绝不混算不同口径指标。
+      </div>
+    </section>
+
+    <!-- VIEW 1: Flowchart × CV-XX Interactive Workspace -->
+    <section class="view-panel active" id="view-flow" role="tabpanel">
+      <div class="toolbar">
+        <div class="preset-group" id="preset-group"></div>
+        <div class="legend">
+          <span class="legend-item"><span class="dot winner"></span>胜出/推荐</span>
+          <span class="legend-item"><span class="dot conditional"></span>条件适用</span>
+          <span class="legend-item"><span class="dot rejected"></span>已证伪/避坑</span>
+        </div>
+      </div>
+
+      <div class="selection-banner" id="selection-banner"></div>
+
+      <div class="flowchart-wrap">
+        <div class="flowchart-grid" id="flowchart-grid"></div>
+      </div>
+
+      <div class="workspace-split">
+        <aside class="exp-rail">
+          <div class="rail-head" id="rail-head"></div>
+          <div class="rail-filters" id="phase-filters"></div>
+          <div class="exp-list" id="exp-list"></div>
+        </aside>
+
+        <article class="inspector" id="exp-inspector"></article>
+      </div>
+    </section>
+
+    <!-- VIEW 2: Multi-Scenario & Per-Stage Best Comparisons -->
+    <section class="view-panel" id="view-compare" role="tabpanel" hidden>
+      <div class="subbar">
+        <div class="segmented" id="compare-seg">
+          <button class="seg-btn active" data-compare-sub="scenarios">按部署场景对比（7 套方案）</button>
+          <button class="seg-btn" data-compare-sub="stages">按单流程阶段对比最佳（S1 → S6）</button>
+        </div>
+        <span class="subbar-hint" id="compare-hint">除了综合最佳双模方案外，横向对比不同预算、精度与速度诉求下的最优配置。</span>
+      </div>
+
+      <!-- Sub-view 2A: Scenarios -->
+      <div id="compare-scenarios">
+        <div class="scenario-grid" id="scenario-grid"></div>
+
+        <div class="block-head">
+          <h3>全方案关键指标横向对照表</h3>
+          <span>点击任意「支撑实验」徽章可直接切到流程图查看该实验</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>方案定位</th>
+                <th>硬件增量成本</th>
+                <th>代表精度（含严格口径）</th>
+                <th>速度 / 耗时</th>
+                <th>是否依赖 CAD</th>
+                <th>核心支撑实验</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="scenario-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Sub-view 2B: Per-Stage Best -->
+      <div id="compare-stages" hidden>
+        <div class="stage-filter-bar" id="stage-filter-bar"></div>
+        <div class="stage-compare-grid" id="stage-compare-grid"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: Conclusion Provenance & Tech-to-CV Traceability -->
+    <section class="view-panel" id="view-trace" role="tabpanel" hidden>
+      <div class="subbar">
+        <div class="segmented" id="trace-seg">
+          <button class="seg-btn active" data-trace-sub="conclusions">哪个结论由哪个实验得出（14 条）</button>
+          <button class="seg-btn" data-trace-sub="reasoning">推理证据链（P1–P6）与避坑红线</button>
+          <button class="seg-btn" data-trace-sub="techmatrix">36 项技术 ↔ CV-XX 关联矩阵</button>
+        </div>
+        <span class="subbar-hint" id="trace-hint">任意点击蓝色实验号或技术标签，立即跳转到流程图高亮联动。</span>
+      </div>
+
+      <!-- Sub-view 3A: Conclusions -> Experiments -->
+      <div id="trace-conclusions">
+        <div class="filter-bar">
+          <div class="chip-filter-group" id="conclusion-cats"></div>
+          <input type="search" id="conclusion-search" class="search-input" placeholder="搜索结论、实验号（如 CV-009 / 偏振 / 布儒斯特角）..." />
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:110px;">编号 / 类别</th>
+                <th>核心工程结论</th>
+                <th style="width:185px;">直接证明实验 (CV-XX)</th>
+                <th>关键定量铁证</th>
+                <th style="width:220px;">关联技术节点</th>
+              </tr>
+            </thead>
+            <tbody id="conclusions-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Sub-view 3B: Reasoning P1-P6 + Anti-patterns -->
+      <div id="trace-reasoning" hidden>
+        <div class="reasoning-grid" id="reasoning-grid"></div>
+        <div class="block-head" style="margin-top:20px;">
+          <h3>已被实验证伪的 7 条避坑红线</h3>
+          <span>点击每条红线的 CV-XX 徽章可直达原始证伪实验</span>
+        </div>
+        <div class="antipattern-grid" id="antipattern-grid"></div>
+      </div>
+
+      <!-- Sub-view 3C: 36 Techs <-> CV-XX Matrix -->
+      <div id="trace-techmatrix" hidden>
+        <div class="filter-bar">
+          <div class="chip-filter-group" id="techmatrix-stages"></div>
+          <div class="chip-filter-group" id="techmatrix-status"></div>
+          <input type="search" id="techmatrix-search" class="search-input" placeholder="搜索技术名、实验号或结论关键词..." />
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:74px;">阶段</th>
+                <th style="width:230px;">技术节点（点击反查）</th>
+                <th style="width:92px;">最终裁定</th>
+                <th style="width:210px;">测试过该技术的 CV-XX</th>
+                <th>实验验证结论与工程定位</th>
+              </tr>
+            </thead>
+            <tbody id="techmatrix-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: Full 18-Experiment Archive Table -->
+    <section class="view-panel" id="view-table" role="tabpanel" hidden>
+      <div class="filter-bar">
+        <div class="chip-filter-group" id="table-phase-filters"></div>
+        <input type="search" id="table-search" class="search-input" placeholder="搜索实验编号、技术、负责人或结论（如 SeeClear / 偏振 / KeyPose）..." />
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:145px;">实验编号</th>
+              <th style="width:130px;">日期 / 负责人</th>
+              <th>核心研究问题</th>
+              <th style="width:130px;">命中阶段</th>
+              <th style="width:140px;">评分口径</th>
+              <th>关键实测结果与结论</th>
+            </tr>
+          </thead>
+          <tbody id="exp-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>Cathorn Experiments · 透明器皿 &lt;1 mm 交互式全景总结工作台（Mitsuba 3 + UR5e 仿真）</span>
+    <span><a href="./?library">← 返回实验库</a></span>
+  </footer>
+  <script>
+// Verified experimental dataset for #Computer-Vision (2026-12-17 ~ 2026-12-21)
+// All numbers sourced directly from catalog.json, servo_data.json, size_data.json,
+// sweep_data.json, pinned summary (pt_759b6e29), and individual Raft Artifacts.
+
+window.CV_DATA = {
+  meta: {
+    title: "透明器皿 <1 mm 视觉感知与机械臂引导 · 全周期实验与技术工作台",
+    span: "2026-12-17 → 2026-12-21",
+    totalExperiments: 18,
+    totalTechs: 36,
+    totalCatalogIds: "CV-001-S ~ CV-011 + 6 项 CV-004 专项",
+    environmentNote: "全部 18 组核心实验均基于 Mitsuba 3 物理光线追踪与 UR5e 6 轴运动学仿真（尚未连接实拍相机与真机机械臂）。跨实验对比严格区分各自评分对象（表面像素 ≤10 mm / 3D 包围盒中心 / 杯口中心 / 35% 杯身抓取点 / 机械臂末端 TCP），不混算不同口径指标。"
+  },
+
+  // 6 Abstract Pipeline Stages (36 tested technologies)
+  stages: [
+    {
+      id: "S1",
+      code: "Stage 1",
+      name: "光学采集与标定",
+      en: "Sensing, Optics & Calibration",
+      desc: "决定玻璃边缘的物理信噪比、视差分辨率与外参基准。",
+      techs: [
+        { id: "T_RGB_STD", name: "被动双目 RGB (640×384)", status: "conditional", note: "适合远中景扫描与早期基准；但 1 px 视差在远距对应 7–12 mm，白墙装水边缘 SNR 仅 15.9×。" },
+        { id: "T_RGB_5MP", name: "近距 5MP 高清双目 (2448×2048)", status: "winner", note: "0.22–0.35 m 近距高分辨率大幅压低单像素物理尺度，是突破 <1 mm 的基础分辨率条件。" },
+        { id: "T_SWEEP_GEOM", name: "距离×基线参数扫描 (0.25–5 m)", status: "conditional", note: "增大基线与拉近距离可压低深度噪声，但 0.25 m 极近距触发视野触边裁切（11/12 触边），须靠帧间跟踪衔接。" },
+        { id: "T_CHARUCO", name: "侧翼/立柱 ChArUco 实时外参锁死", status: "winner", note: "每帧实时重标定双目微漂移与台面 Z=0；严禁在杯后铺满棋盘格（劫持杯沿崩至 49 mm）；<9° 平视须竖贴立柱。" },
+        { id: "T_POLAR", name: "5MP 偏振双目 (Sony IMX250MZR)", status: "winner", note: "路线 B 主视觉首选（~¥7k）：零对比白墙装水边缘 SNR 提 27.5×，达标率 62.5%（可信中位 0.622 mm），误放降 2.7×。" },
+        { id: "T_LWIR_STEREO", name: "单独双目 640×512 热像 (LWIR)", status: "rejected", note: "路线 C1（¥20k）被仿真证伪：F/1.0 锗镜头近距景深极浅 + 衍射 + 0.38 mm/px 尺度，达标率仅 20.8%（中位 2.28 mm）。" },
+        { id: "T_LWIR_MONO", name: "单目微型热像（仅作不透明掩码）", status: "winner", note: "路线 C2 正确用法：硼硅玻璃 8–14 μm 完全不透明，SNR 提 70.1×，作为掩码门控器极其有效。" },
+        { id: "T_CONFOCAL", name: "同轴光谱共焦位移探头 (±24° NA)", status: "winner", note: "路线 C2 终段精密兜底（全局中位 0.291 mm，装水白墙 0.135 mm）；球肩倾角 >24° 失回光，须手腕法向对准。" }
+      ]
+    },
+    {
+      id: "S2",
+      code: "Stage 2",
+      name: "目标检测与分割",
+      en: "Detection & Mask Gating",
+      desc: "从背景与相邻器皿中隔离目标；掩码只作门控，不直接定亚毫米深度。",
+      techs: [
+        { id: "T_T4T", name: "Trans4Trans Tiny 初筛", status: "rejected", note: "在 CV-002 渲染图上初筛召回仅 12%，深色台面 7/8 漏检；已被开放词汇 SAM 3 全面替代。" },
+        { id: "T_DINO_SAM2", name: "Grounding DINO + SAM 2.1", status: "conditional", note: "框放大 1024 px 逐框分割，IoU 94.83%，速度与召回均不如 SAM 3 拼图/回退。" },
+        { id: "T_SAM3_TEXT", name: "SAM 3 文字提示 / 分歧回退", status: "winner", note: "CV-006 逐眼比较框+文字与纯文字，分歧大时回退纯文字将 IoU 从 94.85% 提至 98.21%（F1 96.54%）。" },
+        { id: "T_SAM3_TILE", name: "SAM 3 上下拼图单次分割", status: "winner", note: "CV-004 #light：左右眼拼单图仅提示 glass 一次，分割耗时降至 0.215 s/对，整流程提速 6.5×。" },
+        { id: "T_FEWSHOT", name: "5/20-Shot 跨器皿少样本微调", status: "winner", note: "CV-010 Exp D：20-shot 切断双杯紧贴黏连（IoU 79.5%→92.95%），作原图边缘门控将黏连误差从 71–77 mm 压至 0.87–2.50 mm。" },
+        { id: "T_HOMO_SUB", name: "双目台面单应性背景相消", status: "conditional", note: "CV-008：|I_L - H(I_R)| 仅耗 25.2 ms CPU，即可消除背景纹理干扰并把玻璃边缘 SNR 提至 55.5×。" }
+      ]
+    },
+    {
+      id: "S3",
+      code: "Stage 3",
+      name: "特征表征分支",
+      en: "Opacification vs. Physical Edges",
+      desc: "课题胜负分水岭：像素级改图锁死 5–15 mm；原图物理边缘破 1 mm。",
+      techs: [
+        { id: "T_GRAY_FILL", name: "分支A · 掩码纯灰填充 (RGB 127)", status: "rejected", note: "虽优于原图和 SeeClear，但抹零内部立体 Fisher 信息，单目先验恒塌陷 30% 曲率（+5.4~+9.3 mm），100% 真值掩码 <1 mm 仅 7.91%。" },
+        { id: "T_SEECLEAR", name: "分支A · SeeClear 2D 扩散重绘", status: "rejected", note: "双眼独立 2D 生成引入 ~0.72 px 假纹理错位，放大为 ~9.45 mm 误差；单换种子跳变 2.63 mm，每对多耗 2+ 秒。" },
+        { id: "T_CONSIST_REPROJ", name: "分支A · 极线一致重投影重绘", status: "rejected", note: "先验复读定理（CV-004 #transfer & CV-010 C）：无真值一致重绘仅原样复读输入几何先验（残差 0.744 mm，0% <1 mm）。" },
+        { id: "T_BINARY_OFFSET", name: "分支A · 二值掩码外扩 (+1 px)", status: "rejected", note: "脆弱的开发集调参：对零样本或新微调掩码叠加 +1 px 外扩反而让达标数从 127 暴跌至 0 件（CV-004 #fewshot）。" },
+        { id: "T_SUBPX_EDGE", name: "分支B · 原图亚像素全反射物理边缘", status: "winner", note: "舍弃二值轮廓依赖，在掩码门控区内直接锁定原图外壁/杯口亚像素强度与切向相干峰值，对 ±1–2 px 掩码膨胀完全免疫。" },
+        { id: "T_MULTI_EDGE", name: "分支B · 多基元联合特征 (E4)", status: "winner", note: "CV-010：杯口 + 双外壁 + 3D 倒嘴 + 前半圈向空气底板接触弧（剔除后壁水折射），无台垫也能解耦 ±4.5% 高度公差。" },
+        { id: "T_DOLP_EDGE", name: "分支B · Stokes 偏振 (S1,S2) 边缘", status: "winner", note: "CV-009：去畸变前先对有符号 (S1,S2) 做 σ≈1.1 px 平滑再求模长，避免瑞利正偏置，在白墙/装水/浑浊泡沫下稳健锁边。" }
+      ]
+    },
+    {
+      id: "S4",
+      code: "Stage 4",
+      name: "3D 深度与几何求解",
+      en: "3D Depth, Pose & Shape Solving",
+      desc: "由 2D 特征还原 3D 位姿与器型；按是否具备 CAD 分精密与零 CAD 双模。",
+      techs: [
+        { id: "T_FS_DENSE", name: "FoundationStereo 稠密双目深度", status: "conditional", note: "原图透明仅 13.30% (≤10 mm)；原位不透明纹理 CAD 跑稠密双目抓取仍偏 9.36 mm。不适用于 <1 mm 精抓，降级作环境避障与初值。" },
+        { id: "T_KEYPOSE", name: "KeyPose 双目 3D 关键点回归", status: "conditional", note: "推理仅 7–9 ms；<1 m 透明原图中心优于 FS 校正（9.56 vs 19.34 mm；0.6 m 为 7.35 mm），但 0.25 m 触边崩至 41.92 mm 且需按器型重训。" },
+        { id: "T_CAD_WHOLE", name: "整件双目轮廓 CAD 拟合 (#light)", status: "conditional", note: "CV-004-CAD 达 87.12% (≤10 mm)，#light 拼图+单模型精修降至 0.326 s/对（2.01 mm）；但 CAD 尺寸偏 ±1% 腰斩，缺型号即崩。" },
+        { id: "T_RIM_ONLY", name: "高清双目仅杯口 CAD 拟合", status: "conditional", note: "CV-005 单空杯高俯角盲测 40/40 <1 mm（最大 0.198 mm）；但 <10° 平视退化、杯身受高度公差拖累、库外器皿崩至 27.1 mm。" },
+        { id: "T_GLASS6D_8DOF", name: "8-DoF 多边缘 + 3D 倒嘴 + 真实高度", status: "winner", note: "CV-008 / CV-010 核心求解器：解出 360° 倒嘴朝向（0.14°）并兼容 ±4.5% 玻璃公差，B0 最难样本 T33 误差直降至 0.032 mm。" },
+        { id: "T_AXIS_TRIANG", name: "无模型轮廓中轴三角测量 (M0)", status: "rejected", note: "仅 0.233 s/对极快，但中位误差 4.99–7.45 mm、0% <1 mm，仅够粗定位。" },
+        { id: "T_ZEROCAD_CONIC", name: "零 CAD 解析双目掠射圆锥对偶 (M4)", status: "winner", note: "CV-011 突破：100% 零 CAD，韦达定理修正偏心/掠射地平线偏移，掩码后 CPU 仅 42.4 ms，在线重建 64 层 r(h) 与夹爪开合直径（误差 1.59 mm）。" }
+      ]
+    },
+    {
+      id: "S5",
+      code: "Stage 5",
+      name: "多视角融合与主动规划",
+      en: "Multi-View Fusion & Active NBV",
+      desc: "打破单帧平视退化、遮挡死角与高度杠杆放大，决定复杂工况可观测性。",
+      techs: [
+        { id: "T_FIXED_UP60", name: "腕部固定 +60 mm 垂直三视角", status: "conditional", note: "CV-008 把 5.5°–9° 平视达标率从 0% 拉至 75%；但在通风柜视窗限高与同侧遮挡下易被夹断（CV-010 Exp B 仅 12.5%）。" },
+        { id: "T_FIM_NBV", name: "解析 Fisher 信息矩阵主动选视角", status: "winner", note: "CV-010 V3：零训练解析规划（201.8 ms），自动避开限高与遮挡，未见器皿抓取达标率提至 33.3%（中位 1.66 mm）。" },
+        { id: "T_MLP_NBV", name: "跨器皿留出神经视角预测 MLP", status: "winner", note: "CV-010 V4：在线规划仅 1.23 ms（比 FIM 快 163×），跨器皿零样本测试达 37.5%（中位 1.60 mm）。" },
+        { id: "T_STREAM4", name: "连续接近弧线 4 帧流式融合 (M5)", status: "winner", note: "CV-011：边伸手边融合，免停臂等待，每帧几何 45.1 ms；32 组抓取中位 2.08→1.48 mm，16 组库外新器皿压至 1.26 mm（31.2% <1 mm）。" },
+        { id: "T_TRACK_NEAR", name: "近距帧间位移跟踪防触边裁切", status: "winner", note: "CV-004 #range67 结论：0.25 m 时 11/12 触边导致单帧中心崩盘，末段必须用已知腕部位移衔接上帧状态。" }
+      ]
+    },
+    {
+      id: "S6",
+      code: "Stage 6",
+      name: "闭环控制与安全门控",
+      en: "Closed-Loop Servo & Safety Gating",
+      desc: "消除机械臂手眼残差、热漂移与 DH 误差，并在不可信工况下零静默误放。",
+      techs: [
+        { id: "T_OPEN_LOOP", name: "单帧被动开环定位抓取", status: "rejected", note: "CV-008 / CV-009 彻底证伪：0.10° 双目热漂移 + 手眼/DH 误差下 0/24 达标（中位 2.46–3.19 mm），且 100% 静默误放。" },
+        { id: "T_TOOL_SERVO", name: "工具末端微标靶同框相对视觉伺服", status: "winner", note: "CV-008/009/010 黄金闭环：夹爪微标靶与器皿同框测相对误差，数学 100% 抵消手眼平移与 DH 误差，B5 8/8 <1 mm（中位 0.332 mm）。" },
+        { id: "T_SELF_GATE", name: "多重几何/极线/跨方位自检门控", status: "winner", note: "拦截平视极化、水弯月面布儒斯特角、0.32° 外参漂移、55% 重遮挡与 45° 方瓶（trusted=0 拒绝盲抓，消除静默撞杯）。" }
+      ]
+    }
+  ],
+
+  phases: [
+    { id: "P1", label: "Phase 1 · 稠密双目基线与不透明化探索", color: "#64748b" },
+    { id: "P2", label: "Phase 2 · 掩码敏感性、CAD 轮廓与物理上限证明", color: "#dc2626" },
+    { id: "P3", label: "Phase 3 · 范式转向：高清原图几何拟合首破 1 mm", color: "#2563eb" },
+    { id: "P4", label: "Phase 4 · 推翻开环：全工况闭环架构与硬件物理选型", color: "#059669" },
+    { id: "P5", label: "Phase 5 · 破除限制：先验复读证伪、主动视角、零 CAD 与近距边界", color: "#7c3aed" }
+  ],
+
+  // 18 Comprehensive Chronological & Logical Experiment Units
+  experiments: [
+    {
+      id: "CV-001",
+      short: "CV-001 / 001-S",
+      phase: "P1",
+      date: "2026-12-17",
+      owner: "Tiger",
+      title: "真值掩码对照：原图 vs 填灰 vs SeeClear（含 3 种子稳定性）",
+      question: "在完美已知玻璃轮廓时，SeeClear 生成不透明化能否让 FoundationStereo 测距更准？",
+      scope: "LabUtopia Mitsuba · lab_001 · 4 视角 × 3 种子 · 真值掩码对照",
+      metricType: "表面像素 ≤10 mm",
+      stages: ["S1", "S3", "S4"],
+      techs: ["T_RGB_STD", "T_GRAY_FILL", "T_SEECLEAR", "T_FS_DENSE"],
+      techNotes: {
+        T_GRAY_FILL: "真值掩码填灰达 85.45% (MAE 7.70 mm)，反超 SeeClear 10.03 pp，成为早期稠密基准。",
+        T_SEECLEAR: "真值掩码下仅 75.43% (MAE 9.35 mm)，3 种子 3 px 误差率差 0.10 pp（后经 007-T 查实局部跳变 2.63 mm）。",
+        T_FS_DENSE: "透明原图直接跑 FS 仅 13.96% (MAE 51.05 mm)，证实直接看玻璃会穿透折射背景。"
+      },
+      verdict: "warning",
+      verdictLabel: "填灰胜过 SeeClear（仍远未达 1 mm）",
+      headline: "真值轮廓下，掩码填灰（85.45%）比 SeeClear（75.43%）高出 10.03 个百分点；原图仅 13.96%。",
+      bars: [
+        { label: "原图直接进 FS", value: 13.96, max: 100, unit: "% (≤10mm)", tone: "bad", sub: "MAE 51.05 mm" },
+        { label: "真值掩码 + SeeClear + FS", value: 75.43, max: 100, unit: "% (≤10mm)", tone: "warn", sub: "MAE 9.35 mm · 3 种子差 0.10pp" },
+        { label: "真值掩码 + 纯灰填充 + FS", value: 85.45, max: 100, unit: "% (≤10mm)", tone: "mid", sub: "MAE 7.70 mm" }
+      ],
+      takeaways: [
+        "首次证明 FoundationStereo 直接看透明玻璃会穿透折射背景（达标率仅 13.96%，MAE 51.05 mm）。",
+        "极简的纯灰填充 RGB 127 反而比扩散生成 SeeClear 准 10 个百分点，埋下后来 CV-007-T 发现“双眼独立生成错位”的伏笔。",
+        "CV-001-S 测得 3 个随机种子的 3 px 视差错误率在 0.965%–1.065%（后经 CV-007-T 逐像素查验发现单换种子局部深度可跳变 2.63 mm）。"
+      ],
+      limits: "输入了 100% 完美的仿真真值掩码，仅覆盖同一布置的 4 个视角，不能代表真实部署。",
+      nextLink: "自然引出 CV-002：去掉真值掩码、接入自动分割后还能有效吗？"
+    },
+    {
+      id: "CV-002",
+      short: "CV-002 + 审计",
+      phase: "P1",
+      date: "2026-12-17",
+      owner: "Tiger · Lyubu 审计",
+      title: "纯 RGB 自动分割双目测距 + Lyubu 独立代码与论文复现审计",
+      question: "只给左右两张照片，经 Trans4Trans + SAM 3 自动识别玻璃后，SeeClear 能否改善测距？",
+      scope: "2 张实验台 × 3 布置 = 12 对图 · Lyubu 独立代码与官方真图核验",
+      metricType: "表面像素 ≤10 mm",
+      stages: ["S1", "S2", "S3", "S4"],
+      techs: ["T_RGB_STD", "T_T4T", "T_SAM3_TEXT", "T_GRAY_FILL", "T_SEECLEAR", "T_FS_DENSE"],
+      techNotes: {
+        T_T4T: "在本批渲染图初筛召回仅 12%，深色台面 7/8 漏检（在 SeeClear 官方真图上为 86%），直接暴露其跨分布脆弱性。",
+        T_SEECLEAR: "审计发现脚本合并多件器皿送入 SeeClear 偏离论文逐件处理，且前端漏检主导了三组均 <19% 的结果。"
+      },
+      verdict: "bad",
+      verdictLabel: "初筛召回崩塌 · 审计暴露方法偏差",
+      headline: "自动流程下三组均低于 19%（原图 12.19% / 填灰 14.06% / SeeClear 18.21%）；深色台面 7/8 漏检。",
+      bars: [
+        { label: "原图直接进 FS", value: 12.19, max: 100, unit: "% (≤10mm)", tone: "bad", sub: "MAE 56.95 mm" },
+        { label: "T4T+SAM3 自动填灰", value: 14.06, max: 100, unit: "% (≤10mm)", tone: "bad", sub: "MAE 55.32 mm" },
+        { label: "T4T+SAM3 自动 SeeClear", value: 18.21, max: 100, unit: "% (≤10mm)", tone: "warn", sub: "MAE 47.77 mm" }
+      ],
+      takeaways: [
+        "Lyubu 独立核验算分 100% 准确，并挖出三大关键问题：① 整图多件器皿合并成一张掩码送 SeeClear（偏离论文逐件处理）；② Trans4Trans Tiny 初筛召回仅 12%；③ 使用了 FS 小模型与 T4T Tiny。",
+        "推动团队建立「先独立审计分割、再大规模参数扫描」的严谨实验规范。"
+      ],
+      limits: "受前端分割漏检主导，无法借此单独否定或肯定 SeeClear 原论文在理想掩码下的表现。",
+      nextLink: "引出 CV-003 与 CV-004：系统扫描相机距离、双目基线并更换开放词汇分割器。"
+    },
+    {
+      id: "CV-003",
+      short: "CV-003",
+      phase: "P1",
+      date: "2026-12-18",
+      owner: "Tiger",
+      title: "固定正面视角 · 16 组拍摄距离 × 双目基线扫描",
+      question: "相机距离（0.5–5 m，等比调焦）与双目间距（30–105 mm）如何影响测距？",
+      scope: "lab_001 正面 0° 单视角 · 4 距离 × 4 基线 = 16 对图",
+      metricType: "表面像素 ≤10 mm",
+      stages: ["S1", "S2", "S3", "S4"],
+      techs: ["T_RGB_STD", "T_SWEEP_GEOM", "T_T4T", "T_SEECLEAR", "T_FS_DENSE"],
+      techNotes: {
+        T_SWEEP_GEOM: "证实增大基线至 105 mm 并控制在 1 m 近中距可提升视差信噪比（当批最佳 MAE 7.27 mm）。"
+      },
+      verdict: "mid",
+      verdictLabel: "1 m / 105 mm 当批最佳（31.68% 均值）",
+      headline: "自动 SeeClear 16 组均值 31.68%（≤10 mm），当批最佳为 1 m 距离、105 mm 基线（MAE 7.27 mm）。",
+      bars: [
+        { label: "16 组自动 SeeClear 平均", value: 31.68, max: 100, unit: "% (≤10mm)", tone: "mid", sub: "T4T 初筛召回升至 42.79%" },
+        { label: "最佳单对 (1 m · 105 mm)", value: 72.7, max: 100, unit: "参考精度指标", tone: "mid", sub: "MAE 7.27 mm（单视角）" }
+      ],
+      takeaways: [
+        "证实增大双目基线（至 105 mm）并控制在近中距（1 m）能明显提升视差信噪比。",
+        "明确该组仅正面 0° 单视角、未做四视角平均，不可直接当通用最优参数。"
+      ],
+      limits: "每组仅 1 对正面图、沿用合并掩码；随即升级为 168 对四视角全量扫描 CV-004。",
+      nextLink: "引出 CV-004：扩至 42 组几何参数 × 4 视角 = 168 对标准基准测试集。"
+    },
+    {
+      id: "CV-004",
+      short: "CV-004 基线",
+      phase: "P1",
+      date: "2026-12-18",
+      owner: "Tiger",
+      title: "168 对四视角大基线：透明 vs 不透明、文字填灰 vs SeeClear vs 真值上界",
+      question: "换用 SAM 3 强分割并在 168 对全量图上对比，透明器皿与不透明器皿的双目测距差多少？",
+      scope: "7 距离 (0.5–5 m) × 6 基线 (30–155 mm) × 4 视角 = 168 对（504 件）",
+      metricType: "表面像素 ≤10 mm & <1 mm",
+      stages: ["S1", "S2", "S3", "S4"],
+      techs: ["T_RGB_STD", "T_SWEEP_GEOM", "T_SAM3_TEXT", "T_GRAY_FILL", "T_SEECLEAR", "T_FS_DENSE"],
+      techNotes: {
+        T_SAM3_TEXT: "取代 T4T 后填灰达标率从 16.80% 暴涨至 64.24%，确立开放词汇分割基准。",
+        T_GRAY_FILL: "168 对大样本上全面击败 SeeClear（64.24% vs 59.11%；1.42 s vs 3.41 s），但 100% 真值掩码 <1 mm 仍仅 7.91%。",
+        T_SEECLEAR: "在大样本上既不如填灰准（59.11%，MAE 14.35 mm），又慢 2.4 倍（3.41 s/对）。",
+        T_FS_DENSE: "不透明漫反射达 83.51%，透明原图仅 13.30%（MAE 58.09 mm），暴露透明与漫反射的本质鸿沟。"
+      },
+      verdict: "warning",
+      verdictLabel: "确立 168 对公共基准 · 暴露 10 mm 天花板",
+      headline: "不透明漫反射 FS 达 83.51%，透明原图仅 13.30%；自动组首选 SAM 3 文字填灰（64.24%，MAE 12.56 mm），但 100% 真值掩码填灰 <1 mm 也仅 7.91%。",
+      bars: [
+        { label: "透明原图直接 FS", value: 13.30, max: 100, unit: "% (≤10mm)", tone: "bad", sub: "MAE 58.09 mm · <1mm 1.09%" },
+        { label: "SAM 3 文字 + SeeClear", value: 59.11, max: 100, unit: "% (≤10mm)", tone: "warn", sub: "MAE 14.35 mm · 3.41 s/对" },
+        { label: "SAM 3 文字 + 填灰", value: 64.24, max: 100, unit: "% (≤10mm)", tone: "mid", sub: "MAE 12.56 mm · 1.42 s/对" },
+        { label: "100% 真值掩码 + 填灰 (上界)", value: 70.38, max: 100, unit: "% (≤10mm)", tone: "mid", sub: "MAE 9.23 mm · <1mm 仅 7.91%" },
+        { label: "不透明漫反射原图 FS", value: 83.51, max: 100, unit: "% (≤10mm)", tone: "ok", sub: "无分割漫反射对照" }
+      ],
+      takeaways: [
+        "SAM 3 文字分割彻底取代 Trans4Trans Tiny（填灰达标率从 16.80% 暴涨至 64.24%）。",
+        "168 对大样本再次确认：简单填灰在精度（64.24% vs 59.11%）和速度（1.42 s vs 3.41 s）上全面击败 SeeClear。",
+        "核心警报：即便 100% 真值掩码，填灰+FS 的 MAE 仍达 9.23 mm（<1 mm 仅 7.91%），距离 1 mm 差一个数量级。"
+      ],
+      limits: "640×384 分辨率、固定 3 款仿真器皿同框，后续被 CV-004-CAD / 006 / 007 及多项专项复用作公共对照集。",
+      nextLink: "引出两条深挖线：CV-006（掩码还能多准？）+ CV-007/007-T（为何真值掩码也卡在 10 mm？）。"
+    },
+    {
+      id: "CV-006",
+      short: "CV-006",
+      phase: "P2",
+      date: "2026-12-19",
+      owner: "Tiger",
+      title: "玻璃分割 29 条件大比拼：DINO、SAM 2.1/3、分歧回退与 CAD 尺寸敏感性",
+      question: "哪种分割方法能最准确地圈出玻璃器皿，CAD 尺寸有误差时还稳吗？",
+      scope: "CV-004 全部 336 张单眼图 · 29 条件（含 18 档 CAD 偏差与 Astra 4 对）",
+      metricType: "掩码 IoU & 边界 F1",
+      stages: ["S2"],
+      techs: ["T_T4T", "T_DINO_SAM2", "T_SAM3_TEXT"],
+      techNotes: {
+        T_T4T: "细化后均值 IoU 仅 41.78%（初筛 37.44%），全面垫底。",
+        T_DINO_SAM2: "均值 IoU 94.83%（边界 F1 95.14%），作为对照基准。",
+        T_SAM3_TEXT: "0.07 ms 分歧回退拦截全部 16 张四框崩坏图，把无 CAD 分割均值 IoU 从 94.85% 提至 98.21%（F1 96.54%）。"
+      },
+      verdict: "ok",
+      verdictLabel: "分歧回退 IoU 98.21%（无 CAD 最优）",
+      headline: "逐眼比较「框+文字」与「纯文字」，分歧大（IoU < 50%）时回退纯文字，将均值 IoU 从 94.85% 提至 98.21%（边界 F1 96.54%）。",
+      bars: [
+        { label: "Trans4Trans Tiny 细化", value: 41.78, max: 100, unit: "% IoU", tone: "bad", sub: "初筛 37.44%" },
+        { label: "DINO + SAM 2.1", value: 94.83, max: 100, unit: "% IoU", tone: "mid", sub: "F1 95.14%" },
+        { label: "SAM 3 纯文字双词", value: 97.13, max: 100, unit: "% IoU", tone: "mid", sub: "F1 90.08%" },
+        { label: "SAM 3 分歧回退纯文字", value: 98.21, max: 100, unit: "% IoU", tone: "ok", sub: "F1 96.54% · 纠正全部 16 张差图" },
+        { label: "DINO + SAM 3 + 准确 CAD", value: 98.99, max: 100, unit: "% IoU", tone: "ok", sub: "F1 99.81%（偏差 ±5% 跌至 94.2%）" }
+      ],
+      takeaways: [
+        "加 DINO 框在 320/336 张上更好，但在 16 张四框图上发生严重崩坏（IoU 仅 26.67%）；0.07 ms 分歧回退精准拦截全部 16 张。",
+        "即便把掩码做到 98.99% IoU（CAD 投影掩码）再填灰跑 FS，测距 MAE 仍有 12.00 mm（60.77%），证明高 IoU 救不了稠密双目。"
+      ],
+      limits: "回退规则看过失败案例后设计，需独立新集验证；未直接接入测距端到端评测。",
+      nextLink: "直接引出 CV-007：为何 98.99% IoU 的掩码测距反而比 97.13% 的更差？"
+    },
+    {
+      id: "CV-007",
+      short: "CV-007",
+      phase: "P2",
+      date: "2026-12-18",
+      owner: "Tiger",
+      title: "受控掩码扰动实验：相同 IoU，为何同向与反向偏移 1 像素结果天差地别？",
+      question: "左右眼掩码 IoU 完全相同时，对双目测距的影响相同吗？",
+      scope: "CV-004 168 对 × 10 种受控平移/膨胀/收缩 = 1,680 行",
+      metricType: "表面像素 ≤10 mm",
+      stages: ["S2", "S3", "S4"],
+      techs: ["T_GRAY_FILL", "T_FS_DENSE"],
+      techNotes: {
+        T_GRAY_FILL: "同样 IoU 96.93%：左右同向偏 1 px 达标 69.39%，反向偏 1 px 暴跌至 17.14%（4 px 时 63.59% vs 1.58%）。",
+        T_FS_DENSE: "暴露了掩码填灰驱动稠密双目对跨眼亚像素/单像素反向误差的极端敏感性。"
+      },
+      verdict: "bad",
+      verdictLabel: "1 px 反向偏移即可击穿双目测距",
+      headline: "同移 1 像素（IoU 均为 96.93%）：同向达标率 69.39%，反向暴跌至 17.14%！同移 4 像素：63.59% vs 1.58%。",
+      bars: [
+        { label: "真值掩码基线 (IoU 100%)", value: 70.38, max: 100, unit: "% (≤10mm)", tone: "mid", sub: "MAE 9.23 mm" },
+        { label: "左右同向偏 1 px (IoU 96.93%)", value: 69.39, max: 100, unit: "% (≤10mm)", tone: "mid", sub: "145/168 对高于反向" },
+        { label: "左右反向偏 1 px (IoU 96.93%)", value: 17.14, max: 100, unit: "% (≤10mm)", tone: "bad", sub: "边缘视差直接偏 2 px" },
+        { label: "左右反向偏 4 px (IoU 88.28%)", value: 1.58, max: 100, unit: "% (≤10mm)", tone: "bad", sub: "几乎全军覆没" }
+      ],
+      takeaways: [
+        "彻底打破“追求单眼高 IoU 就能做好双目测距”的迷思：左右眼独立分割必然存在随机反向偏差，直接等价于 Δd 视差错误。",
+        "为下一阶段理论证明（CV-007-T）和抛弃“掩码填灰”路线提供了受控实验铁证。"
+      ],
+      limits: "基于真值掩码人工平移的受控诊断实验，旨在揭示物理机理。",
+      nextLink: "引出 CV-007-T：从立体几何与信息论给出 11 条闭合方程，彻底封棺稠密双目路线。"
+    },
+    {
+      id: "CV-007-T",
+      short: "CV-007-T 理论证明",
+      phase: "P2",
+      date: "2026-12-19",
+      owner: "Dahua",
+      title: "物理上限理论证明：为何「掩码改图 + 稠密双目」永远卡在 5–15 mm？",
+      question: "5–15 mm 误差是模型欠拟合，还是不可逾越的物理与信息论天花板？",
+      scope: "11 条闭合方程推导 + 重验 CV-001 / CV-001-S / CV-007 全量浮点视差阵列",
+      metricType: "理论方程 R² & 像素重验",
+      stages: ["S3", "S4"],
+      techs: ["T_GRAY_FILL", "T_SEECLEAR", "T_FS_DENSE"],
+      techNotes: {
+        T_GRAY_FILL: "证明常数灰块内部立体匹配 Fisher 信息严格为 0，单目先验固定只恢复 κ≈70% 曲率（恒塌陷 +5.35~+9.25 mm）。",
+        T_SEECLEAR: "重验浮点视差证实：逐眼 2D 扩散无极线约束，仅 0.724 px 纹理错位即放大为 9.45 mm MAE，换种子局部跳变 2.63 mm。",
+        T_FS_DENSE: "无参双曲定律 ΔZ=-[Z₀²/(fx·B+Z₀Δd)]Δd 精准预测 CV-007 全部 168 对（R²=0.99923），理论封棺改图+稠密双目。"
+      },
+      verdict: "bad",
+      verdictLabel: "三堵物理墙封棺定论（R² = 0.99923）",
+      headline: "导出 11 条闭合方程证实三堵物理墙：① 填灰抹零内部立体信息，单目先验恒塌陷 30% 鼓包（+5.4~+9.3 mm）；② SeeClear 仅 0.72 px 假纹理错位即偏 9.45 mm；③ 无参双曲定律精准预测 CV-007 全部 168 对（R² = 0.99923）。",
+      bars: [
+        { label: "无参双曲定律拟合 CV-007 精度 (R²)", value: 99.92, max: 100, unit: "% (R²=0.99923)", tone: "ok", sub: "理论 -42.15 vs 实测 -42.16 mm" },
+        { label: "单目先验对填灰圆柱鼓包恢复率 κ", value: 70.0, max: 100, unit: "% (永久塌陷 30%)", tone: "bad", sub: "中心恒偏远 +5.35~+9.25 mm" },
+        { label: "100% 真值掩码填灰 <1 mm 像素上限", value: 7.91, max: 100, unit: "% (<1mm 上界)", tone: "bad", sub: "中位误差 7.43 mm" }
+      ],
+      takeaways: [
+        "【第 1 堵墙 · 信息归零】常数灰块内部立体匹配 Fisher 信息严格为 0，FoundationStereo 只能靠内置 DepthAnything 单目先验猜鼓包，固定丢掉 ~30% 真实曲率。",
+        "【第 2 堵墙 · 相位错位】SeeClear 逐眼 2D 扩散无极线约束，仅 0.724 px 跨眼纹理相位错位即被放大为 9.45 mm MAE。",
+        "【第 3 堵墙 · 掩码放大】无参双曲公式解释了 99.92% 方差：96.93% IoU 下 1 px 反向偏即推偏 6.4–78.1 mm。",
+        "逻辑上彻底宣告：机械臂 <1 mm 引导必须放弃“掩码改图 + 稠密双目”，转向直接利用原图物理边缘的几何求解。"
+      ],
+      limits: "单目恢复系数 κ≈0.70 为 FS ViT-Small 经验值，但常数灰块内部立体信息归零对一切双目网络普遍成立。",
+      nextLink: "直接支撑 CV-004-CAD、CV-005、CV-008~011 全面转向几何边缘与闭环范式。"
+    },
+    {
+      id: "CV-004-CAD",
+      short: "CV-004-CAD",
+      phase: "P2",
+      date: "2026-12-18",
+      owner: "Tiger",
+      title: "整件双目轮廓 CAD 拟合与 28 种尺寸/型号偏差敏感性测试",
+      question: "不改图，直接把 3D CAD 投影贴合双眼轮廓，精度多高？图纸偏 1%–5% 或缺型号会怎样？",
+      scope: "CV-004 168 对 (504 件) × 28 条件（尺寸缩放/高度/半径偏差、缺型号、补偿、Astra）",
+      metricType: "表面像素 ≤10 mm",
+      stages: ["S2", "S3", "S4"],
+      techs: ["T_DINO_SAM2", "T_SAM3_TEXT", "T_BINARY_OFFSET", "T_CAD_WHOLE", "T_FS_DENSE"],
+      techNotes: {
+        T_CAD_WHOLE: "准确 CAD 达 87.12%（MAE 6.03 mm），但整体尺寸偏 ±1% 即暴跌至 43.7%–48.0%，缺型号仅 10.31% 且 265 件自信认错。",
+        T_BINARY_OFFSET: "在开发集 SAM 3 上 +1 px 外扩推高至 93.58%，但后经 CV-004 #fewshot 证实在新掩码上直接崩至 0 件。"
+      },
+      verdict: "warning",
+      verdictLabel: "准 CAD 达 87%–93.6% · 偏 1% 即腰斩",
+      headline: "准确 7 款 CAD 拟合达 87.12%（MAE 6.03 mm），SAM 3 +1 px 补偿达 93.58%；但整体尺寸仅偏 ±1% 即暴跌至 43.7%–48.0%，缺真型号仅 10.31% 且 265 件自信认错。",
+      bars: [
+        { label: "SAM 3 +1 px 补偿 + 准 CAD (调参)", value: 93.58, max: 100, unit: "% (≤10mm)", tone: "ok", sub: "MAE 5.03 mm · 2.13 s/对" },
+        { label: "DINO+SAM2.1 + 准 CAD 基准", value: 87.12, max: 100, unit: "% (≤10mm)", tone: "ok", sub: "MAE 6.03 mm · 2.28 s/对" },
+        { label: "CAD 整体尺寸偏 +1%", value: 48.02, max: 100, unit: "% (≤10mm)", tone: "warn", sub: "MAE 15.95 mm（-1% 为 43.71%）" },
+        { label: "CAD 整体尺寸偏 +5%", value: 8.22, max: 100, unit: "% (≤10mm)", tone: "bad", sub: "MAE 65.67 mm" },
+        { label: "库内缺失 3 款真型号", value: 10.31, max: 100, unit: "% (≤10mm)", tone: "bad", sub: "265 件次被自信认错" }
+      ],
+      takeaways: [
+        "验证了「跳过改图、用双眼轮廓 + 3D 几何反推深度」可把像素达标率从 64% 跃升至 87%–93.6%。",
+        "暴露纯 6-DoF 刚性 CAD 轮廓拟合两大死穴：① 吹制玻璃 ±2–5% 公差被放大成数十毫米深度偏置；② 库外新器皿直接失控。",
+        "催生了 CV-008/010 的「8-DoF 尺度解耦」与 CV-011 的「零 CAD 在线重建」。"
+      ],
+      limits: "+1 px 补偿为开发集调参（后在 CV-004 #fewshot 中被证实在新掩码上崩坏）。",
+      nextLink: "引出 CV-005：能否拉近相机、直接用原图亚像素杯口外沿把精度推入 <1 mm？"
+    },
+    {
+      id: "CV-005",
+      short: "CV-005 / 盲测 40",
+      phase: "P3",
+      date: "2026-12-18",
+      owner: "Lyubu · Tiger 复测",
+      title: "高清近距双目杯口外沿拟合（含 60 新场景、40 组封存盲测与 CV-005-R 跨景）",
+      question: "改用近距 5MP 双目直接拟合原图杯口外沿，能否首次把三维误差压进 1 mm 以内？",
+      scope: "CV-005-D (18 次) · CV-005 (120 次) · 冻结盲测 40 组 · CV-005-R (504 件跨景)",
+      metricType: "杯口中心 3D <1 mm",
+      stages: ["S1", "S2", "S3", "S4", "S6"],
+      techs: ["T_RGB_5MP", "T_SAM3_TEXT", "T_SUBPX_EDGE", "T_RIM_ONLY", "T_SELF_GATE"],
+      techNotes: {
+        T_RGB_5MP: "首次采用近距 5MP 高清双目，单像素物理尺度骤降，打开亚毫米天花板。",
+        T_SUBPX_EDGE: "首次直接锁定原图亚像素物理杯口外沿，盲测 40/40 <1 mm（最大 0.198 mm）。",
+        T_RIM_ONLY: "≥10° 高俯角单空杯达 97.17%–100%，但 <10° 平视骤降至 35.71% 且远景多器皿 CV-005-R 仅 36.24%。"
+      },
+      verdict: "ok",
+      verdictLabel: "首次突破 <1 mm（盲测 40/40，最大 0.198 mm）",
+      headline: "历史性突破！冻结算法在 40 组近距单杯盲测中 40/40（100%）杯口中心 <1 mm（最大 0.198 mm）；但仅限单空杯、俯角 ≥10°、理想标定，且跨至远景 CV-005-R 仅 36.24%。",
+      bars: [
+        { label: "冻结盲测 40 组 (俯角 14°–49°)", value: 100.0, max: 100, unit: "% (<1mm)", tone: "ok", sub: "最大误差 0.198 mm · 4.4 s/次" },
+        { label: "CV-005 新场景 ≥10° 俯角 (106 次)", value: 97.17, max: 100, unit: "% (<1mm)", tone: "ok", sub: "中位 0.083 mm · 0 误放" },
+        { label: "CV-005 新场景 <10° 平视 (14 次)", value: 35.71, max: 100, unit: "% (<1mm)", tone: "bad", sub: "2 次静默误放（最大 7.10 mm）" },
+        { label: "CV-005-R 移至远景多器皿 (≤10mm)", value: 36.24, max: 100, unit: "% (≤10mm 像素)", tone: "warn", sub: "仅可信 13.88%（不适配远景）" }
+      ],
+      takeaways: [
+        "首次实测证明：绕过稠密双目、在近距高清原图上直接拟合亚像素物理边缘，可把三维定位压至 0.08–0.20 mm！",
+        "补测发现 CAD 尺寸偏 ±5% 时杯口中心仍 40/40 达标（≤0.24 mm），但杯底/杯身因高度偏差错 5–6.5 mm。",
+        "暴露五大边界：<10° 平视退化、无倒嘴建模（T33 偏 0.198 mm）、仅测杯口不测杯身抓取、无液体/遮挡、假设标定 100% 理想。"
+      ],
+      limits: "单只无倒嘴空烧杯、理想针孔标定、无液体遮挡、仅评杯口中心，未测机械臂末端执行。",
+      nextLink: "引出 CV-008：推翻单帧开环，攻克全工况复杂场景与机械臂末端闭环！"
+    },
+    {
+      id: "CV-008",
+      short: "CV-008 Dahua-Glass6D",
+      phase: "P4",
+      date: "2026-12-19",
+      owner: "Dahua",
+      title: "推翻单帧开环：Dahua-Glass6D 三层闭环架构与 57 组全工况实测",
+      question: "加入平视、遮挡、液体、异形公差、双目热漂移与手眼误差后，什么架构能稳稳 <1 mm？",
+      scope: "6 类实验室复杂工况（B0–B5 共 57 组）+ 4 种光学模态信噪比对照（M1）",
+      metricType: "全工况 57 组 & 机械臂 TCP <1 mm",
+      stages: ["S1", "S2", "S3", "S4", "S5", "S6"],
+      techs: ["T_RGB_5MP", "T_CHARUCO", "T_HOMO_SUB", "T_SUBPX_EDGE", "T_GLASS6D_8DOF", "T_FIXED_UP60", "T_TOOL_SERVO", "T_SELF_GATE", "T_OPEN_LOOP"],
+      techNotes: {
+        T_CHARUCO: "两侧翼标定带每帧锁死外参与台面 Z=0；同时证伪杯后全域棋盘格（劫持杯沿崩至 49 mm）。",
+        T_HOMO_SUB: "25.2 ms CPU 双目台面单应性背景相消，将玻璃边缘 SNR 提至 55.5×。",
+        T_GLASS6D_8DOF: "加入 3D 倒嘴（T33 从 0.198 降至 0.032 mm，朝向 0.14°）与台面高度反演，全工况跃至 86.0%。",
+        T_FIXED_UP60: "腕部 +60 mm 垂直三视角把 5.5°–9° 平视达标率从 0% 拉至 75%（后在 CV-010 限高下被主动选视角超越）。",
+        T_TOOL_SERVO: "工具微标靶同框相对伺服 100% 抵消 1.61 mm 手眼误差与 0.10° 热漂移，B5 8/8 <1 mm（中位 0.332 mm）。",
+        T_OPEN_LOOP: "开环在 57 组全工况仅 42.1%，B5 热漂移下 0/8 达标且 8/8 静默误放（中位 3.187 mm）。"
+      },
+      verdict: "ok",
+      verdictLabel: "全工况 42.1%→86.0% · 机械臂 TCP 8/8 <1 mm",
+      headline: "单帧开环 CV-005 在 57 组复杂工况仅 42.1%（热漂移下 8/8 静默误放，偏 3.19 mm）；Dahua-Glass6D 闭环跃升至 86.0%，机械臂末端 8/8（100%）<1 mm（中位 0.332 mm）。",
+      bars: [
+        { label: "CV-005 单帧开环 · 57 组全工况", value: 42.1, max: 100, unit: "% (<1mm)", tone: "bad", sub: "B1 平视 0% · B4 异形 0% · B5 0%" },
+        { label: "Dahua-Glass6D 闭环 · 57 组全工况", value: 86.0, max: 100, unit: "% (<1mm)", tone: "ok", sub: "B1 平视 75% · B4 77.8% · 2.24 s" },
+        { label: "B5 机械臂末端 TCP（开环基线）", value: 0.0, max: 100, unit: "% (0/8 达标)", tone: "bad", sub: "中位 3.187 mm · 8/8 静默误放" },
+        { label: "B5 机械臂末端 TCP（同框闭环）", value: 100.0, max: 100, unit: "% (8/8 达标)", tone: "ok", sub: "中位 0.332 mm · 0 静默误放" }
+      ],
+      takeaways: [
+        "【三大闭环机关】① 侧翼标定带 + 中央哑光净空走廊每帧锁死外参与 Z=0；② 腕部垂直多视角 + 3D 倒嘴（0.032 mm / 0.14°）+ 台面真实高度反演；③ 工具微标靶同框相对伺服 100% 抵消手眼与热漂移。",
+        "【排雷】证伪杯后全域棋盘格（误差崩至 49 mm）；25.2 ms 单应性背景相消把边缘 SNR 提至 55.5×。",
+        "【模态先导 M1】白墙装水边缘 SNR：被动 RGB 15.9×，偏振 DoLP 437.9×（27.5×），LWIR 热像 1118.1×（70.1×）。"
+      ],
+      limits: "针孔相机模型 + 轴对称缩放公差，尚待芯片噪声、景深离焦、非对称形变与 6 轴 UR5e DH 误差检验。",
+      nextLink: "引出 CV-009：硬件采购前，在芯片级+UR5e 运动学仿真下对路线 A / B / C 硬碰硬选型！"
+    },
+    {
+      id: "CV-009",
+      short: "CV-009 硬件选型",
+      phase: "P4",
+      date: "2026-12-19",
+      owner: "Dahua",
+      title: "传感器采购前硬碰硬仿真：路线 A (RGB) vs B (偏振) vs C1 (热像) vs C2 (共焦混合)",
+      question: "花钱买硬件前，哪套传感器能在吹制形变、离焦、噪声与 6 轴 UR5e 误差下把 TCP 压进 1 mm？",
+      scope: "24 组极端压力场景 × 5 套传感器 = 120 次 6 轴 UR5e 端到端闭环 + 2 组物理边界扫描",
+      metricType: "UR5e 末端 TCP <1 mm",
+      stages: ["S1", "S2", "S3", "S4", "S5", "S6"],
+      techs: ["T_RGB_5MP", "T_CHARUCO", "T_POLAR", "T_LWIR_STEREO", "T_LWIR_MONO", "T_CONFOCAL", "T_DOLP_EDGE", "T_GLASS6D_8DOF", "T_TOOL_SERVO", "T_SELF_GATE", "T_OPEN_LOOP"],
+      techNotes: {
+        T_POLAR: "路线 B（¥7k）性价比胜出：62.5% 达标（可信 0.622 mm），误放降 2.7×，常规/无温差/浑浊泡沫 100% <1 mm。",
+        T_LWIR_STEREO: "路线 C1（¥20k）仅 20.8%（中位 2.28 mm）被彻底证伪，省下 ¥2 万采购踩坑。",
+        T_LWIR_MONO: "在 C2 中专职不透明掩码门控器（8–14 μm 玻璃全不透明），与共焦协同发挥最大价值。",
+        T_CONFOCAL: "路线 C2 全局达 70.8%（中位 0.291 mm，白墙装水 0.135 mm），揭示球肩 >24° 需手腕法向对准。",
+        T_DOLP_EDGE: "确立去畸变前 (S1,S2) σ≈1.1 px 平滑准则，发现 30°–37° 俯角水面布儒斯特角并由门控安全拦截。",
+        T_CHARUCO: "发现 <9° 极平视会压扁水平桌垫 10 倍，确立“竖贴左右立柱内壁”的实物标靶铁律。",
+        T_OPEN_LOOP: "在 24 组压力闭环中 0/24 达标（中位 2.46 mm，24 次全误放），彻底出局。"
+      },
+      verdict: "ok",
+      verdictLabel: "锁定路线 B 偏振首选 · 证伪 C1 双目热像",
+      headline: "开环 0/24 → 路线 A (RGB, ¥150) 41.7% → 路线 B (5MP 偏振双目, ¥7k) 62.5%（可信 0.62 mm，误放降 2.7×）→ 路线 C1 (双目热像, ¥20k) 仅 20.8% 被证伪 → 路线 C2 (+共焦, ¥24k) 70.8%（0.29 mm）。",
+      bars: [
+        { label: "开环基线 (¥0 · 无垫无伺服)", value: 0.0, max: 100, unit: "% (0/24)", tone: "bad", sub: "中位 2.46 mm · 24 次误放" },
+        { label: "路线 C1 · 双目 640×512 热像 (¥20k)", value: 20.8, max: 100, unit: "% (5/24)", tone: "bad", sub: "中位 2.28 mm · F/1.0 离焦证伪" },
+        { label: "路线 A · 5MP RGB 闭环 (¥150)", value: 41.7, max: 100, unit: "% (10/24)", tone: "mid", sub: "可信中位 0.722 mm · 8 次误放" },
+        { label: "路线 B · 5MP 偏振双目 (¥7k · 首选)", value: 62.5, max: 100, unit: "% (15/24)", tone: "ok", sub: "可信中位 0.622 mm · 仅 3 次误放" },
+        { label: "路线 C2 · 5MP+单目热像+共焦 (¥24k)", value: 70.8, max: 100, unit: "% (17/24)", tone: "ok", sub: "中位 0.291 mm · 装水白墙 0.135 mm" }
+      ],
+      takeaways: [
+        "【避坑省 ¥2 万】证伪单独双目 640×512 热像（C1）：F/1.0 锗镜头近距景深极浅 + 衍射模糊 + 0.38 mm/px 尺度，误差 3.8–9.6 mm；热像只适合在 C2 做单目掩码门控。",
+        "【主视觉胜出】Sony IMX250MZR 偏振双目（路线 B）性价比最高，确立去畸变前 (S1,S2) 平滑准则，水面 30°–37° 布儒斯特角由门控拦截。",
+        "【立柱标靶铁律】<9° 极平视压扁水平桌垫 10 倍，实物须将 ChArUco 竖贴左右立柱内壁；共焦扫球肩须手腕法向对准。"
+      ],
+      limits: "高拟真物理仿真，尚未覆盖真实挂壁液滴、白漆刻度及 35 g 空杯接触力控微滑移。",
+      nextLink: "引出四大破局方向：去掉桌垫、主动选视角、验证一致重绘、少样本与零 CAD 提速。"
+    },
+    {
+      id: "CV-TRANSFER",
+      short: "CV-004 #transfer & CV-010 C",
+      phase: "P5",
+      date: "2026-12-21",
+      owner: "Tiger × Dahua 双向互证",
+      title: "双目重绘一致性与「先验复读定理」（含原位不透明 CAD 重渲染诊断）",
+      question: "如果强行让左右眼重绘的纹理完全极线一致，双目测距就能突破 1 mm 吗？",
+      scope: "CV-004 168 对 (1,344 次推理) + CV-010 Exp C 140 次 + 不透明 CAD 重渲染对照",
+      metricType: "MAE & 35% 抓取点",
+      stages: ["S1", "S3", "S4"],
+      techs: ["T_GRAY_FILL", "T_SEECLEAR", "T_CONSIST_REPROJ", "T_FS_DENSE"],
+      techNotes: {
+        T_CONSIST_REPROJ: "双向独立证实「先验复读定理」：无真值一致重绘只复读输入粗几何（残差 0.744 mm，抓取 12.46 mm，0% <1 mm）。",
+        T_FS_DENSE: "哪怕把透明玻璃原位换成带纹理的不透明 CAD（理想上界），稠密双目抓取仍偏 9.36 mm（0/24 <1 mm）。"
+      },
+      verdict: "bad",
+      verdictLabel: "证实「先验复读定理」· 彻底排除重绘路线",
+      headline: "Tiger 与 Dahua 双向独立证实：无真值极线一致重绘+双目仅原样复读输入几何先验（复读残差 0.744 mm，抓取中位 12.46 mm，0% <1 mm）；原位不透明纹理 CAD 跑稠密双目抓取仍偏 9.36 mm。",
+      bars: [
+        { label: "CV-004 共享纹理重投影 <1 mm 像素", value: 7.45, max: 100, unit: "% (<1mm)", tone: "bad", sub: "MAE 10.49 mm（vs 填灰 12.55）" },
+        { label: "CV-004 Oracle 真值视差投影 (不可部署)", value: 54.40, max: 100, unit: "% (<1mm)", tone: "mid", sub: "仅证明提前喂真值才能准（2.34 mm）" },
+        { label: "CV-010 C3 一致重绘抓取 <1 mm", value: 0.0, max: 100, unit: "% (0/20)", tone: "bad", sub: "抓取中位 12.46 mm · 复读残差 0.74 mm" },
+        { label: "CV-010 原位不透明纹理 CAD + 稠密双目", value: 0.0, max: 100, unit: "% (0/24)", tone: "bad", sub: "抓取中位仍偏 9.36 mm（多边缘为 1.91）" }
+      ],
+      takeaways: [
+        "【先验复读定理】用粗视差/视外壳将左图纹理重投影到右图再送双目网络，只会忠实解出输入粗视差本身（残差 0.744 mm），不可能凭空修正深度。",
+        "【终结幻想】哪怕原位换成带丰富纹理的不透明 CAD 再跑稠密双目，受视差窗平滑与曲面切线跳变影响，35% 抓取点仍偏 9.36 mm（0% <1 mm）。",
+        "彻底终结在多视角一致重绘（TINKER 类思路）上继续投入研发的念头。"
+      ],
+      limits: "Oracle 真值投影组（MAE 2.34 mm）提前泄漏了真值视差，仅作机理对照，不可部署。",
+      nextLink: "转向少样本微调：5/20-shot SAM 3 到底应该怎么用？"
+    },
+    {
+      id: "CV-FEWSHOT",
+      short: "CV-004 #fewshot & CV-010 D",
+      phase: "P5",
+      date: "2026-12-21",
+      owner: "Tiger × Dahua 双向互证",
+      title: "跨器皿 5/20-Shot 少样本微调与 +1 px 掩码膨胀敏感性对照",
+      question: "用 5–20 张新器皿图微调分割后，直接拟合掩码轮廓 vs 仅作原图边缘门控，效果差多少？",
+      scope: "CV-004 504 件 (13 组定位) + CV-010 Exp D 80 次未见器皿（含双杯紧贴黏连）",
+      metricType: "掩码 IoU & 3D 定位 <1 mm",
+      stages: ["S2", "S3", "S4"],
+      techs: ["T_SAM3_TEXT", "T_FEWSHOT", "T_BINARY_OFFSET", "T_SUBPX_EDGE", "T_CAD_WHOLE", "T_GLASS6D_8DOF"],
+      techNotes: {
+        T_FEWSHOT: "20-shot 将未见器皿 IoU 从 79.5% 提至 92.95%，切断双杯黏连，配原图边缘把黏连误差从 71–77 mm 压至 0.87–2.50 mm。",
+        T_BINARY_OFFSET: "铁证证伪 +1 px 硬编码外扩：旧原版 127 件 <1 mm，套到微调/零样本新掩码上直接暴跌至 0/504 件。",
+        T_SUBPX_EDGE: "掩码仅作 ROI 门控后，原图亚像素多边缘对 +1 px 掩码膨胀完全免疫（0.615→0.611 mm），杯口 7.47→0.744 mm。"
+      },
+      verdict: "ok",
+      verdictLabel: "20-shot 门控+原图边缘免疫 +1 px（杯口 0.74 mm）",
+      headline: "20-shot 显著改善掩码（IoU 79.5%→92.95%，切断双杯黏连），但直接拟合二值轮廓仍难破 1 mm 且遇 +1 px 外扩暴跌至 0 件；仅作门控配原图多边缘后，杯口压至 0.744 mm 且对 +1 px 膨胀完全免疫。",
+      bars: [
+        { label: "CV-010 20-shot 掩码均值 IoU", value: 92.95, max: 100, unit: "% IoU", tone: "ok", sub: "零样本仅 79.50%（切断双杯黏连）" },
+        { label: "CV-004 20-shot 边界 CNN +1 px 外扩", value: 0.0, max: 100, unit: "% (0/504 <1mm)", tone: "bad", sub: "旧原版外扩 127 件，换新掩码直接归零" },
+        { label: "CV-010 20-shot 门控 + 原图多边缘", value: 37.5, max: 100, unit: "% 抓取 <1mm", tone: "ok", sub: "杯口 7.47→0.744 mm · +1px 免疫 (0.615→0.611)" }
+      ],
+      takeaways: [
+        "两路实验完美互证同一架构铁律：少样本分割的价值是「切开双杯黏连（71–77 mm → 0.87–2.50 mm）与找回高光断口」，而非直接输出亚像素轮廓。",
+        "直接拟合二值轮廓会把 ±1 px 系统偏置放大成致命深度误差；必须把 20-shot 掩码限定为实例隔离门控，精定位回原图物理边缘。"
+      ],
+      limits: "训练与测试共享同一渲染器；真机需用 5–20 张实拍图复验跨域微调效果。",
+      nextLink: "破除环境限制：去掉桌垫、遇通风柜限高和侧遮挡怎么办？"
+    },
+    {
+      id: "CV-010-AB",
+      short: "CV-010 Exp A & B",
+      phase: "P5",
+      date: "2026-12-21",
+      owner: "Dahua",
+      title: "无标定垫多边缘拟合 (E4) 与主动选视角（解析 FIM vs 留出神经 MLP）",
+      question: "去掉桌面标定垫、遇通风柜限高和侧向遮挡时，如何靠多边缘和主动选视角保持高精度？",
+      scope: "Exp A 216 次多边缘消融 + Exp B 120 次全未见器皿（平视/限高/48% 侧遮挡）",
+      metricType: "35% 抓取点 & UR5e TCP <1 mm",
+      stages: ["S3", "S4", "S5", "S6"],
+      techs: ["T_MULTI_EDGE", "T_GLASS6D_8DOF", "T_FIXED_UP60", "T_FIM_NBV", "T_MLP_NBV", "T_TOOL_SERVO"],
+      techNotes: {
+        T_MULTI_EDGE: "发现装水 84% 时盲目拟合整圈杯底会因后壁水折射恶化至 4.50–5.17 mm；仅留前半圈向空气接触弧（E4）在带嘴烧杯达 5/6 <1 mm（0.65 mm）。",
+        T_FIXED_UP60: "在通风柜限高与侧向遮挡下被夹断，达标率跌至 12.5%（中位 4.06 mm）。",
+        T_FIM_NBV: "零训练解析 Fisher 信息规划（201.8 ms），达标率跃至 33.3%（中位 1.66 mm）。",
+        T_MLP_NBV: "跨器皿留出神经预测仅 1.23 ms（比 FIM 快 163×），零样本测试达 37.5%（中位 1.60 mm）。"
+      },
+      verdict: "ok",
+      verdictLabel: "FIM/MLP 达 33–37.5%（超固定上移 3×）",
+      headline: "无垫纳入前半圈底板全反射接触弧（E4）在带嘴烧杯达 5/6 <1 mm（0.65 mm）；在限高/平视/遮挡 24 组未见器皿上，解析 FIM（33.3%，1.66 mm）与留出 MLP（37.5%，1.60 mm，1.23 ms）大幅击败固定上移（12.5%）。",
+      bars: [
+        { label: "V2 · CV-008 固定垂直上移 (-60 mm)", value: 12.5, max: 100, unit: "% (<1mm)", tone: "bad", sub: "中位 4.06 mm（遇通风柜限高夹断）" },
+        { label: "V0 · 单帧无垫基线", value: 20.8, max: 100, unit: "% (<1mm)", tone: "warn", sub: "中位 3.88 mm（平视/遮挡失稳）" },
+        { label: "V3 · 解析 FIM 主动选视角 (零训练)", value: 33.3, max: 100, unit: "% (<1mm)", tone: "ok", sub: "中位 1.66 mm · 规划 201.8 ms" },
+        { label: "V4 · 跨器皿留出神经预测 MLP", value: 37.5, max: 100, unit: "% (<1mm)", tone: "ok", sub: "中位 1.60 mm · 规划 1.23 ms (快 163×)" }
+      ],
+      takeaways: [
+        "【物理细节】盲目拟合 360° 整圈杯底（E3_naive）在 84% 装水场景恶化至 4.50–5.17 mm；仅保留前半圈向空气底板全反射接触弧（E4）才能安全解耦 ±4.5% 高度公差。",
+        "【主动视觉】固定上移遇视窗限高直接夹断；解析 FIM（零训练）与轻量 MLP（1.23 ms）自动绕开遮挡与限高。",
+        "【剩余瓶颈】单次多边缘 7-DoF 拟合需 0.8–1.4 s（2 步停臂合计 5.18 s），且仍依赖已知 CAD 型号。"
+      ],
+      limits: "细长窄口器皿（150 mL 容量瓶 H/2R=9.1×）无垫单机位杠杆放大（3.60 mm），须强制启用 2 步主动选视角。",
+      nextLink: "引出速度与去 CAD 双线攻坚：CV-004 #light 与 CV-011 零 CAD 流式融合。"
+    },
+    {
+      id: "CV-LIGHT",
+      short: "CV-004 #light (#58)",
+      phase: "P5",
+      date: "2026-12-21",
+      owner: "Tiger",
+      title: "轻量快速定位：上下拼图单次 SAM 3 + 无深度网络少候选精修",
+      question: "去掉 FoundationStereo 深度网络，只用一次拼图分割和轮廓几何，能提速多少、精度如何？",
+      scope: "CV-004 原场景 168 对 (504 件) + 新增随机布局 24 对 (60 件)",
+      metricType: "3D 包围盒中心 <1 mm & 耗时",
+      stages: ["S2", "S4"],
+      techs: ["T_SAM3_TILE", "T_AXIS_TRIANG", "T_CAD_WHOLE"],
+      techNotes: {
+        T_SAM3_TILE: "左右眼上下拼单图仅提示一次，把分割压缩至 0.215 s/对，整流程提速 6.5×。",
+        T_CAD_WHOLE: "去掉 FS 仅精修 1 个 CAD 模型，耗时从 2.129 s 降至 0.326 s/对，中位误差反从 2.23 改善至 2.01 mm（140/504 <1 mm）。",
+        T_AXIS_TRIANG: "纯轮廓中轴三角测量虽仅 0.230 s/对，但误差 4.99 mm、0/504 <1 mm，证实简单去 CAD 不够。"
+      },
+      verdict: "ok",
+      verdictLabel: "拼图+单模型精修提速 6.5×（0.326 s/对）",
+      headline: "上下拼图单次 SAM 3 + 精修 1 个 CAD 模型，端到端耗时从 2.129 s 压至 0.326 s/对，中心中位误差从 2.23 改善至 2.01 mm（<1 mm 增至 140/504）；纯无 CAD 中轴法 0/504 达标。",
+      bars: [
+        { label: "旧基线 (双词分割 + FS + 7 CAD)", value: 25.2, max: 100, unit: "% (127/504 <1mm)", tone: "mid", sub: "中位 2.23 mm · 2.129 s/对" },
+        { label: "拼图单次分割 + 精修 1 CAD (edge0)", value: 27.8, max: 100, unit: "% (140/504 <1mm)", tone: "ok", sub: "中位 2.01 mm · 0.326 s/对 (快 6.5×)" },
+        { label: "去 CAD 轮廓中轴三角测量 (axis)", value: 0.0, max: 100, unit: "% (0/504 <1mm)", tone: "bad", sub: "中位 4.99 mm · 0.230 s/对 (仅粗定位)" }
+      ],
+      takeaways: [
+        "证实「左右图上下拼单张喂 SAM 3」在几乎不掉精度下将分割砍至 0.215 s/对，并甩掉耗时的 FoundationStereo。",
+        "划清简单去 CAD 边界：轮廓中轴三角化仅 0.23 s，但误差停在 ~5 mm、0% <1 mm，必须引入更高阶解析几何（见 CV-011）。"
+      ],
+      limits: "精修仍需准确已知 CAD 库；中心误差不等于杯口、抓取点或机械臂 TCP 误差。",
+      nextLink: "引出 CV-011：完全零 CAD、零贴纸、免停臂下把精度与速度同时推向极限。"
+    },
+    {
+      id: "CV-011",
+      short: "CV-011 零 CAD 流式",
+      phase: "P5",
+      date: "2026-12-21",
+      owner: "Dahua · Tiger 复核口径",
+      title: "零 CAD 解析双目掠射圆锥与 4 帧连续接近流式融合 (GlassFree-Stream4)",
+      question: "完全免除 3D CAD 库、桌面贴纸与停臂等待，能否以 ~45 ms/帧在线重建陌生器皿并精准抓取？",
+      scope: "8 类器皿（含 4 款全新库外化学器皿）32 组 × 6 方法 = 192 主实验 + 64 条母线重建 + 24 边界测试",
+      metricType: "35% 抓取点 & 掩码后几何耗时",
+      stages: ["S3", "S4", "S5", "S6"],
+      techs: ["T_SUBPX_EDGE", "T_ZEROCAD_CONIC", "T_STREAM4", "T_SELF_GATE"],
+      techNotes: {
+        T_ZEROCAD_CONIC: "韦达定理+掠射地平线解析求解，掩码后纯 CPU 仅 42.4 ms，在线重建 64 层 r(h)（RMSE 1.32 mm）与夹爪安全开度（误差 1.59 mm）。",
+        T_STREAM4: "边接近边融合免停臂，45.1 ms/帧（提速 115×），16 组库外新器皿从库内 CAD 的 13.46 mm 压低 10.7× 至 1.26 mm（R3 平视限高 0.94 mm）。",
+        T_SELF_GATE: "自动剔除 +18 mm 抽滤支管（2.06 mm），并拦截 45° 方瓶、55% 重遮挡、0.32° 漂移（trusted=0）。"
+      },
+      verdict: "ok",
+      verdictLabel: "库外新器皿压低 10.7×（1.26 mm）· 几何 45 ms/帧",
+      headline: "100% 零 CAD/零贴纸/免停臂：掩码后 CPU 几何求解单帧 42.4 ms、四帧流式 45.1 ms/帧（提速 115×）；32 组抓取 M4→M5 从 2.08 降至 1.48 mm，16 组库外新器皿从库内 CAD 的 13.46 mm 降至 1.26 mm。",
+      bars: [
+        { label: "M3 库内近似 CAD + 2 步 FIM (库外 16 组)", value: 0.0, max: 100, unit: "% (0% <1mm)", tone: "bad", sub: "中位 13.46 mm · 5,180 ms 几何" },
+        { label: "M4 零 CAD 单帧解析圆锥 (库外 16 组)", value: 12.5, max: 100, unit: "% (<1mm)", tone: "mid", sub: "库外 1.88 mm / 全集 2.08 mm · 42.4 ms" },
+        { label: "M5 零 CAD 4 帧接近流 (库外 16 组)", value: 31.2, max: 100, unit: "% (<1mm · 68.8% <2mm)", tone: "ok", sub: "库外 1.26 mm / 全集 1.48 mm · 45.1 ms/帧" },
+        { label: "M5 在 R3 平视限高工况", value: 50.0, max: 100, unit: "% (<1mm)", tone: "ok", sub: "中位 0.94 mm · 夹爪开合直径误差 1.59 mm" }
+      ],
+      takeaways: [
+        "【数学突破】原图亚像素全反射锁边（免疫 ±2 px 掩码膨胀）+ 韦达定理修正偏心切线 + 掠射地平线深度修正 + 机械臂自然接近弧线 4 帧融合。",
+        "【首次在线算夹爪开度】同步重建 64 层外壁半径（RMSE 1.32 mm）与 35% 处安全开合直径（误差 1.59 mm），防止抓陌生器皿撞壁。",
+        "【确立双模边界】45.1 ms/帧为掩码后纯 CPU 几何耗时（不含分割与传输）；未建模底板厚度余留 1.26–1.48 mm——已知 CAD 精密用模式 I，陌生器皿高速抓取用模式 II。",
+        "【安全自检】+18 mm 支管抽滤瓶自动剔除干扰；45° 方瓶、55% 遮挡、0.32° 漂移全自动 trusted=0 拦截（仅 0° 正面方瓶余 ~2.15 mm 偏置）。"
+      ],
+      limits: "适用回转体及局部非对称器皿；强非回转体 0° 正面方瓶偏 ~2.15 mm；整机含分割帧率待真机实测。",
+      nextLink: "引出最后两组对照：端到端网络 KeyPose 在全景和 <1 m 近距表现如何？"
+    },
+    {
+      id: "CV-KEYPOSE",
+      short: "CV-004 #keypose (#63)",
+      phase: "P5",
+      date: "2026-12-21",
+      owner: "Tiger",
+      title: "KeyPose vs FoundationStereo：四种材质 504 件同中心配对评测",
+      question: "专门面向透明物体 3D 关键点的双目网络 KeyPose，与 FoundationStereo 谁更准、更快？",
+      scope: "CV-004 168 对 (504 件) × 4 材质（透明/填灰/SeeClear/不透明）× 按视角四折留出重训",
+      metricType: "3D 包围盒中心中位误差 (mm)",
+      stages: ["S2", "S3", "S4"],
+      techs: ["T_SAM3_TEXT", "T_GRAY_FILL", "T_SEECLEAR", "T_KEYPOSE", "T_FS_DENSE", "T_CAD_WHOLE"],
+      techNotes: {
+        T_KEYPOSE: "网络推理仅 7–9 ms（找框占 864 ms），但 0.5–5 m 全景透明原图 17.64 mm 略逊于 FS+校正（16.72 mm），且加 SeeClear 无收益。",
+        T_FS_DENSE: "全距离 504 件上 FS+中心校正四种材质中位均低于 KeyPose（透明 16.72 mm / 不透明 13.51 mm）。"
+      },
+      verdict: "mid",
+      verdictLabel: "全景 FS+校正四组全胜 · KP 推理极快 (9 ms)",
+      headline: "504 件全景对比中，FS+中心校正在四种材质上中位误差全面低于 KeyPose（透明 16.72 vs 17.64 mm；不透明 13.51 vs 17.22 mm），但均远逊于准确 CAD 的 2.23 mm。",
+      bars: [
+        { label: "透明原图 · KeyPose 小裁图 (0.88 s)", value: 17.64, max: 25, unit: "mm 中位 ↓", tone: "warn", sub: "网络仅 9 ms，找框占 864 ms · <1mm 3/504" },
+        { label: "透明原图 · FS + 中心校正 (1.41 s)", value: 16.72, max: 25, unit: "mm 中位 ↓", tone: "mid", sub: "<1mm 12/504（不透明组 13.51 mm）" },
+        { label: "旧基线 · FS + 准确 CAD (2.13 s)", value: 2.23, max: 25, unit: "mm 中位 ↓", tone: "ok", sub: "<1mm 127/504" }
+      ],
+      takeaways: [
+        "KeyPose 网络前向本身极快（3 件仅 7–9 ms），端到端瓶颈全在找框（864 ms）；配 SeeClear 无收益反多耗 2.08 s/对。",
+        "无 CAD 且覆盖 0.5–5 m 全距离时，两者中位都在 16–18 mm，距离 1 mm 仍有巨大鸿沟。"
+      ],
+      limits: "官方预训练权重 403 不可下载，使用官方源码按视角留出本地重训单中心权重，未测陌生瓶型。",
+      nextLink: "直接引出近距追问：只看机械臂真实工作的 <1 m 近距离时，两者谁反超？"
+    },
+    {
+      id: "CV-NEAR-RANGE",
+      short: "CV-004 #near64 & #range67",
+      phase: "P5",
+      date: "2026-12-21",
+      owner: "Tiger",
+      title: "1 米内固定焦距近距对照与 0.25–1.0 m 八档逼近退化测试",
+      question: "小于 1 米并持续靠近到 0.25 m 时，KeyPose 与 FS 谁反超？为什么 0.25 m 中心精度骤降？",
+      scope: "旧实验 1 m 内 102 件复算 + 固定焦距 500 px / 80 mm 基线 0.25–1.0 m 八档 4 方向重渲染",
+      metricType: "3D 中心误差 vs 表面深度 MAE (mm)",
+      stages: ["S1", "S2", "S4", "S5"],
+      techs: ["T_SWEEP_GEOM", "T_SAM3_TEXT", "T_KEYPOSE", "T_FS_DENSE", "T_TRACK_NEAR"],
+      techNotes: {
+        T_KEYPOSE: "<1 m 透明原图发生排名反转：KP 小裁图（9.56 mm；0.5–0.7 m 达 7.35–8.63 mm）领先 FS 校正 2–5 倍；但 0.25 m 触边崩至 41.92 mm。",
+        T_FS_DENSE: "0.50→0.25 m 时可见表面深度其实变准（46.51→20.47 mm），但框被裁切致中心崩至 38.34 mm。",
+        T_TRACK_NEAR: "揭示 0.25 m 11/12 触边真凶，确立“末段禁用单帧重新找框，必须用上帧状态+腕部位移跟踪”的铁律。"
+      },
+      verdict: "warning",
+      verdictLabel: "1 m 内透明图 KP 反超 · 0.25 m 触边双双崩盘",
+      headline: "<1 m 透明原图排名反转：KP 小裁图（9.56 mm；0.5–0.7 m 仅 7.35–8.63 mm）大幅领先 FS 校正（19.34–43.20 mm）；但逼近至 0.25 m 时 11/12 触边裁切，两者中心双双崩至 38–42 mm，而 FS 可见表面深度反改善至 20.47 mm！",
+      bars: [
+        { label: "0.60 m · KP 小裁图 3D 中心", value: 7.35, max: 50, unit: "mm 中位 ↓", tone: "ok", sub: "12/12 配对（0.50 m 为 8.63 mm）" },
+        { label: "0.60 m · FS 校正 3D 中心", value: 29.26, max: 50, unit: "mm 中位 ↓", tone: "warn", sub: "12/12 配对（表面 MAE 54.90 mm）" },
+        { label: "0.25 m · KP 小裁图 3D 中心 (触边崩盘)", value: 41.92, max: 50, unit: "mm 中位 ↓", tone: "bad", sub: "仅 8/12 配对 · 11/12 触边" },
+        { label: "0.25 m · FS 校正 3D 中心 (触边崩盘)", value: 38.34, max: 50, unit: "mm 中位 ↓", tone: "bad", sub: "同期 FS 表面深度反降至 20.47 mm！" }
+      ],
+      takeaways: [
+        "【近距反转规律】0.5–0.8 m 透明原图上，学过轮廓-中心映射的 KeyPose（7.35–10.56 mm）比直接取 FS 透明表面视差校正（22–56 mm）准 2–5 倍（一旦填灰/不透明则 FS 反超）。",
+        "【解开“越近越差”谜团】0.50 m 逼近到 0.25 m 时，FS 对可见玻璃表面的测深其实变得更准（46.51 → 20.47 mm）；中心骤降的真凶是视野触边裁切（11/12 触边、4/12 漏检或错配）。",
+        "【机械臂末段准则】靠近至 <0.4 m 时严禁单帧重新找框算中心，必须保留上一帧状态并用机械臂已知位移或同框微标靶闭环接管。"
+      ],
+      limits: "固定镜头 500 px 较窄，未加帧间跟踪与避障。",
+      nextLink: "完整收束全周期实验，形成多场景方案选择指南与严密推理证据链。"
+    }
+  ],
+
+  // Flowchart Presets (aligned with Scenario Comparisons!)
+  presets: {
+    all: {
+      label: "全景 (36 项)",
+      tone: "primary",
+      desc: "展示全部 6 阶段与 36 项测试技术；点击任意技术标签或下方实验卡片即可查看精准对应关系。",
+      stages: ["S1", "S2", "S3", "S4", "S5", "S6"],
+      techs: []
+    },
+    mode1: {
+      label: "模式 I · 已知 CAD 精密闭环",
+      tone: "ok",
+      desc: "标准精密工位首选（路线 B，~¥7k）：5MP 偏振双目 + 立柱/侧翼 ChArUco + 20-shot SAM 3 门控 + 原图/Stokes 多边缘 E4 + 8-DoF 3D 倒嘴 + FIM/MLP 主动视角 + 工具同框相对视觉伺服。",
+      stages: ["S1", "S2", "S3", "S4", "S5", "S6"],
+      techs: ["T_RGB_5MP", "T_CHARUCO", "T_POLAR", "T_SAM3_TEXT", "T_FEWSHOT", "T_SUBPX_EDGE", "T_MULTI_EDGE", "T_DOLP_EDGE", "T_GLASS6D_8DOF", "T_FIM_NBV", "T_MLP_NBV", "T_TOOL_SERVO", "T_SELF_GATE"]
+    },
+    mode_c2: {
+      label: "极致精密 · 路线 C2 共焦混合",
+      tone: "ok",
+      desc: "0.1–0.3 mm 移液/重泡沫兜底方案（~¥24k）：在路线 B 基础上增配单目微型热像（仅作 8–14 μm 不透明掩码）+ 同轴光谱共焦位移探头（±24° NA 手腕法向对准），中位 0.291 mm。",
+      stages: ["S1", "S2", "S3", "S4", "S5", "S6"],
+      techs: ["T_RGB_5MP", "T_CHARUCO", "T_POLAR", "T_LWIR_MONO", "T_CONFOCAL", "T_FEWSHOT", "T_SUBPX_EDGE", "T_MULTI_EDGE", "T_DOLP_EDGE", "T_GLASS6D_8DOF", "T_FIM_NBV", "T_TOOL_SERVO", "T_SELF_GATE"]
+    },
+    mode2: {
+      label: "模式 II · 零 CAD 流式抓取",
+      tone: "purple",
+      desc: "陌生未知器皿高速抓取（CV-011）：5MP 偏振/RGB 双目 + 拼图快速分割门控 + 原图亚像素全反射锁边 + 零 CAD 解析掠射圆锥对偶（45 ms/帧几何）+ 4 帧连续接近弧线流式融合 + 末段跟踪 + 顺应指垫。",
+      stages: ["S1", "S2", "S3", "S4", "S5", "S6"],
+      techs: ["T_RGB_5MP", "T_POLAR", "T_CHARUCO", "T_SAM3_TILE", "T_FEWSHOT", "T_SUBPX_EDGE", "T_DOLP_EDGE", "T_ZEROCAD_CONIC", "T_STREAM4", "T_TRACK_NEAR", "T_TOOL_SERVO", "T_SELF_GATE"]
+    },
+    budget_a: {
+      label: "低成本 · 路线 A RGB 闭环",
+      tone: "primary",
+      desc: "极低预算原型验证（标靶增量 ~¥150）：普通 5MP RGB 双目 + 立柱/侧翼 ChArUco + 单应性背景相消（25.2 ms）+ 原图多边缘 8-DoF + 工具微标靶同框伺服；适合高对比背景验证，白墙装水需接受拒测率上升。",
+      stages: ["S1", "S2", "S3", "S4", "S5", "S6"],
+      techs: ["T_RGB_5MP", "T_CHARUCO", "T_SAM3_TEXT", "T_HOMO_SUB", "T_SUBPX_EDGE", "T_MULTI_EDGE", "T_GLASS6D_8DOF", "T_FIM_NBV", "T_TOOL_SERVO", "T_SELF_GATE"]
+    },
+    fast_cad: {
+      label: "已知 CAD 快检 (#light)",
+      tone: "primary",
+      desc: "已知标准库器皿的远中景高速粗定位/初筛（0.326 s/对）：上下拼图单次 SAM 3（0.215 s）+ 跳过深度网络仅精修 1 个 CAD 轮廓（中心中位 2.01 mm），可为末段闭环提供快速初值。",
+      stages: ["S1", "S2", "S4"],
+      techs: ["T_RGB_STD", "T_SAM3_TILE", "T_CAD_WHOLE"]
+    },
+    rejected: {
+      label: "已证伪 / 避坑红线",
+      tone: "bad",
+      desc: "被理论方程与多组实验彻底证伪的方向：掩码填灰 / SeeClear / 极线一致重绘 + 稠密双目（5–15 mm 物理上限）、二值掩码 +1 px 外扩、单独双目 640×512 热像（C1 仅 20.8%）、单帧被动开环抓取。",
+      stages: ["S1", "S2", "S3", "S4", "S6"],
+      techs: ["T_LWIR_STEREO", "T_T4T", "T_GRAY_FILL", "T_SEECLEAR", "T_CONSIST_REPROJ", "T_BINARY_OFFSET", "T_AXIS_TRIANG", "T_OPEN_LOOP"]
+    }
+  },
+
+  // Scenario-based Solution Comparison (Tab 2A)
+  scenarios: [
+    {
+      id: "sc_mode1",
+      presetKey: "mode1",
+      badge: "综合首选 · 已知 CAD 严格 <1 mm",
+      tone: "ok",
+      name: "模式 I：路线 B 偏振双目 + 多边缘 8-DoF + 主动视角 + 同框闭环",
+      cost: "~¥7,000（Sony IMX250MZR 偏振双目 + 标靶）",
+      accuracy: "0.33 mm (B5 同框) / 0.62 mm (路线 B 可信中位)",
+      metricScope: "机械臂末端 TCP <1 mm（62.5% 全压力达标）",
+      speed: "1.23 ms MLP 规划 + ~0.8–1.4 s 多边缘精修",
+      needsCad: "需要（允许 ±4.5% 吹制公差）",
+      bestFor: "移液、倒液（含 360° 倒嘴朝向 0.14°）、精密插拔、已知型号的标准实验室工位；常规/无温差/浑浊泡沫下表现极稳。",
+      watchOut: "30°–37° 俯角水面布儒斯特角会触发安全拒测（须主动换俯角）；遇库外未建档新器皿须切至模式 II。",
+      flowSteps: [
+        { s: "S1", t: "5MP 偏振双目 + 立柱 ChArUco" },
+        { s: "S2", t: "20-shot SAM 3 门控" },
+        { s: "S3", t: "Stokes(S1,S2) + 多边缘 E4" },
+        { s: "S4", t: "8-DoF 3D 倒嘴求解" },
+        { s: "S5", t: "FIM / 1.2ms MLP 主动选视角" },
+        { s: "S6", t: "工具同框伺服 + 自检门控" }
+      ],
+      evidenceExps: ["CV-008", "CV-009", "CV-010-AB", "CV-FEWSHOT"],
+      techs: ["T_POLAR", "T_CHARUCO", "T_FEWSHOT", "T_DOLP_EDGE", "T_MULTI_EDGE", "T_GLASS6D_8DOF", "T_MLP_NBV", "T_TOOL_SERVO"]
+    },
+    {
+      id: "sc_mode2",
+      presetKey: "mode2",
+      badge: "零 CAD 首选 · 陌生器皿高速抓取",
+      tone: "purple",
+      name: "模式 II：CV-011 零 CAD 解析掠射圆锥 + 4 帧连续接近流",
+      cost: "复用同一套 5MP 偏振/RGB 双目（免建模型库）",
+      accuracy: "1.26 mm（库外新器皿） / 0.94 mm（平视限高）",
+      metricScope: "35% 抓取点中位（68.8% <2 mm，开合直径 1.59 mm）",
+      speed: "45.1 ms/帧纯 CPU 几何（比 CV-010 快 115×，免停臂）",
+      needsCad: "0 CAD · 0 桌垫 · 免停臂",
+      bestFor: "未建档陌生化学玻璃器皿、通风柜限高层架、高吞吐连续抓取；在线输出夹爪开合直径，配合 ±2 mm 顺应指垫稳抓。",
+      watchOut: "45.1 ms/帧不含前端分割与传输；未建模底板玻璃厚度余留 ~1.26 mm；强非回转 0° 正面方瓶偏 ~2.15 mm。",
+      flowSteps: [
+        { s: "S1", t: "5MP 偏振/RGB 双目" },
+        { s: "S2", t: "拼图 SAM 3 快速门控" },
+        { s: "S3", t: "原图亚像素全反射锁边" },
+        { s: "S4", t: "零 CAD 解析圆锥对偶 M4" },
+        { s: "S5", t: "4 帧接近流 M5 + 末段跟踪" },
+        { s: "S6", t: "极线/跨方位自检门控" }
+      ],
+      evidenceExps: ["CV-011", "CV-LIGHT", "CV-NEAR-RANGE"],
+      techs: ["T_RGB_5MP", "T_SAM3_TILE", "T_SUBPX_EDGE", "T_ZEROCAD_CONIC", "T_STREAM4", "T_TRACK_NEAR", "T_SELF_GATE"]
+    },
+    {
+      id: "sc_c2",
+      presetKey: "mode_c2",
+      badge: "极致精度 · 超精密 / 重度泡沫兜底",
+      tone: "ok",
+      name: "路线 C2 混合传感：5MP 双目 + 单目热像掩码 + 光谱共焦",
+      cost: "~¥24,000（+单目微型热像 + ±24° 光谱共焦）",
+      accuracy: "0.291 mm（全局中位） / 0.135 mm（白墙装水）",
+      metricScope: "UR5e 末端 TCP <1 mm（70.8% 全压力最高）",
+      speed: "末段增一次共焦法向扫描（高可靠低节拍场景）",
+      needsCad: "需要（精密标准器皿）",
+      bestFor: "0.1–0.3 mm 级极限移液/点液、重度浑浊泡沫、极低光学对比度白墙/无温差环境下的零妥协工位。",
+      watchOut: "硬件成本是路线 B 的 3.4×；共焦 ±24° 数值孔径扫烧瓶球肩（~38°）会失回光，须手腕先做法向对准。",
+      flowSteps: [
+        { s: "S1", t: "5MP 双目 + 单目热像 + 共焦" },
+        { s: "S2", t: "热像 8–14 μm 不透明掩码" },
+        { s: "S3", t: "原图/偏振多边缘锁边" },
+        { s: "S4", t: "8-DoF + 共焦绝对测距" },
+        { s: "S5", t: "FIM 视角 + 手腕法向对准" },
+        { s: "S6", t: "工具同框伺服 + 自检门控" }
+      ],
+      evidenceExps: ["CV-009", "CV-008"],
+      techs: ["T_LWIR_MONO", "T_CONFOCAL", "T_POLAR", "T_GLASS6D_8DOF", "T_TOOL_SERVO", "T_SELF_GATE"]
+    },
+    {
+      id: "sc_budget_a",
+      presetKey: "budget_a",
+      badge: "极低成本 · 快速真机打样验证",
+      tone: "primary",
+      name: "路线 A：普通 5MP RGB 双目 + 立柱/侧翼标靶 + 同框伺服",
+      cost: "~¥150（复用普通工业 RGB 双目，仅增标靶）",
+      accuracy: "0.722 mm（可信中位）",
+      metricScope: "UR5e 末端 TCP <1 mm（41.7% 达标 · 8 次误放）",
+      speed: "~1.5–2.2 s（含 25.2 ms 单应性背景相消）",
+      needsCad: "需要（或切换 CV-011 模式 II）",
+      bestFor: "经费受限或尚未到货偏振相机时的真机联调、暗色/高对比可控背景台面验证闭环控制链路。",
+      watchOut: "遇到零对比白墙装水（边缘 SNR 仅 15.9×）或重泡沫时显著退化，误放次数是路线 B 的 2.7×。",
+      flowSteps: [
+        { s: "S1", t: "5MP RGB 双目 + 立柱 ChArUco" },
+        { s: "S2", t: "SAM 3 + 单应性相消 (25 ms)" },
+        { s: "S3", t: "原图亚像素多边缘 E4" },
+        { s: "S4", t: "8-DoF 几何求解" },
+        { s: "S5", t: "FIM 主动选视角" },
+        { s: "S6", t: "工具同框伺服" }
+      ],
+      evidenceExps: ["CV-009", "CV-008", "CV-005"],
+      techs: ["T_RGB_5MP", "T_CHARUCO", "T_HOMO_SUB", "T_SUBPX_EDGE", "T_GLASS6D_8DOF", "T_TOOL_SERVO"]
+    },
+    {
+      id: "sc_fast_cad",
+      presetKey: "fast_cad",
+      badge: "高速初定位 · 已知标准库多器皿扫描",
+      tone: "primary",
+      name: "CV-004 #light：拼图单次 SAM 3 + 无深度网络单模型精修",
+      cost: "普通双目即可（纯软件提速 6.5×）",
+      accuracy: "2.01 mm（中位） · 140/504 <1 mm",
+      metricScope: "远中景 3D 包围盒中心（0.5–5 m 多器皿）",
+      speed: "0.326 s/对（其中 SAM 3 拼图仅 0.215 s）",
+      needsCad: "强依赖准确 CAD（偏 ±1% 腰斩）",
+      bestFor: "远中景大桌面多器皿快速盘点、给机械臂接近阶段提供高速 3D 初值，随后在近距交由模式 I / II 接管。",
+      watchOut: "直接拟合二值轮廓对 CAD 尺寸公差敏感，且不具备倒嘴、热漂移与末端闭环能力，不可直接当 <1 mm 末段抓取。",
+      flowSteps: [
+        { s: "S1", t: "双目 RGB 远中景采集" },
+        { s: "S2", t: "上下拼图单次 SAM 3 (0.215 s)" },
+        { s: "S4", t: "去 FS 单模型 CAD 精修 (0.11 s)" }
+      ],
+      evidenceExps: ["CV-LIGHT", "CV-004-CAD", "CV-006"],
+      techs: ["T_RGB_STD", "T_SAM3_TILE", "T_CAD_WHOLE"]
+    },
+    {
+      id: "sc_near_init",
+      presetKey: "all",
+      badge: "◆ 辅助角色 · 桌面避障 & 近距毫秒级初值",
+      tone: "warn",
+      name: "降级复用：KeyPose (<1 m 快速初值) + FoundationStereo (场景避障)",
+      cost: "零新增硬件（纯算法模块复用）",
+      accuracy: "KP 7.35–9.56 mm (<1 m 透明) · FS 83.5% (不透明环境)",
+      metricScope: "3D 包围盒中心 / 周围非透明障碍物深度",
+      speed: "KeyPose 网络前向仅 7–9 ms（瓶颈在找框）",
+      needsCad: "FS 零 CAD；KeyPose 需按器型训练",
+      bestFor: "FoundationStereo 降级专司桌面、架子、人手等不透明障碍物避障；0.5–0.8 m 透明原图可用 KeyPose 做毫秒级初值。",
+      watchOut: "两者均无法达到 <1 mm 精抓；逼近 0.25 m 时因 11/12 触边裁切，单帧中心双双崩至 38–42 mm，必须切换到末段跟踪。",
+      flowSteps: [
+        { s: "S1", t: "0.5–0.8 m 近中距双目" },
+        { s: "S2", t: "SAM 3 快速裁框" },
+        { s: "S4", t: "KP 9ms 初值 / FS 环境避障" },
+        { s: "S5", t: "<0.4 m 强制切帧间跟踪" }
+      ],
+      evidenceExps: ["CV-KEYPOSE", "CV-NEAR-RANGE", "CV-004"],
+      techs: ["T_KEYPOSE", "T_FS_DENSE", "T_TRACK_NEAR"]
+    },
+    {
+      id: "sc_rejected",
+      presetKey: "rejected",
+      badge: "已证伪对照 · 物理红线不可上机",
+      tone: "bad",
+      name: "被排除路线：掩码改图+稠密双目 / 路线 C1 双目热像 / 开环抓取",
+      cost: "高昂沉没成本（如 C1 浪费 ¥20k，SeeClear 耗时 3.4 s）",
+      accuracy: "5–15 mm（改图天花板） / 2.28–3.19 mm（C1 / 开环）",
+      metricScope: "表面像素 / 抓取点 / TCP（开环 0/24 达标）",
+      speed: "SeeClear 3.41 s/对；开环 100% 静默误放",
+      needsCad: "不适用（物理机理已证伪）",
+      bestFor: "仅作为课题反面教材与防踩坑对照，禁止投入后续真机工程研发。",
+      watchOut: "三堵物理墙（R²=0.99923）、先验复读定理（残差 0.74 mm）、F/1.0 热像离焦（20.8%）与 0.10° 热漂移致 100% 静默撞杯。",
+      flowSteps: [
+        { s: "S1", t: "单独双目热像 C1" },
+        { s: "S3", t: "填灰/SeeClear/一致重绘" },
+        { s: "S4", t: "稠密双目精定位" },
+        { s: "S6", t: "单帧被动开环抓取" }
+      ],
+      evidenceExps: ["CV-007-T", "CV-TRANSFER", "CV-009", "CV-008"],
+      techs: ["T_LWIR_STEREO", "T_GRAY_FILL", "T_SEECLEAR", "T_CONSIST_REPROJ", "T_OPEN_LOOP"]
+    }
+  ],
+
+  // Per-Stage Best vs Situational vs Avoid (Tab 2B)
+  stageComparisons: [
+    {
+      stageId: "S1",
+      stageName: "Stage 1 · 光学采集与标定",
+      coreQuestion: "选什么相机、怎么布标定靶，才能让玻璃在白墙/装水/平视下清晰可见且外参不漂？",
+      overallBest: {
+        title: "5MP 偏振双目 (Sony IMX250MZR) + 侧翼/立柱 ChArUco",
+        techId: "T_POLAR",
+        metric: "62.5% 压力达标 · 可信中位 0.622 mm · 白墙装水 SNR 提 27.5×",
+        summary: "性价比与物理鲁棒性最优主视觉（~¥7k）；ChArUco 竖贴左右立柱内壁可同时锁死热漂移且免疫 <9° 极平视压扁。",
+        exps: ["CV-009", "CV-008"]
+      },
+      situational: [
+        {
+          scenario: "极限精度 / 重度泡沫兜底",
+          title: "增配单目微型热像掩码 + 同轴光谱共焦 (±24° NA)",
+          techId: "T_CONFOCAL",
+          metric: "全局 70.8% · 中位 0.291 mm（装水白墙 0.135 mm）",
+          summary: "预算允许（~¥24k）且需 0.1–0.3 mm 级移液时选用；球肩 >24° 需手腕先做法向对准。",
+          exps: ["CV-009"]
+        },
+        {
+          scenario: "极低预算 / 暗色可控背景验证",
+          title: "普通近距 5MP RGB 双目 + 立柱 ChArUco",
+          techId: "T_RGB_5MP",
+          metric: "硬件增量仅 ~¥150 · 可信中位 0.722 mm（41.7% 达标）",
+          summary: "验证闭环控制链路足够，但弱对比白墙装水场景误放率为路线 B 的 2.7×。",
+          exps: ["CV-005", "CV-009"]
+        }
+      ],
+      avoid: [
+        { title: "单独双目 640×512 热像定位 (路线 C1, ¥20k)", techId: "T_LWIR_STEREO", why: "F/1.0 锗镜头近距景深极浅+衍射+0.38 mm/px 尺度，仅 20.8% 达标（2.28 mm）。", exps: ["CV-009"] },
+        { title: "杯后桌面上铺满高对比黑白棋盘格", techId: "T_CHARUCO", why: "强背景跳变边缘劫持玻璃杯沿，定位崩至 49 mm；必须留中央哑光灰净空走廊。", exps: ["CV-008"] }
+      ]
+    },
+    {
+      stageId: "S2",
+      stageName: "Stage 2 · 目标检测与分割",
+      coreQuestion: "如何又快又稳地把目标玻璃从复杂背景和紧贴多杯中切出来？",
+      overallBest: {
+        title: "20-Shot 跨器皿微调 SAM 3（仅作实例隔离门控）",
+        techId: "T_FEWSHOT",
+        metric: "IoU 79.5%→92.95% · 双杯紧贴黏连从 71–77 mm 压至 0.87–2.50 mm",
+        summary: "专门攻克双杯黏连与杯口高光断口，严禁拿二值轮廓直接定深度，仅作原图边缘提取的 ROI 门控。",
+        exps: ["CV-FEWSHOT"]
+      },
+      situational: [
+        {
+          scenario: "追求极致帧率 / 零样本流式抓取",
+          title: "SAM 3 上下拼图单次分割",
+          techId: "T_SAM3_TILE",
+          metric: "分割仅 0.215 s/对 · 整流程提速 6.5×",
+          summary: "左右图拼成一张仅提示 glass 一次，适合配合 CV-011 零 CAD 流式或 #light 快速初定位。",
+          exps: ["CV-LIGHT"]
+        },
+        {
+          scenario: "无微调条件下追求最高通用单眼 IoU",
+          title: "SAM 3 框+文字 / 纯文字分歧回退",
+          techId: "T_SAM3_TEXT",
+          metric: "IoU 94.85%→98.21% · F1 96.54%（仅多 0.07 ms）",
+          summary: "自动拦截 DINO 框崩坏图（纠正全部 16/336 张差图）。",
+          exps: ["CV-006"]
+        },
+        {
+          scenario: "无 GPU / 纯 RGB 强纹理背景降噪",
+          title: "双目台面单应性背景相消 |I_L - H(I_R)|",
+          techId: "T_HOMO_SUB",
+          metric: "25.2 ms 纯 CPU · 玻璃边缘 SNR 提至 55.5×",
+          summary: "极轻量的几何前景分离，不依赖大模型即可压掉桌面复杂花纹。",
+          exps: ["CV-008"]
+        }
+      ],
+      avoid: [
+        { title: "Trans4Trans Tiny 透明初筛", techId: "T_T4T", why: "深色台面 7/8 漏检，召回仅 12%，IoU 41.78%，已被 SAM 3 全面碾压。", exps: ["CV-002", "CV-006"] }
+      ]
+    },
+    {
+      stageId: "S3",
+      stageName: "Stage 3 · 特征表征分支",
+      coreQuestion: "该把玻璃“改图变不透明”喂给深度网络，还是直接在原图提取物理边缘？",
+      overallBest: {
+        title: "原图亚像素全反射物理边缘 + 多基元联合 (E4) / Stokes (S1,S2)",
+        techId: "T_MULTI_EDGE",
+        metric: "对 ±1–2 px 掩码膨胀完全免疫 · 带嘴烧杯 5/6 <1 mm (0.65 mm)",
+        summary: "融合杯口 + 双外壁 + 3D 倒嘴 + 前半圈向空气底板接触弧；偏振模态先对有符号 (S1,S2) 做 σ≈1.1 px 平滑再求模长，防瑞利偏置。",
+        exps: ["CV-010-AB", "CV-009", "CV-FEWSHOT"]
+      },
+      situational: [
+        {
+          scenario: "零 CAD 未知器皿快速锁边",
+          title: "原图亚像素全反射轮廓极值锁边",
+          techId: "T_SUBPX_EDGE",
+          metric: "掩码膨胀 ±2 px 稳健 · 支撑 CV-011 45 ms 几何求解",
+          summary: "不依赖特定 CAD 倒嘴模板，对任意未知回转器皿直接提取高精度切向相干边缘。",
+          exps: ["CV-005", "CV-011"]
+        }
+      ],
+      avoid: [
+        { title: "掩码纯灰填充 / SeeClear / 极线一致重投影重绘", techId: "T_CONSIST_REPROJ", why: "三堵物理墙（R²=0.99923）+ 先验复读定理（残差 0.74 mm），永远锁死 5–15 mm。", exps: ["CV-007-T", "CV-TRANSFER"] },
+        { title: "二值掩码轮廓硬加 +1 px 外扩", techId: "T_BINARY_OFFSET", why: "开发集过拟合调参，套到新微调掩码上 <1 mm 达标数从 127 跌至 0 件。", exps: ["CV-004-CAD", "CV-FEWSHOT"] },
+        { title: "装水场景拟合 360° 整圈杯底 (E3_naive)", techId: "T_MULTI_EDGE", why: "后壁水折射严重拉偏底边，误差恶化至 4.50–5.17 mm；必须剔除后半圈。", exps: ["CV-010-AB"] }
+      ]
+    },
+    {
+      stageId: "S4",
+      stageName: "Stage 4 · 3D 深度与几何求解",
+      coreQuestion: "有了高精度 2D 物理边缘后，用什么求解器还原 3D 位姿、倒嘴与夹爪开度？",
+      overallBest: {
+        title: "已知 CAD 首选：8-DoF 多边缘 + 3D 倒嘴 + 真实高度反演",
+        techId: "T_GLASS6D_8DOF",
+        metric: "全工况 86.0% <1 mm · 倒嘴 0.14° · B0 最难样本 T33 0.032 mm",
+        summary: "同时解出位置、姿态、360° 倒嘴朝向与真实高度，彻底容忍吹制玻璃 ±4.5% 尺寸公差。",
+        exps: ["CV-008", "CV-010-AB"]
+      },
+      situational: [
+        {
+          scenario: "无 CAD / 陌生未建档玻璃器皿",
+          title: "CV-011 零 CAD 解析双目掠射圆锥对偶 (M4)",
+          techId: "T_ZEROCAD_CONIC",
+          metric: "掩码后 42.4 ms CPU · 库外器皿降误 10.7× · 在线输出夹爪开度 (1.59 mm)",
+          summary: "韦达定理+掠射地平线解析修正，在线重建 64 层 r(h) 廓线，零建模门槛。",
+          exps: ["CV-011"]
+        },
+        {
+          scenario: "有准确 CAD 的远中景极速初定位",
+          title: "去 FS 单模型 CAD 轮廓精修 (#light)",
+          techId: "T_CAD_WHOLE",
+          metric: "0.326 s/对 · 中心中位 2.01 mm",
+          summary: "适合大视野快速筛出目标粗位置，近距再移交 8-DoF 或 M5。",
+          exps: ["CV-LIGHT"]
+        },
+        {
+          scenario: "0.5–0.8 m 透明原图超快初值 / 桌面避障",
+          title: "KeyPose (9 ms 初值) + FoundationStereo (不透明障碍物)",
+          techId: "T_KEYPOSE",
+          metric: "KP 0.6 m 透明中位 7.35 mm（FS 校正 29.26 mm）；FS 漫反射 83.5%",
+          summary: "严禁用于 <1 mm 末段精抓，但分工明确时各展所长。",
+          exps: ["CV-KEYPOSE", "CV-NEAR-RANGE", "CV-004"]
+        }
+      ],
+      avoid: [
+        { title: "无模型二值轮廓中轴三角测量 (M0)", techId: "T_AXIS_TRIANG", why: "虽快（0.23 s），但误差停在 4.99–7.45 mm、0% <1 mm。", exps: ["CV-LIGHT"] },
+        { title: "稠密双目网络 (FS) 直接做透明精抓", techId: "T_FS_DENSE", why: "即便原位不透明纹理 CAD 抓取也偏 9.36 mm（0/24 <1 mm）。", exps: ["CV-TRANSFER", "CV-007-T"] }
+      ]
+    },
+    {
+      stageId: "S5",
+      stageName: "Stage 5 · 多视角融合与主动规划",
+      coreQuestion: "遇平视、通风柜限高、侧遮挡或 0.25 m 极近距裁切时，机械臂该怎么动着看？",
+      overallBest: {
+        title: "已知 CAD 复杂遮挡：留出神经 MLP / 解析 FIM 主动选视角",
+        techId: "T_MLP_NBV",
+        metric: "MLP 仅 1.23 ms（快 163×）达 37.5% · FIM 零训练 201.8 ms 达 33.3%",
+        summary: "根据首帧不确定性自动绕开通风柜限高与侧向遮挡，达标率是固定上移（12.5%）的 3 倍。",
+        exps: ["CV-010-AB"]
+      },
+      situational: [
+        {
+          scenario: "追求免停臂高吞吐 / 陌生器皿接近",
+          title: "CV-011 连续接近弧线 4 帧流式融合 (M5)",
+          techId: "T_STREAM4",
+          metric: "45.1 ms/帧 · 抓取 2.08→1.48 mm · 库外新器皿 1.26 mm（R3 0.94 mm）",
+          summary: "利用机械臂自然伸手弧线边走边融合，消除 5 秒级停臂换视角开销。",
+          exps: ["CV-011"]
+        },
+        {
+          scenario: "<0.4 m 极近距末段逼近",
+          title: "近距帧间已知位移跟踪（防触边裁切）",
+          techId: "T_TRACK_NEAR",
+          metric: "避免 0.25 m 11/12 触边导致的 38–42 mm 单帧中心崩盘",
+          summary: "绝不在视野裁切时单帧重新找框算中心，沿用上帧状态+已知腕部位移递推。",
+          exps: ["CV-NEAR-RANGE"]
+        }
+      ],
+      avoid: [
+        { title: "固定 +60 mm 垂直上移硬编码路径", techId: "T_FIXED_UP60", why: "无遮挡平视有效（75%），但一遇通风柜视窗限高立刻夹断跌至 12.5%。", exps: ["CV-008", "CV-010-AB"] }
+      ]
+    },
+    {
+      stageId: "S6",
+      stageName: "Stage 6 · 闭环控制与安全门控",
+      coreQuestion: "如何确保从“视觉算得准”真正转化为“机械臂末端抓得准、绝不静默撞杯”？",
+      overallBest: {
+        title: "工具微标靶同框相对视觉伺服 + 多重几何/极线自检门控",
+        techId: "T_TOOL_SERVO",
+        metric: "B5 机械臂末端 8/8 <1 mm（中位 0.332 mm）· 0 次静默误放",
+        summary: "夹爪微标靶与玻璃器皿同框测相对误差，数学上 100% 消除手眼平移与 6 轴 DH 残差；异常工况 trusted=0 主动拒测。",
+        exps: ["CV-008", "CV-009", "CV-011"]
+      },
+      situational: [
+        {
+          scenario: "高不确定性工况（45° 方瓶 / 55% 遮挡 / 0.32° 漂移）",
+          title: "严格 trusted=0 自检拦截并触发重规划",
+          techId: "T_SELF_GATE",
+          metric: "平视极化 / 布儒斯特角 / 漂移 / 重遮挡全拦截",
+          summary: "宁可触发重标定或人工介入，也绝不放行错误位姿去撞碎玻璃。",
+          exps: ["CV-008", "CV-009", "CV-011"]
+        }
+      ],
+      avoid: [
+        { title: "单帧被动开环定位抓取", techId: "T_OPEN_LOOP", why: "仅 0.10° 热漂移 + 手眼/DH 误差即令 0/24 达标（2.46–3.19 mm），100% 静默误放撞杯。", exps: ["CV-008", "CV-009"] }
+      ]
+    }
+  ],
+
+  // Deductive Reasoning Evidence Chain (P1 -> P6)
+  reasoningChain: [
+    {
+      id: "P1",
+      step: "前提 1 · 证伪路线",
+      title: "彻底排除「掩码改图 (填灰/SeeClear/一致重绘) + 稠密双目深度」",
+      claim: "任何先在 2D 图像上把玻璃变不透明、再送入稠密双目匹配网络（FoundationStereo 等）的方案，在物理和信息论上均被锁死在 5–15 mm 天花板，不可能达到 <1 mm 精细抓取。",
+      evidence: [
+        { exp: "CV-007-T", text: "填灰抹零内部立体 Fisher 信息，单目先验恒只恢复 κ≈70% 曲率（中心恒塌陷 +5.35~+9.25 mm）；100% 真值掩码 <1 mm 上界仅 7.91%" },
+        { exp: "CV-007", text: "无参双曲定律（R²=0.99923）证明：IoU 96.93% 下仅 1 px 左右反向偏移即令 ≤10 mm 达标率从 69.39% 崩至 17.14%" },
+        { exp: "CV-TRANSFER", text: "先验复读定理（168 对 & 140 次双向互证）：无真值极线一致重绘仅原样复读输入先验（残差 0.744 mm，0% <1 mm）；原位不透明纹理 CAD 跑稠密双目抓取仍偏 9.36 mm" }
+      ],
+      techs: ["T_GRAY_FILL", "T_SEECLEAR", "T_CONSIST_REPROJ", "T_FS_DENSE"],
+      implication: "结论 → 稠密双目（FoundationStereo）降级用作「桌面/障碍物避障与粗初值」，彻底退出 <1 mm 精定位主链路。"
+    },
+    {
+      id: "P2",
+      step: "前提 2 · 特征原则",
+      title: "分割掩码仅作「实例隔离门控」，精定位必须回归「原图亚像素物理边缘」",
+      claim: "把分割模型的二值掩码直接喂给轮廓拟合或叠加像素外扩，极易因 1 px 偏置或 ±1% 尺寸公差崩盘；正确用法是用 20-shot SAM 3 切开多杯黏连，在门控窗内直接锁定原图物理全反射边缘。",
+      evidence: [
+        { exp: "CV-005", text: "高清原图亚像素杯口外沿拟合在 40 组封存盲测中首次达成 40/40 (100%) <1 mm（最大误差 0.198 mm）" },
+        { exp: "CV-004-CAD", text: "直接拟合二值轮廓 CAD 在尺寸偏 ±1% 时即从 87.12% 腰斩至 43.7%–48.0%" },
+        { exp: "CV-FEWSHOT", text: "20-shot 掩码叠加 +1 px 外扩令二值拟合从 127 件跌至 0 件；改作原图多边缘门控后，双杯黏连从 71–77 mm 压至 0.87–2.50 mm，且对 +1 px 膨胀完全免疫（0.615→0.611 mm）" }
+      ],
+      techs: ["T_SAM3_TEXT", "T_FEWSHOT", "T_BINARY_OFFSET", "T_SUBPX_EDGE", "T_MULTI_EDGE"],
+      implication: "结论 → 前端用「拼图 / 20-shot SAM 3（或单目热像）」做 ROI 隔离，几何求解一律回原图提取亚像素物理边缘。"
+    },
+    {
+      id: "P3",
+      step: "前提 3 · 系统闭环",
+      title: "证伪单帧被动开环，证明「主动多视角 + 实时外参锁死 + 工具同框伺服」不可替代",
+      claim: "真实机械臂存在 0.10° 双目热漂移、手眼标定残差、6 轴 DH 误差以及平视/限高/触边裁切；单帧开环定位即便理想单杯再准，上机也会 100% 失效并静默撞杯。",
+      evidence: [
+        { exp: "CV-008", text: "CV-005 开环在 57 组全工况暴跌至 42.1%，0.10° 热漂移下 8/8 静默误放（偏 3.19 mm）；Dahua-Glass6D 闭环跃至 86.0%，机械臂末端 8/8 <1 mm（0.332 mm）" },
+        { exp: "CV-010-AB", text: "平视+通风柜限高+48% 遮挡下，固定上移夹断跌至 12.5%；解析 FIM（33.3%）与留出 MLP（37.5%，1.23 ms）主动选视角大幅领先" },
+        { exp: "CV-NEAR-RANGE", text: "0.25 m 极近距 11/12 触边导致单帧中心估计（KP/FS）双双崩至 38–42 mm，证明末段必须靠帧间跟踪 + 同框相对伺服接管" }
+      ],
+      techs: ["T_OPEN_LOOP", "T_CHARUCO", "T_FIM_NBV", "T_MLP_NBV", "T_TRACK_NEAR", "T_TOOL_SERVO", "T_SELF_GATE"],
+      implication: "结论 → 机械臂末段必须采用「立柱/侧翼 ChArUco 实时锁外参 + 主动视角/流式接近 + 工具微标靶同框相对伺服 + trusted=0 拒测」。"
+    },
+    {
+      id: "P4",
+      step: "前提 4 · 硬件选型",
+      title: "主视觉首选 5MP 偏振双目 (路线 B)，严禁单独采购双目热像仪 (路线 C1)",
+      claim: "在零对比度浅白墙、装水、泡沫与非对称吹制形变的压力仿真中，光学模态的信噪比与景深分辨率直接决定了能否在真实实验室落地。",
+      evidence: [
+        { exp: "CV-008", text: "零对比白墙装水烧杯边缘 SNR：被动 RGB 仅 15.9×，偏振 DoLP 437.9×（27.5×），LWIR 热像 1118.1×（70.1×）" },
+        { exp: "CV-009", text: "120 次 UR5e 压力闭环：开环 0% → 路线 A RGB 41.7% → 路线 B（5MP Sony IMX250MZR 偏振双目，¥7k）62.5%（可信 0.622 mm，误放降 2.7×）" },
+        { exp: "CV-009", text: "路线 C1（双目 640×512 热像，¥20k）受 F/1.0 离焦限制仅 20.8% 被证伪；终极超精密需求升路线 C2（+单目热像掩码+光谱共焦，¥24k）达 70.8%（0.291 mm）" }
+      ],
+      techs: ["T_POLAR", "T_DOLP_EDGE", "T_LWIR_STEREO", "T_LWIR_MONO", "T_CONFOCAL"],
+      implication: "结论 → 标准工位采购「路线 B：5MP 偏振双目 + 立柱 ChArUco + 工具微标靶」（~¥7k）；0.1–0.3 mm 极端工位升级路线 C2。"
+    },
+    {
+      id: "P5",
+      step: "前提 5 · 双模分工",
+      title: "「已知 CAD 精密工位」与「零 CAD 陌生器皿抓取」采用双模共享架构",
+      claim: "没有单一求解器通吃一切约束：有精确 CAD 时可将误差压至 0.3–0.6 mm，但遇库外新器皿立即崩盘；零 CAD 解析流式几何则彻底解放型号限制并提速百倍。",
+      evidence: [
+        { exp: "CV-011", text: "16 组库外全新化学器皿上，库内近似 CAD（M3）崩至 13.46 mm（0% <1 mm）；零 CAD 4 帧接近流（M5）压低 10.7× 至 1.26 mm（68.8% <2 mm），并在线算夹爪开合直径（1.59 mm）" },
+        { exp: "CV-011", text: "掩码后纯 CPU 几何耗时从 CV-010 的 5,180 ms 骤降至 45.1 ms/帧（提速 115×），免停臂换视角" },
+        { exp: "CV-LIGHT", text: "有 CAD 且需高速初定位时，拼图单次 SAM 3 + 单模型精修仅需 0.326 s/对（2.01 mm）" }
+      ],
+      techs: ["T_GLASS6D_8DOF", "T_ZEROCAD_CONIC", "T_STREAM4", "T_SAM3_TILE", "T_CAD_WHOLE"],
+      implication: "结论 → 同一硬件与闭环底座按任务切换：精密已知器皿走「模式 I」；陌生回转器皿高速抓取走「模式 II」。"
+    },
+    {
+      id: "P6",
+      step: "前提 6 · 证据边界",
+      title: "诚实界定仿真边界与真机验证的唯一剩余闭环",
+      claim: "以上定量结论在物理光线追踪与 UR5e 运动学仿真中形成了严密自洽的因果链，但尚未经真机实拍与接触物理闭环检验。",
+      evidence: [
+        { exp: "CV-009", text: "尚未包含真实挂壁液滴、白漆刻度印刷、35 g 空烧杯在 0.1–0.15 N 接触力下的微滑移" },
+        { exp: "CV-011", text: "45.1 ms/帧为掩码后纯 CPU 几何耗时（不含分割网络与传输）；0° 正面平壁方瓶仍存 ~2.15 mm 深度偏置" },
+        { exp: "CV-NEAR-RANGE", text: "实机需按同协议采集 20–30 组带独立激光/千分表真值的双目样本，分项核验视觉、TCP、端到端帧率与抓稳率" }
+      ],
+      techs: ["T_POLAR", "T_TOOL_SERVO", "T_STREAM4"],
+      implication: "下一步行动 → 采购路线 B（5MP 偏振双目）+ 竖贴立柱 ChArUco，先在 20–30 组实拍真机上做同台复核。"
+    }
+  ],
+
+  // Direct "Which Conclusion Comes From Which Experiment" Catalog (Tab 3B)
+  conclusionsCatalog: [
+    {
+      id: "C01",
+      category: "物理上限",
+      conclusion: "直接把透明玻璃原图送入稠密双目（FoundationStereo）会穿透折射背景，完全不可用。",
+      exps: ["CV-001", "CV-004"],
+      metricProof: "透明原图 ≤10 mm 仅 13.30%–13.96%（MAE 51–58 mm），同场景不透明漫反射达 83.51%。",
+      techs: ["T_FS_DENSE"]
+    },
+    {
+      id: "C02",
+      category: "物理上限",
+      conclusion: "纯灰填充优于 SeeClear 2D 重绘，但二者与极线一致重绘都被物理墙锁死在 5–15 mm，永不可达 <1 mm。",
+      exps: ["CV-001", "CV-004", "CV-007-T", "CV-TRANSFER"],
+      metricProof: "100% 真值掩码填灰 <1 mm 上界仅 7.91%（单目塌陷 30%）；SeeClear 0.72 px 错位偏 9.45 mm；一致重绘先验复读残差 0.744 mm（0% <1 mm）；原位不透明 CAD 稠密双目抓取仍偏 9.36 mm。",
+      techs: ["T_GRAY_FILL", "T_SEECLEAR", "T_CONSIST_REPROJ", "T_FS_DENSE"]
+    },
+    {
+      id: "C03",
+      category: "掩码与特征",
+      conclusion: "高单眼 IoU ≠ 高双目精度；左右眼仅 1 px 反向偏移即可击穿掩码填灰双目测距。",
+      exps: ["CV-006", "CV-007", "CV-007-T"],
+      metricProof: "同为 IoU 96.93%：同向偏 1 px 达标 69.39%，反向偏 1 px 暴跌至 17.14%（双曲方程 R²=0.99923）。",
+      techs: ["T_GRAY_FILL", "T_SAM3_TEXT"]
+    },
+    {
+      id: "C04",
+      category: "掩码与特征",
+      conclusion: "SAM 3 全面取代 Trans4Trans；20-shot 微调的价值是切开双杯黏连作门控，严禁叠加 +1 px 外扩直接拟合轮廓。",
+      exps: ["CV-002", "CV-006", "CV-FEWSHOT"],
+      metricProof: "T4T 深色台面 7/8 漏检；SAM 3 分歧回退 IoU 98.21%；20-shot 切黏连将误差从 71–77 mm 压至 0.87–2.50 mm 且免疫 +1 px 膨胀，而二值拟合加 +1 px 从 127 件归零。",
+      techs: ["T_T4T", "T_SAM3_TEXT", "T_FEWSHOT", "T_BINARY_OFFSET", "T_SUBPX_EDGE"]
+    },
+    {
+      id: "C05",
+      category: "范式突破",
+      conclusion: "绕过稠密双目、在近距 5MP 原图上直接拟合亚像素物理边缘，首次把透明玻璃三维定位压进 <1 mm。",
+      exps: ["CV-005"],
+      metricProof: "40 组封存单杯盲测 40/40 (100%) 杯口中心 <1 mm，最大误差仅 0.198 mm（≥10° 新场景中位 0.083 mm）。",
+      techs: ["T_RGB_5MP", "T_SUBPX_EDGE", "T_RIM_ONLY"]
+    },
+    {
+      id: "C06",
+      category: "几何建模",
+      conclusion: "刚性 6-DoF 轮廓 CAD 偏 ±1% 即腰斩；须升级为 8-DoF 多边缘 E4（且装水时必须剔除后半圈杯底）。",
+      exps: ["CV-004-CAD", "CV-008", "CV-010-AB"],
+      metricProof: "CAD 尺寸偏 ±1% 从 87.12% 跌至 43.7%–48.0%；装水拟合整圈底边恶化至 4.50–5.17 mm；仅留前半圈向空气接触弧 E4 在带嘴烧杯达 5/6 <1 mm（0.65 mm），T33 压至 0.032 mm。",
+      techs: ["T_CAD_WHOLE", "T_MULTI_EDGE", "T_GLASS6D_8DOF"]
+    },
+    {
+      id: "C07",
+      category: "标定与闭环",
+      conclusion: "单帧被动开环上机 100% 失效且静默撞杯；必须用侧翼/立柱 ChArUco 锁外参 + 工具微标靶同框相对伺服。",
+      exps: ["CV-008", "CV-009"],
+      metricProof: "0.10° 热漂移下开环 0/24 达标（偏 2.46–3.19 mm，100% 误放）；同框伺服在 B5 达 8/8 <1 mm（0.332 mm），0 误放。",
+      techs: ["T_OPEN_LOOP", "T_CHARUCO", "T_TOOL_SERVO", "T_SELF_GATE"]
+    },
+    {
+      id: "C08",
+      category: "标定与闭环",
+      conclusion: "严禁在杯后铺满棋盘格；<9° 极平视层架须将 ChArUco 竖贴两侧立柱内壁。",
+      exps: ["CV-008", "CV-009"],
+      metricProof: "杯后棋盘格劫持玻璃边缘令误差崩至 49 mm；<9° 极平视压扁水平桌垫 10 倍导致外参失检。",
+      techs: ["T_CHARUCO", "T_HOMO_SUB"]
+    },
+    {
+      id: "C09",
+      category: "硬件选型",
+      conclusion: "主视觉首选 5MP 偏振双目（路线 B，~¥7k）；彻底证伪单独双目 640×512 热像（路线 C1，¥20k）。",
+      exps: ["CV-008", "CV-009"],
+      metricProof: "白墙装水偏振 SNR 提 27.5×，120 次 UR5e 闭环达 62.5%（可信 0.622 mm，误放降 2.7×）；C1 因 F/1.0 浅景深与衍射仅 20.8%（2.28 mm）。",
+      techs: ["T_POLAR", "T_DOLP_EDGE", "T_LWIR_STEREO"]
+    },
+    {
+      id: "C10",
+      category: "硬件选型",
+      conclusion: "热像仪正确用法是单目掩码门控器，搭配同轴光谱共焦（路线 C2）可达到 0.29 mm 级极致精度。",
+      exps: ["CV-008", "CV-009"],
+      metricProof: "LWIR 边缘 SNR 提 70.1×；路线 C2 压力闭环达 70.8%（全局中位 0.291 mm，白墙装水 0.135 mm），球肩 >24° 需法向对准。",
+      techs: ["T_LWIR_MONO", "T_CONFOCAL"]
+    },
+    {
+      id: "C11",
+      category: "主动视角",
+      conclusion: "固定垂直上移遇通风柜限高即夹断；解析 FIM（零训练）与留出 MLP（1.23 ms）将复杂遮挡达标率提高 3 倍。",
+      exps: ["CV-008", "CV-010-AB"],
+      metricProof: "限高+平视+48% 侧遮挡下，固定上移跌至 12.5%（4.06 mm）；FIM 达 33.3%（1.66 mm），MLP 达 37.5%（1.60 mm，规划快 163×）。",
+      techs: ["T_FIXED_UP60", "T_FIM_NBV", "T_MLP_NBV"]
+    },
+    {
+      id: "C12",
+      category: "零 CAD 与提速",
+      conclusion: "拼图单次 SAM 3 + 去 FS 精修将有 CAD 流程提速 6.5×；简单轮廓中轴去 CAD 误差仍 ~5 mm（0% <1 mm）。",
+      exps: ["CV-LIGHT"],
+      metricProof: "拼图分割 0.215 s/对，单模型精修端到端 0.326 s/对（中位 2.01 mm）；无 CAD 中轴三角测量 4.99 mm、0/504 <1 mm。",
+      techs: ["T_SAM3_TILE", "T_CAD_WHOLE", "T_AXIS_TRIANG"]
+    },
+    {
+      id: "C13",
+      category: "零 CAD 与提速",
+      conclusion: "零 CAD 解析掠射圆锥 + 4 帧连续接近流（CV-011）把陌生库外器皿误差压低 10.7×、几何提速 115×，并在线输出夹爪开度。",
+      exps: ["CV-011"],
+      metricProof: "16 组库外新器皿从库内 CAD 13.46 mm 降至 1.26 mm（R3 平视限高 0.94 mm）；掩码后 CPU 几何 45.1 ms/帧；夹爪开合直径误差 1.59 mm。",
+      techs: ["T_ZEROCAD_CONIC", "T_STREAM4", "T_SELF_GATE"]
+    },
+    {
+      id: "C14",
+      category: "近距边界",
+      conclusion: "<1 m 透明原图 KeyPose 反超 FS 校正，但 0.25 m 极近距因 11/12 触边裁切双双崩盘，末段必须切帧间位移跟踪。",
+      exps: ["CV-KEYPOSE", "CV-NEAR-RANGE"],
+      metricProof: "0.6 m 透明原图 KP 7.35 mm vs FS 校正 29.26 mm；0.25 m 时 KP/FS 中心双崩至 38–42 mm，而同期 FS 可见表面深度反改善至 20.47 mm。",
+      techs: ["T_KEYPOSE", "T_FS_DENSE", "T_TRACK_NEAR", "T_SWEEP_GEOM"]
+    }
+  ],
+
+  antiPatterns: [
+    { title: "掩码填灰 / SeeClear / 一致重绘 + 稠密双目", exps: ["CV-001", "CV-004", "CV-007", "CV-007-T", "CV-TRANSFER"], detail: "受三堵物理墙（单目曲率塌陷 30%、0.72 px 假纹理错位、1 px 反向掩码放大 R²=0.9992）与先验复读定理锁死在 5–15 mm，永不可达 <1 mm。" },
+    { title: "杯后桌面上铺满高对比黑白棋盘格", exps: ["CV-008"], detail: "棋盘格 170 灰阶跳变的强边缘直接淹没玻璃杯沿，定位误差崩至 49 mm；必须改用「两侧翼/立柱 ChArUco + 中央哑光灰净空走廊」。" },
+    { title: "单独采购双目 640×512 热像仪做定位 (C1, ¥20k)", exps: ["CV-009"], detail: "F/1.0 锗镜头近距景深极浅 + 10 μm 衍射 + 0.38 mm/px 尺度，仅 20.8% 达标（2.28 mm）。热像只能作为单目廉价掩码门控器（C2）。" },
+    { title: "直接拟合二值掩码轮廓或硬加 +1 px 补偿", exps: ["CV-004-CAD", "CV-FEWSHOT"], detail: "对掩码 1 px 偏移与 CAD ±1% 尺寸公差高度脆弱，换微调掩码后达标数可从 127 直接跌到 0 件；必须回归原图亚像素物理边缘。" },
+    { title: "在 84% 装水场景盲目拟合 360° 整圈杯底", exps: ["CV-010-AB"], detail: "后壁水折射严重拉偏后半圈底边（误差恶化至 4.50–5.17 mm）；只能保留前半圈向空气底板的全反射接触弧（E4）。" },
+    { title: "0.25 m 极近距仍依赖单帧重新找框算中心", exps: ["CV-NEAR-RANGE"], detail: "25 cm 时 11/12 器皿触边裁切，KP/FS 中心误差飙至 38–42 mm；末段必须靠上帧状态 + 已知位移 / 工具同框闭环接管。" },
+    { title: "单帧被动开环抓取（无实时外参自校与同框伺服）", exps: ["CV-008", "CV-009"], detail: "仅 0.10° 双目热漂移即可造成 100% 静默误判可信（末端偏 2.8–3.7 mm 撞杯）；必须引入立柱标靶 + 工具微标靶同框闭环。" }
+  ]
+};
+
+  </script>
+  <script>
+(() => {
+  const DATA = window.CV_DATA;
+
+  // Lookup indices
+  const techMap = new Map();
+  const techStageMap = new Map();
+  const techExpsMap = new Map();
+  DATA.stages.forEach(st => {
+    st.techs.forEach(t => {
+      techMap.set(t.id, t);
+      techStageMap.set(t.id, st.id);
+      techExpsMap.set(t.id, []);
+    });
+  });
+
+  const expMap = new Map();
+  DATA.experiments.forEach(exp => {
+    expMap.set(exp.id, exp);
+    exp.techs.forEach(tid => {
+      if (techExpsMap.has(tid)) techExpsMap.get(tid).push(exp.id);
+    });
+  });
+
+  // Short code helper for compact micro-tags inside flowchart
+  
+  // Direct links into live Cathorn Experiments detail pages
+  const EXP_PAGE_URL = {
+    "CV-001": "./?experiment=CV-001",
+    "CV-002": "./?experiment=CV-002",
+    "CV-003": "./grid/index.html",
+    "CV-004": "./sweep/index.html#overview",
+    "CV-006": "./lab.html?mask",
+    "CV-007": "./lab.html?depth",
+    "CV-007-T": "./servo.html?experiment=CV-007-T",
+    "CV-004-CAD": "./size/index.html",
+    "CV-005": "./?experiment=CV-005",
+    "CV-008": "./servo.html?experiment=CV-008",
+    "CV-009": "./servo.html?experiment=CV-009",
+    "CV-TRANSFER": "./sweep/index.html#transfer",
+    "CV-FEWSHOT": "./sweep/index.html#fewshot",
+    "CV-010-AB": "./servo.html?experiment=CV-010",
+    "CV-LIGHT": "./sweep/index.html#light",
+    "CV-011": "./servo.html?experiment=CV-011",
+    "CV-KEYPOSE": "./sweep/index.html#keypose",
+    "CV-NEAR-RANGE": "./sweep/index.html#range67"
+  };
+
+  function shortBadge(expId) {
+    const map = {
+      "CV-001": "001",
+      "CV-002": "002",
+      "CV-003": "003",
+      "CV-004": "004",
+      "CV-006": "006",
+      "CV-007": "007",
+      "CV-007-T": "007-T",
+      "CV-004-CAD": "004-CAD",
+      "CV-005": "005",
+      "CV-008": "008",
+      "CV-009": "009",
+      "CV-TRANSFER": "010-C",
+      "CV-FEWSHOT": "010-D",
+      "CV-010-AB": "010-AB",
+      "CV-LIGHT": "#light",
+      "CV-011": "011",
+      "CV-KEYPOSE": "#kp",
+      "CV-NEAR-RANGE": "#near"
+    };
+    return map[expId] || expId;
+  }
+
+  // Application State
+  const state = {
+    activeTab: "flow", // "flow" | "compare" | "trace" | "table"
+    compareSub: "scenarios", // "scenarios" | "stages"
+    stageFilter: "ALL", // "ALL" | "S1".."S6"
+    traceSub: "conclusions", // "conclusions" | "reasoning" | "techmatrix"
+    conclusionCat: "ALL",
+    conclusionQuery: "",
+    tmStage: "ALL",
+    tmStatus: "ALL",
+    tmQuery: "",
+
+    // Tab 1 workspace state
+    mode: "experiment", // "experiment" | "tech" | "preset"
+    selectedExpId: "CV-008",
+    selectedTechId: null,
+    selectedPreset: null,
+    phaseFilter: "ALL",
+
+    // Tab 4 table state
+    tablePhase: "ALL",
+    tableQuery: ""
+  };
+
+  function esc(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  // =========================================================
+  // Theme Management (Light / Dark · Unified with Cathorn Experiments)
+  // =========================================================
+  const THEME_KEY = "cathorn_experiments_theme";
+  const themeToggleBtn = document.getElementById("theme-toggle");
+  const navThemeBtn = document.getElementById("themeToggle");
+  const themeIconEl = document.getElementById("theme-icon");
+  const themeLabelEl = document.getElementById("theme-label");
+
+  function applyTheme(theme) {
+    document.documentElement.setAttribute("data-theme", theme);
+    document.documentElement.style.colorScheme = theme;
+    const isDark = theme === "dark";
+    if (themeIconEl) themeIconEl.textContent = isDark ? "☀️" : "🌙";
+    if (themeLabelEl) themeLabelEl.textContent = isDark ? "日间模式" : "夜间模式";
+    if (navThemeBtn) {
+      navThemeBtn.innerHTML = isDark ? '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>' : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+      navThemeBtn.title = isDark ? "切换为浅色模式" : "切换为夜间模式";
+      navThemeBtn.setAttribute("aria-label", navThemeBtn.title);
+      navThemeBtn.setAttribute("aria-pressed", String(isDark));
+    }
+  }
+
+  function toggleTheme() {
+    const curr = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+    const next = curr === "dark" ? "light" : "dark";
+    try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+    applyTheme(next);
+  }
+
+  if (themeToggleBtn) themeToggleBtn.addEventListener("click", toggleTheme);
+  if (navThemeBtn) navThemeBtn.addEventListener("click", toggleTheme);
+  try {
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    mq.addEventListener("change", (ev) => {
+      const saved = localStorage.getItem(THEME_KEY);
+      if (saved !== "dark" && saved !== "light") applyTheme(ev.matches ? "dark" : "light");
+    });
+    window.addEventListener("storage", (ev) => {
+      if (ev.key === THEME_KEY && (ev.newValue === "dark" || ev.newValue === "light")) {
+        applyTheme(ev.newValue);
+      }
+    });
+  } catch (e) {}
+  applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light");
+
+  // Populate shared experiment switcher from catalog.json
+  const expSwitch = document.getElementById("switch");
+  if (expSwitch) {
+    fetch("./catalog.json").then(r => r.ok ? r.json() : null).then(entries => {
+      if (!Array.isArray(entries)) return;
+      expSwitch.replaceChildren(
+        new Option("全景总结 · 6 阶段流程 × 18 组实验", "__summary__"),
+        ...entries.map(e => new Option(e.id + " · " + e.kind, e.id))
+      );
+      expSwitch.value = "__summary__";
+      expSwitch.onchange = () => {
+        if (expSwitch.value === "__summary__") return;
+        const e = entries.find(x => x.id === expSwitch.value);
+        if (!e) return;
+        if (e.viewer === "servo") location.href = "./servo.html?experiment=" + encodeURIComponent(e.id);
+        else if (e.viewer === "lab") location.href = "./lab.html?" + (e.id === "CV-007" ? "depth" : "mask");
+        else if (["grid", "sweep", "rimgrid", "size"].includes(e.viewer)) location.href = "./" + e.viewer + "/index.html";
+        else location.href = "./?experiment=" + encodeURIComponent(e.id);
+      };
+      window.addEventListener("pageshow", () => { expSwitch.value = "__summary__"; });
+    }).catch(() => {});
+  }
+
+  // Collapsible scope note
+  const scopeToggle = document.getElementById("scope-toggle");
+  const scopeDrawer = document.getElementById("scope-drawer");
+  scopeToggle.addEventListener("click", () => {
+    const open = scopeDrawer.hidden;
+    scopeDrawer.hidden = !open;
+    scopeToggle.setAttribute("aria-expanded", String(open));
+  });
+
+  // =========================================================
+  // Tab Switching
+  // =========================================================
+  function switchTab(tabId) {
+    state.activeTab = tabId;
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      const active = btn.dataset.tab === tabId;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-selected", String(active));
+    });
+    document.querySelectorAll(".view-panel").forEach(panel => {
+      const active = panel.id === `view-${tabId}`;
+      panel.hidden = !active;
+      panel.classList.toggle("active", active);
+    });
+  }
+
+  // =========================================================
+  // VIEW 1: Flowchart × Experiment × Tech Provenance
+  // =========================================================
+  const presetGroupEl = document.getElementById("preset-group");
+  const bannerEl = document.getElementById("selection-banner");
+  const flowchartEl = document.getElementById("flowchart-grid");
+  const railHeadEl = document.getElementById("rail-head");
+  const phaseFiltersEl = document.getElementById("phase-filters");
+  const expListEl = document.getElementById("exp-list");
+  const inspectorEl = document.getElementById("exp-inspector");
+
+  function getActiveHighlight() {
+    if (state.mode === "preset" && state.selectedPreset) {
+      const p = DATA.presets[state.selectedPreset];
+      return {
+        stages: new Set(p.stages),
+        techs: new Set(p.techs),
+        tone: p.tone || "primary",
+        dimOthers: state.selectedPreset !== "all"
+      };
+    }
+    if (state.mode === "tech" && state.selectedTechId) {
+      return {
+        stages: new Set([techStageMap.get(state.selectedTechId)]),
+        techs: new Set([state.selectedTechId]),
+        tone: "purple",
+        dimOthers: true
+      };
+    }
+    const exp = expMap.get(state.selectedExpId);
+    if (!exp) return { stages: new Set(), techs: new Set(), tone: "primary", dimOthers: false };
+    return {
+      stages: new Set(exp.stages),
+      techs: new Set(exp.techs),
+      tone: exp.verdict === "ok" ? "ok" : exp.verdict === "bad" ? "bad" : "primary",
+      dimOthers: true
+    };
+  }
+
+  function renderPresets() {
+    const order = ["all", "mode1", "mode_c2", "mode2", "budget_a", "fast_cad", "rejected"];
+    presetGroupEl.innerHTML = order.map(key => {
+      const p = DATA.presets[key];
+      const active = state.mode === "preset" && state.selectedPreset === key;
+      return `<button class="preset-btn tone-${p.tone} ${active ? "active" : ""}" data-preset="${key}">${esc(p.label)}</button>`;
+    }).join("");
+  }
+
+  function renderBanner() {
+    if (state.mode === "preset" && state.selectedPreset) {
+      const p = DATA.presets[state.selectedPreset];
+      const cls = p.tone === "ok" ? "mode-ok" : p.tone === "purple" ? "mode-purple" : p.tone === "bad" ? "mode-bad" : "";
+      bannerEl.className = `selection-banner ${cls}`;
+      bannerEl.innerHTML = `
+        <div><strong>方案高亮：${esc(p.label)}</strong> <span class="banner-sub">— ${esc(p.desc)}</span></div>
+        <button class="clear-btn" data-action="back-exp">回到实验 (${esc(state.selectedExpId)})</button>
+      `;
+      return;
+    }
+
+    if (state.mode === "tech" && state.selectedTechId) {
+      const t = techMap.get(state.selectedTechId);
+      const st = DATA.stages.find(s => s.id === techStageMap.get(state.selectedTechId));
+      const exps = techExpsMap.get(state.selectedTechId) || [];
+      const statusTxt = t.status === "winner" ? "胜出 / 推荐" : t.status === "rejected" ? "已证伪 / 避坑" : "条件适用";
+      bannerEl.className = `selection-banner ${t.status === "winner" ? "mode-ok" : t.status === "rejected" ? "mode-bad" : "mode-purple"}`;
+      bannerEl.innerHTML = `
+        <div><strong>技术 ↔ CV-XX 溯源：${esc(t.name)}</strong> <span class="banner-sub">（${esc(st.id)} ${esc(st.name)} · ${statusTxt} · 关联 ${exps.length} 组实验 — 右侧已列出逐实验结论）</span></div>
+        <button class="clear-btn" data-action="back-exp">退出技术反查</button>
+      `;
+      return;
+    }
+
+    const exp = expMap.get(state.selectedExpId);
+    const cls = exp.verdict === "ok" ? "mode-ok" : exp.verdict === "bad" ? "mode-bad" : "";
+    bannerEl.className = `selection-banner ${cls}`;
+    bannerEl.innerHTML = `
+      <div><strong>实验联动：<code>${esc(exp.short)}</code> ${esc(exp.title)}</strong> <span class="banner-sub">— 命中 ${exp.stages.join(" → ")}（${exp.techs.length} 项技术）；点击上方任意技术可看该技术与全部 CV-XX 的血缘关系。</span></div>
+      <button class="clear-btn" data-preset="all">显示全景</button>
+    `;
+  }
+
+  function renderFlowchart() {
+    const hl = getActiveHighlight();
+    flowchartEl.innerHTML = DATA.stages.map(st => {
+      const stActive = hl.stages.has(st.id);
+      const stClass = hl.dimOthers ? (stActive ? `highlighted tone-${hl.tone}` : "dimmed") : "";
+      const techsHtml = st.techs.map(t => {
+        const isHit = hl.techs.has(t.id);
+        const tClass = hl.dimOthers ? (isHit ? "active" : "dimmed") : "";
+        const linkedExps = techExpsMap.get(t.id) || [];
+        const visibleBadges = linkedExps.slice(0, 3).map(eid => `<span class="cv-micro">${esc(shortBadge(eid))}</span>`).join("");
+        const moreBadge = linkedExps.length > 3 ? `<span class="cv-micro">+${linkedExps.length - 3}</span>` : "";
+        return `
+          <button class="tech-pill status-${t.status} ${tClass}" data-tech="${t.id}" title="${esc(t.note)}">
+            <div class="tech-pill-top">
+              <span>${esc(t.name)}</span>
+            </div>
+            <div class="tech-cv-row">${visibleBadges}${moreBadge}</div>
+          </button>
+        `;
+      }).join("");
+
+      return `
+        <div class="stage-col ${stClass}" data-stage="${st.id}">
+          <div class="stage-header">
+            <div class="stage-code">${esc(st.id)} · ${esc(st.code)}</div>
+            <div class="stage-name">${esc(st.name)}</div>
+          </div>
+          <div class="tech-list">${techsHtml}</div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function renderPhaseFilters() {
+    if (state.mode === "tech" && state.selectedTechId) {
+      const cnt = (techExpsMap.get(state.selectedTechId) || []).length;
+      railHeadEl.innerHTML = `
+        <span>关联该技术的实验 (${cnt})</span>
+        <button class="clear-btn" data-action="back-exp">恢复全部 18 组</button>
+      `;
+    } else {
+      railHeadEl.innerHTML = `
+        <span>实验演进列表 (${DATA.experiments.length} 组)</span>
+        <span style="font-size:11px;color:var(--text-subtle);font-weight:600;">按时间/阶段排序</span>
+      `;
+    }
+
+    const chips = [
+      { id: "ALL", label: "全部" },
+      ...DATA.phases.map(p => ({ id: p.id, label: p.id }))
+    ];
+    phaseFiltersEl.innerHTML = chips.map(c => `
+      <button class="phase-chip ${state.phaseFilter === c.id ? "active" : ""}" data-phase="${c.id}">${esc(c.label)}</button>
+    `).join("");
+  }
+
+  function renderExpList() {
+    const matchedTechExps = state.mode === "tech" && state.selectedTechId
+      ? new Set(techExpsMap.get(state.selectedTechId) || [])
+      : null;
+
+    let html = "";
+    DATA.phases.forEach(ph => {
+      if (state.phaseFilter !== "ALL" && state.phaseFilter !== ph.id) return;
+      const items = DATA.experiments.filter(e => {
+        if (e.phase !== ph.id) return false;
+        if (matchedTechExps && !matchedTechExps.has(e.id)) return false;
+        return true;
+      });
+      if (!items.length) return;
+
+      html += `<div class="phase-group-title">${esc(ph.label)}</div>`;
+      html += items.map(e => {
+        const isSel = state.selectedExpId === e.id && state.mode === "experiment";
+        const techMatchCls = matchedTechExps ? "matched-by-tech" : "";
+        return `
+          <button class="exp-item ${isSel ? "selected" : ""} ${techMatchCls}" data-exp="${e.id}">
+            <div class="exp-item-top">
+              <span class="exp-id-badge">${esc(e.short)}</span>
+              <span class="verdict-pill ${e.verdict}">${esc(e.metricType)}</span>
+            </div>
+            <div class="exp-item-title">${esc(e.title)}</div>
+            <div class="exp-item-meta">
+              ${e.stages.map(s => `<span class="mini-stage">${s}</span>`).join("")}
+            </div>
+          </button>
+        `;
+      }).join("");
+    });
+
+    if (!html) {
+      html = `<div style="padding:16px;font-size:12px;color:var(--text-subtle);text-align:center;">当前阶段筛选下没有关联该技术的实验，点击「全部」查看全部。</div>`;
+    }
+    expListEl.innerHTML = html;
+  }
+
+  function renderInspector() {
+    // Dedicated Tech <-> CV-XX Provenance Inspector!
+    if (state.mode === "tech" && state.selectedTechId) {
+      const t = techMap.get(state.selectedTechId);
+      const st = DATA.stages.find(s => s.id === techStageMap.get(state.selectedTechId));
+      const linkedIds = techExpsMap.get(state.selectedTechId) || [];
+      const verdictCls = t.status === "winner" ? "ok" : t.status === "rejected" ? "bad" : "primary";
+      const verdictTxt = t.status === "winner" ? "胜出 / 推荐路径" : t.status === "rejected" ? "已证伪 / 避坑红线" : "条件适用 / 过渡参考";
+
+      const expCardsHtml = linkedIds.map(eid => {
+        const e = expMap.get(eid);
+        const specificNote = (e.techNotes && e.techNotes[t.id]) ? e.techNotes[t.id] : e.headline;
+        return `
+          <div class="tech-exp-card">
+            <div class="tech-exp-top">
+              <div class="insp-badges">
+                <button class="cite-btn" data-exp="${e.id}">${esc(e.short)}</button>
+                <strong style="font-size:12.5px;color:var(--text);">${esc(e.title)}</strong>
+              </div>
+              <span class="verdict-pill ${e.verdict}">${esc(e.metricType)}</span>
+            </div>
+            <div class="tech-exp-finding">${esc(specificNote)}</div>
+            <div class="tech-exp-meta">
+              <span>${esc(e.date)} · ${esc(e.owner)} · ${esc(e.verdictLabel)}</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // Find conclusions citing this tech
+      const linkedConclusions = DATA.conclusionsCatalog.filter(c => c.techs.includes(t.id));
+      const conclusionsHtml = linkedConclusions.length
+        ? `<div class="insp-block" style="margin-top:12px;">
+            <h4>由该技术直接支撑的系统结论</h4>
+            <ul class="takeaway-list">
+              ${linkedConclusions.map(c => `<li><strong>[${esc(c.id)}]</strong> ${esc(c.conclusion)}</li>`).join("")}
+            </ul>
+          </div>`
+        : "";
+
+      inspectorEl.innerHTML = `
+        <div class="insp-header">
+          <div class="insp-top-row">
+            <div class="insp-badges">
+              <span class="mono-tag">${esc(st.id)} · ${esc(st.name)}</span>
+              <span class="verdict-pill ${verdictCls}">${verdictTxt}</span>
+              <span class="meta-tag">共 ${linkedIds.length} 组 CV-XX 实验检验</span>
+            </div>
+            <button class="clear-btn" data-action="back-exp">回到实验详情</button>
+          </div>
+          <h3 class="insp-title">${esc(t.name)}</h3>
+          <p class="insp-question">${esc(st.desc)}</p>
+        </div>
+
+        <div class="insp-headline ${verdictCls}">${esc(t.note)}</div>
+
+        <div class="insp-block">
+          <h4>技术 ↔ CV-XX 逐实验检验与结论（点击蓝色实验号进入完整详情）</h4>
+          <div class="tech-exp-list">${expCardsHtml}</div>
+        </div>
+        ${conclusionsHtml}
+      `;
+      return;
+    }
+
+    // Standard Experiment Detail Inspector (Compact 2-Column Interior)
+    const exp = expMap.get(state.selectedExpId);
+    if (!exp) return;
+    const idx = DATA.experiments.findIndex(e => e.id === exp.id);
+    const prevExp = idx > 0 ? DATA.experiments[idx - 1] : null;
+    const nextExp = idx < DATA.experiments.length - 1 ? DATA.experiments[idx + 1] : null;
+
+    const barsHtml = exp.bars.map(b => {
+      const pct = Math.max(3, Math.min(100, (b.value / b.max) * 100));
+      return `
+        <div class="bar-row">
+          <div class="bar-top">
+            <span class="bar-label">${esc(b.label)}</span>
+            <span class="bar-val ${b.tone}">${b.value} ${esc(b.unit)}</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill ${b.tone}" style="width:${pct}%"></div></div>
+          ${b.sub ? `<div class="bar-sub">${esc(b.sub)}</div>` : ""}
+        </div>
+      `;
+    }).join("");
+
+    const techChipsHtml = exp.techs.map(tid => {
+      const t = techMap.get(tid);
+      if (!t) return "";
+      const stId = techStageMap.get(tid);
+      return `<button class="clickable-tech" data-tech="${tid}"><code>${stId}</code> ${esc(t.name)}</button>`;
+    }).join("");
+
+    inspectorEl.innerHTML = `
+      <div class="insp-header">
+        <div class="insp-top-row">
+          <div class="insp-badges">
+            <span class="mono-tag">${esc(exp.short)}</span>
+            <span class="verdict-pill ${exp.verdict}">${esc(exp.verdictLabel)}</span>
+            <span class="meta-tag">${esc(exp.date)} · ${esc(exp.owner)}</span>
+            <span class="meta-tag">口径：${esc(exp.metricType)}</span>
+          </div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
+            ${EXP_PAGE_URL[exp.id] ? `<a class="ext-exp-link" href="${EXP_PAGE_URL[exp.id]}">打开实验详情页 ↗</a>` : ""}
+            <button class="clear-btn" ${prevExp ? `data-exp="${prevExp.id}"` : "disabled"}>◀ 上一项</button>
+            <button class="clear-btn" ${nextExp ? `data-exp="${nextExp.id}"` : "disabled"}>下一项 ▶</button>
+          </div>
+        </div>
+        <h3 class="insp-title">${esc(exp.title)}</h3>
+        <p class="insp-question"><strong>研究问题：</strong>${esc(exp.question)} &nbsp;|&nbsp; <strong>范围：</strong>${esc(exp.scope)}</p>
+      </div>
+
+      <div class="insp-headline ${exp.verdict}">${esc(exp.headline)}</div>
+
+      <div class="insp-grid">
+        <div>
+          <div class="insp-block">
+            <h4>关键实测效果对比</h4>
+            <div class="bar-list">${barsHtml}</div>
+          </div>
+          <div class="insp-block">
+            <h4>命中的流程技术（点击反查该技术全部 CV-XX 结论）</h4>
+            <div class="chip-row">${techChipsHtml}</div>
+          </div>
+        </div>
+
+        <div>
+          <div class="insp-block">
+            <h4>本实验得出的核心结论</h4>
+            <ul class="takeaway-list">
+              ${exp.takeaways.map(t => `<li>${esc(t)}</li>`).join("")}
+            </ul>
+          </div>
+          <div class="insp-block">
+            <h4>边界与局限</h4>
+            <div class="limit-box">${esc(exp.limits)}</div>
+            <div class="next-box">演进逻辑 → ${esc(exp.nextLink)}</div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderFlowView() {
+    renderPresets();
+    renderBanner();
+    renderFlowchart();
+    renderPhaseFilters();
+    renderExpList();
+    renderInspector();
+  }
+
+  // =========================================================
+  // VIEW 2: Multi-Scenario & Per-Stage Comparisons
+  // =========================================================
+  const scenarioGridEl = document.getElementById("scenario-grid");
+  const scenarioTableBodyEl = document.getElementById("scenario-table-body");
+  const stageFilterBarEl = document.getElementById("stage-filter-bar");
+  const stageCompareGridEl = document.getElementById("stage-compare-grid");
+
+  function renderScenarios() {
+    scenarioGridEl.innerHTML = DATA.scenarios.map(sc => `
+      <div class="scenario-card tone-${sc.tone}">
+        <div class="sc-head">
+          <span class="verdict-pill ${sc.tone}">${esc(sc.badge)}</span>
+          <button class="action-btn tone-${sc.tone}" data-jump-preset="${sc.presetKey}">在流程图高亮 ↑</button>
+        </div>
+        <h3>${esc(sc.name)}</h3>
+
+        <div class="sc-metrics">
+          <div class="sc-metric">
+            <div class="sc-metric-lbl">代表精度</div>
+            <div class="sc-metric-val">${esc(sc.accuracy)}</div>
+          </div>
+          <div class="sc-metric">
+            <div class="sc-metric-lbl">硬件成本 / CAD</div>
+            <div class="sc-metric-val">${esc(sc.cost)}</div>
+          </div>
+          <div class="sc-metric">
+            <div class="sc-metric-lbl">速度 / 节拍</div>
+            <div class="sc-metric-val">${esc(sc.speed)}</div>
+          </div>
+        </div>
+
+        <div class="bp-flow">
+          ${sc.flowSteps.map((st, i) => `
+            <span class="bp-node"><code>${st.s}</code> ${esc(st.t)}</span>${i < sc.flowSteps.length - 1 ? '<span class="bp-arrow">→</span>' : ""}
+          `).join("")}
+        </div>
+
+        <div class="sc-notes">
+          <div><strong>适用场景：</strong>${esc(sc.bestFor)}</div>
+          <div><strong>注意边界：</strong>${esc(sc.watchOut)}</div>
+        </div>
+
+        <div class="sc-foot">
+          <div class="inline-chips">
+            <span style="font-size:11px;color:var(--text-subtle);font-weight:700;">出处实验：</span>
+            ${sc.evidenceExps.map(eid => `<button class="cite-btn" data-jump-exp="${eid}">${esc(expMap.get(eid)?.short || eid)}</button>`).join("")}
+          </div>
+          <span style="font-size:11px;color:var(--text-subtle);">${esc(sc.metricScope)}</span>
+        </div>
+      </div>
+    `).join("");
+
+    scenarioTableBodyEl.innerHTML = DATA.scenarios.map(sc => `
+      <tr>
+        <td><strong>${esc(sc.name)}</strong><div class="cell-sub">${esc(sc.badge)}</div></td>
+        <td>${esc(sc.cost)}</td>
+        <td><strong>${esc(sc.accuracy)}</strong><div class="cell-sub">${esc(sc.metricScope)}</div></td>
+        <td>${esc(sc.speed)}</td>
+        <td>${esc(sc.needsCad)}</td>
+        <td>
+          <div class="inline-chips">
+            ${sc.evidenceExps.map(eid => `<button class="cite-btn" data-jump-exp="${eid}">${esc(shortBadge(eid))}</button>`).join("")}
+          </div>
+        </td>
+        <td><button class="clear-btn" data-jump-preset="${sc.presetKey}">高亮链路</button></td>
+      </tr>
+    `).join("");
+  }
+
+  function renderStageComparisons() {
+    const chips = [
+      { id: "ALL", label: "全部 6 阶段" },
+      ...DATA.stageComparisons.map(s => ({ id: s.stageId, label: s.stageName }))
+    ];
+    stageFilterBarEl.innerHTML = chips.map(c => `
+      <button class="phase-chip ${state.stageFilter === c.id ? "active" : ""}" data-stage-filter="${c.id}">${esc(c.label)}</button>
+    `).join("");
+
+    const list = state.stageFilter === "ALL"
+      ? DATA.stageComparisons
+      : DATA.stageComparisons.filter(s => s.stageId === state.stageFilter);
+
+    stageCompareGridEl.classList.toggle("single-col", list.length === 1);
+
+    stageCompareGridEl.innerHTML = list.map(st => `
+      <div class="stage-cmp-card">
+        <div class="stage-cmp-title">
+          <h3>${esc(st.stageName)}</h3>
+          <button class="clear-btn" data-jump-tech="${st.overallBest.techId}">在流程图定位首选 →</button>
+        </div>
+        <p class="stage-cmp-q">${esc(st.coreQuestion)}</p>
+
+        <div class="cmp-zone best">
+          <div class="cmp-zone-label">本阶段默认最佳</div>
+          <div class="cmp-item">
+            <strong>${esc(st.overallBest.title)}</strong>
+            <div class="cmp-item-metric">${esc(st.overallBest.metric)}</div>
+            <div class="cmp-item-desc">${esc(st.overallBest.summary)}</div>
+            <div class="cmp-cites">
+              ${st.overallBest.exps.map(eid => `<button class="cite-btn" data-jump-exp="${eid}">${esc(expMap.get(eid)?.short || eid)}</button>`).join("")}
+              <button class="tech-link-btn" data-jump-tech="${st.overallBest.techId}">查看技术溯源</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="cmp-zone">
+          <div class="cmp-zone-label">特定场景 / 约束下的最佳替代</div>
+          ${st.situational.map(alt => `
+            <div class="cmp-item" style="padding-bottom:6px;border-bottom:1px dashed var(--border);">
+              <div><span class="verdict-pill primary" style="margin-right:5px;">${esc(alt.scenario)}</span><strong>${esc(alt.title)}</strong></div>
+              <div class="cmp-item-metric">${esc(alt.metric)}</div>
+              <div class="cmp-item-desc">${esc(alt.summary)}</div>
+              <div class="cmp-cites">
+                ${alt.exps.map(eid => `<button class="cite-btn" data-jump-exp="${eid}">${esc(expMap.get(eid)?.short || eid)}</button>`).join("")}
+                <button class="tech-link-btn" data-jump-tech="${alt.techId}">技术详情</button>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+
+        <div class="cmp-zone avoid">
+          <div class="cmp-zone-label">本阶段已证伪 / 避坑红线</div>
+          ${st.avoid.map(av => `
+            <div class="cmp-item">
+              <strong>${esc(av.title)}</strong>：<span class="cmp-item-desc">${esc(av.why)}</span>
+              <div class="cmp-cites">
+                ${av.exps.map(eid => `<button class="cite-btn" data-jump-exp="${eid}">${esc(expMap.get(eid)?.short || eid)}</button>`).join("")}
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    `).join("");
+  }
+
+  // =========================================================
+  // VIEW 3: Conclusion Provenance, Reasoning Chain & Tech Matrix
+  // =========================================================
+  const conclusionCatsEl = document.getElementById("conclusion-cats");
+  const conclusionSearchEl = document.getElementById("conclusion-search");
+  const conclusionsTbodyEl = document.getElementById("conclusions-tbody");
+  const reasoningEl = document.getElementById("reasoning-grid");
+  const antiEl = document.getElementById("antipattern-grid");
+
+  const tmStagesEl = document.getElementById("techmatrix-stages");
+  const tmStatusEl = document.getElementById("techmatrix-status");
+  const tmSearchEl = document.getElementById("techmatrix-search");
+  const tmTbodyEl = document.getElementById("techmatrix-tbody");
+
+  function renderConclusions() {
+    const cats = ["ALL", ...Array.from(new Set(DATA.conclusionsCatalog.map(c => c.category)))];
+    conclusionCatsEl.innerHTML = cats.map(cat => `
+      <button class="phase-chip ${state.conclusionCat === cat ? "active" : ""}" data-conc-cat="${esc(cat)}">${cat === "ALL" ? "全部类别" : esc(cat)}</button>
+    `).join("");
+
+    const q = state.conclusionQuery.trim().toLowerCase();
+    const list = DATA.conclusionsCatalog.filter(c => {
+      if (state.conclusionCat !== "ALL" && c.category !== state.conclusionCat) return false;
+      if (!q) return true;
+      const hay = [
+        c.id, c.category, c.conclusion, c.metricProof,
+        ...c.exps.map(eid => expMap.get(eid)?.short || eid),
+        ...c.techs.map(tid => techMap.get(tid)?.name || "")
+      ].join(" ").toLowerCase();
+      return hay.includes(q);
+    });
+
+    conclusionsTbodyEl.innerHTML = list.map(c => `
+      <tr>
+        <td>
+          <strong><code>${esc(c.id)}</code></strong>
+          <div class="cell-sub">${esc(c.category)}</div>
+        </td>
+        <td><strong>${esc(c.conclusion)}</strong></td>
+        <td>
+          <div class="inline-chips">
+            ${c.exps.map(eid => `<button class="cite-btn" data-jump-exp="${eid}">${esc(expMap.get(eid)?.short || eid)}</button>`).join("")}
+          </div>
+        </td>
+        <td>${esc(c.metricProof)}</td>
+        <td>
+          <div class="inline-chips">
+            ${c.techs.map(tid => {
+              const t = techMap.get(tid);
+              return t ? `<button class="tech-link-btn" data-jump-tech="${tid}">${esc(t.name)}</button>` : "";
+            }).join("")}
+          </div>
+        </td>
+      </tr>
+    `).join("") || `<tr><td colspan="5" style="text-align:center;padding:18px;">没有匹配的结论。</td></tr>`;
+  }
+
+  function renderReasoning() {
+    reasoningEl.innerHTML = DATA.reasoningChain.map(p => `
+      <div class="premise-card">
+        <div class="premise-step">${esc(p.step)}</div>
+        <h3>${esc(p.title)}</h3>
+        <p class="premise-claim">${esc(p.claim)}</p>
+        <div class="evidence-list">
+          ${p.evidence.map(ev => `
+            <div class="evidence-item">
+              <button class="cite-btn" data-jump-exp="${ev.exp}">${esc(expMap.get(ev.exp)?.short || ev.exp)}</button>
+              <span>${esc(ev.text)}</span>
+            </div>
+          `).join("")}
+        </div>
+        <div class="inline-chips">
+          ${(p.techs || []).map(tid => {
+            const t = techMap.get(tid);
+            return t ? `<button class="tech-link-btn" data-jump-tech="${tid}"><code>${techStageMap.get(tid)}</code> ${esc(t.name)}</button>` : "";
+          }).join("")}
+        </div>
+        <div class="premise-implication">${esc(p.implication)}</div>
+      </div>
+    `).join("");
+
+    antiEl.innerHTML = DATA.antiPatterns.map(a => `
+      <div class="anti-card">
+        <div class="anti-title">${esc(a.title)}</div>
+        <div class="inline-chips">
+          ${a.exps.map(eid => `<button class="cite-btn" data-jump-exp="${eid}">${esc(expMap.get(eid)?.short || eid)}</button>`).join("")}
+        </div>
+        <div class="anti-detail">${esc(a.detail)}</div>
+      </div>
+    `).join("");
+  }
+
+  function renderTechMatrix() {
+    tmStagesEl.innerHTML = [
+      { id: "ALL", label: "全部阶段" },
+      ...DATA.stages.map(s => ({ id: s.id, label: `${s.id} ${s.name}` }))
+    ].map(s => `
+      <button class="phase-chip ${state.tmStage === s.id ? "active" : ""}" data-tm-stage="${s.id}">${esc(s.label)}</button>
+    `).join("");
+
+    tmStatusEl.innerHTML = [
+      { id: "ALL", label: "全部状态" },
+      { id: "winner", label: "胜出/推荐" },
+      { id: "conditional", label: "条件适用" },
+      { id: "rejected", label: "已证伪" }
+    ].map(s => `
+      <button class="phase-chip ${state.tmStatus === s.id ? "active" : ""}" data-tm-status="${s.id}">${esc(s.label)}</button>
+    `).join("");
+
+    const q = state.tmQuery.trim().toLowerCase();
+    const rows = [];
+    DATA.stages.forEach(st => {
+      if (state.tmStage !== "ALL" && state.tmStage !== st.id) return;
+      st.techs.forEach(t => {
+        if (state.tmStatus !== "ALL" && state.tmStatus !== t.status) return;
+        const linkedExps = techExpsMap.get(t.id) || [];
+        if (q) {
+          const hay = [
+            st.id, st.name, t.name, t.note,
+            ...linkedExps.map(eid => expMap.get(eid)?.short || eid)
+          ].join(" ").toLowerCase();
+          if (!hay.includes(q)) return;
+        }
+        rows.push({ st, t, linkedExps });
+      });
+    });
+
+    tmTbodyEl.innerHTML = rows.map(({ st, t, linkedExps }) => {
+      const cls = t.status === "winner" ? "ok" : t.status === "rejected" ? "bad" : "primary";
+      const lbl = t.status === "winner" ? "胜出/推荐" : t.status === "rejected" ? "已证伪" : "条件适用";
+      return `
+        <tr>
+          <td><span class="mini-stage">${esc(st.id)}</span></td>
+          <td><button class="tech-link-btn" data-jump-tech="${t.id}" style="font-size:12px;">${esc(t.name)}</button></td>
+          <td><span class="verdict-pill ${cls}">${lbl}</span></td>
+          <td>
+            <div class="inline-chips">
+              ${linkedExps.map(eid => `<button class="cite-btn" data-jump-exp="${eid}">${esc(expMap.get(eid)?.short || eid)}</button>`).join("")}
+            </div>
+          </td>
+          <td>${esc(t.note)}</td>
+        </tr>
+      `;
+    }).join("") || `<tr><td colspan="5" style="text-align:center;padding:18px;">没有匹配的技术节点。</td></tr>`;
+  }
+
+  // =========================================================
+  // VIEW 4: Full 18-Experiment Archive Table
+  // =========================================================
+  const tablePhaseEl = document.getElementById("table-phase-filters");
+  const tableSearchEl = document.getElementById("table-search");
+  const tableBodyEl = document.getElementById("exp-table-body");
+
+  function renderTable() {
+    const chips = [
+      { id: "ALL", label: `全部 (${DATA.experiments.length})` },
+      ...DATA.phases.map(p => ({ id: p.id, label: p.label }))
+    ];
+    tablePhaseEl.innerHTML = chips.map(c => `
+      <button class="phase-chip ${state.tablePhase === c.id ? "active" : ""}" data-table-phase="${c.id}">${esc(c.label)}</button>
+    `).join("");
+
+    const q = state.tableQuery.trim().toLowerCase();
+    const rows = DATA.experiments.filter(e => {
+      if (state.tablePhase !== "ALL" && e.phase !== state.tablePhase) return false;
+      if (!q) return true;
+      const hay = [
+        e.id, e.short, e.title, e.question, e.headline, e.metricType, e.owner,
+        ...e.techs.map(tid => techMap.get(tid)?.name || "")
+      ].join(" ").toLowerCase();
+      return hay.includes(q);
+    });
+
+    tableBodyEl.innerHTML = rows.map(e => `
+      <tr class="clickable-row" data-jump-exp="${e.id}">
+        <td><strong><code>${esc(e.short)}</code></strong>${EXP_PAGE_URL[e.id] ? `<div style="margin-top:4px;"><a class="ext-exp-link" href="${EXP_PAGE_URL[e.id]}" onclick="event.stopPropagation()">详情页 ↗</a></div>` : ""}</td>
+        <td style="white-space:nowrap;">${esc(e.date)}<div class="cell-sub">${esc(e.owner)}</div></td>
+        <td><strong>${esc(e.title)}</strong><div class="cell-sub">${esc(e.question)}</div></td>
+        <td>${e.stages.map(s => `<span class="mini-stage">${s}</span>`).join(" ")}</td>
+        <td><span class="verdict-pill ${e.verdict}">${esc(e.metricType)}</span></td>
+        <td>${esc(e.headline)}</td>
+      </tr>
+    `).join("") || `<tr><td colspan="6" style="text-align:center;padding:18px;">没有匹配的实验记录。</td></tr>`;
+  }
+
+  // =========================================================
+  // Cross-View Navigation Actions
+  // =========================================================
+  function selectExperiment(expId, goToFlow = false) {
+    if (!expMap.has(expId)) return;
+    state.mode = "experiment";
+    state.selectedExpId = expId;
+    state.selectedTechId = null;
+    state.selectedPreset = null;
+    if (goToFlow) switchTab("flow");
+    renderFlowView();
+    if (goToFlow) window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function selectPreset(key, goToFlow = false) {
+    if (!DATA.presets[key]) return;
+    state.mode = "preset";
+    state.selectedPreset = key;
+    state.selectedTechId = null;
+    if (goToFlow) switchTab("flow");
+    renderFlowView();
+    if (goToFlow) window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function selectTech(tid, goToFlow = false) {
+    if (!techMap.has(tid)) return;
+    state.mode = "tech";
+    state.selectedTechId = tid;
+    state.selectedPreset = null;
+    state.phaseFilter = "ALL";
+    const linked = techExpsMap.get(tid) || [];
+    if (linked.length && !linked.includes(state.selectedExpId)) {
+      state.selectedExpId = linked[0];
+    }
+    if (goToFlow) switchTab("flow");
+    renderFlowView();
+    if (goToFlow) window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  // =========================================================
+  // Event Delegation
+  // =========================================================
+  document.addEventListener("click", (ev) => {
+    const tabBtn = ev.target.closest("[data-tab]");
+    if (tabBtn) {
+      switchTab(tabBtn.dataset.tab);
+      return;
+    }
+
+    const cmpSub = ev.target.closest("[data-compare-sub]");
+    if (cmpSub) {
+      state.compareSub = cmpSub.dataset.compareSub;
+      document.querySelectorAll("[data-compare-sub]").forEach(b => b.classList.toggle("active", b === cmpSub));
+      document.getElementById("compare-scenarios").hidden = state.compareSub !== "scenarios";
+      document.getElementById("compare-stages").hidden = state.compareSub !== "stages";
+      document.getElementById("compare-hint").textContent = state.compareSub === "scenarios"
+        ? "除了综合最佳双模方案外，横向对比不同预算、精度与速度诉求下的最优配置。"
+        : "拆解 S1→S6 每个独立流程阶段：默认最佳 vs 特定约束替代 vs 已证伪禁区。";
+      return;
+    }
+
+    const traceSub = ev.target.closest("[data-trace-sub]");
+    if (traceSub) {
+      state.traceSub = traceSub.dataset.traceSub;
+      document.querySelectorAll("[data-trace-sub]").forEach(b => b.classList.toggle("active", b === traceSub));
+      document.getElementById("trace-conclusions").hidden = state.traceSub !== "conclusions";
+      document.getElementById("trace-reasoning").hidden = state.traceSub !== "reasoning";
+      document.getElementById("trace-techmatrix").hidden = state.traceSub !== "techmatrix";
+      return;
+    }
+
+    const jumpPreset = ev.target.closest("[data-jump-preset]");
+    if (jumpPreset) {
+      selectPreset(jumpPreset.dataset.jumpPreset, true);
+      return;
+    }
+
+    const presetBtn = ev.target.closest("[data-preset]");
+    if (presetBtn) {
+      selectPreset(presetBtn.dataset.preset, false);
+      return;
+    }
+
+    const jumpTech = ev.target.closest("[data-jump-tech]");
+    if (jumpTech) {
+      selectTech(jumpTech.dataset.jumpTech, true);
+      return;
+    }
+
+    const jumpExp = ev.target.closest("[data-jump-exp]");
+    if (jumpExp) {
+      selectExperiment(jumpExp.dataset.jumpExp, true);
+      return;
+    }
+
+    const expBtn = ev.target.closest("[data-exp]");
+    if (expBtn && !expBtn.disabled) {
+      selectExperiment(expBtn.dataset.exp, false);
+      return;
+    }
+
+    const techBtn = ev.target.closest("[data-tech]");
+    if (techBtn) {
+      selectTech(techBtn.dataset.tech, false);
+      return;
+    }
+
+    const phaseBtn = ev.target.closest("[data-phase]");
+    if (phaseBtn) {
+      state.phaseFilter = phaseBtn.dataset.phase;
+      renderPhaseFilters();
+      renderExpList();
+      return;
+    }
+
+    const stFilter = ev.target.closest("[data-stage-filter]");
+    if (stFilter) {
+      state.stageFilter = stFilter.dataset.stageFilter;
+      renderStageComparisons();
+      return;
+    }
+
+    const concCat = ev.target.closest("[data-conc-cat]");
+    if (concCat) {
+      state.conclusionCat = concCat.dataset.concCat;
+      renderConclusions();
+      return;
+    }
+
+    const tmStage = ev.target.closest("[data-tm-stage]");
+    if (tmStage) {
+      state.tmStage = tmStage.dataset.tmStage;
+      renderTechMatrix();
+      return;
+    }
+
+    const tmStatus = ev.target.closest("[data-tm-status]");
+    if (tmStatus) {
+      state.tmStatus = tmStatus.dataset.tmStatus;
+      renderTechMatrix();
+      return;
+    }
+
+    const tblPhase = ev.target.closest("[data-table-phase]");
+    if (tblPhase) {
+      state.tablePhase = tblPhase.dataset.tablePhase;
+      renderTable();
+      return;
+    }
+
+    const backBtn = ev.target.closest("[data-action='back-exp']");
+    if (backBtn) {
+      selectExperiment(state.selectedExpId, false);
+    }
+  });
+
+  conclusionSearchEl.addEventListener("input", () => {
+    state.conclusionQuery = conclusionSearchEl.value;
+    renderConclusions();
+  });
+
+  tmSearchEl.addEventListener("input", () => {
+    state.tmQuery = tmSearchEl.value;
+    renderTechMatrix();
+  });
+
+  tableSearchEl.addEventListener("input", () => {
+    state.tableQuery = tableSearchEl.value;
+    renderTable();
+  });
+
+  // Initial Render
+  renderFlowView();
+  renderScenarios();
+  renderStageComparisons();
+  renderConclusions();
+  renderReasoning();
+  renderTechMatrix();
+  renderTable();
+})();
+
+  </script>
+</body>
+</html>

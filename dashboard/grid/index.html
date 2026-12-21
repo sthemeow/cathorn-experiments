@@ -1,5 +1,6 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>001 · 拍摄距离与相机间距实验</title>
+<script>(()=>{try{const k='cathorn_experiments_theme',s=localStorage.getItem(k),m=matchMedia('(prefers-color-scheme: dark)'),t=s==='dark'||s==='light'?s:(m.matches?'dark':'light');document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t}catch{}})()</script>
 <style>
 *{box-sizing:border-box}body{margin:0;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif;color:#162e44;background:#f2f5f8;font-variant-numeric:tabular-nums}
 header{background:#102b41;color:white}nav,main{width:min(96%,1500px);margin:auto;padding:0 14px}nav,.row,.ticks,.tabs{display:flex;align-items:center;justify-content:space-between;gap:8px}nav{height:58px;font-size:17px}nav span{font-size:13px;color:#bad6e6}nav b:before{content:"◈";color:#62e2c8;margin-right:10px}
@@ -25,14 +26,38 @@ summary{cursor:pointer;font-weight:600}details p{font-size:14px;color:#495f73}ma
 @media(max-width:810px){main,nav{padding:0 6px}.layout{display:block}aside{position:static;max-height:none;margin-bottom:12px;overflow:visible;background:none;border:0;padding:0;display:contents}.controls{position:sticky;top:0;z-index:2;display:grid;grid-template-columns:1fr 1fr;gap:16px;background:white;padding:9px 13px 1px;border:1px solid #dce6ed;border-radius:10px;box-shadow:0 2px 8px #1232}.heat{background:white;margin:10px 0;padding:15px;border-radius:10px}.ticks{margin-bottom:3px}aside hr{display:none}output{font-size:15px}.controls .row{gap:3px}label{font-size:13px}nav{font-size:14px}nav span{font-size:11px}.tabs{gap:4px}.tabs button{padding:6px;font-size:12px}.trio figure:last-child{width:100%}figcaption{font-size:12px}#score{font-size:20px}}
 dialog{width:min(90vw,1000px);border:0;border-radius:14px;padding:14px;color:inherit}dialog::backdrop{background:#101d33cc}dialog img{max-height:75vh;object-fit:contain;background:white;margin-top:8px}figure img{cursor:zoom-in}figure img:focus-visible{outline:3px solid royalblue}
 
-/* Shared experiment navigation */
+/* Shared experiment navigation & theme */
 body>header{background:#102b41;color:white}
 body>header>nav{width:100%;max-width:1360px;margin:auto;height:60px;min-height:60px;padding:0 clamp(12px,3vw,32px);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap}
 body>header>nav>a{font:500 14px/20px system-ui,sans-serif;white-space:nowrap;color:white;text-decoration:none}
 body>header>nav>a:hover{text-decoration:underline}
-body>header>nav>#switch{display:block;box-sizing:border-box;min-width:0;width:min(60%,335px);max-width:none;margin:0;height:36px;padding:0 8px;border:1px solid #c7d5df;border-radius:7px;background-color:white;color:#18344c;font:400 14px/1.4 system-ui,sans-serif;text-overflow:ellipsis}
+body>header>nav>#switch{display:block;box-sizing:border-box;min-width:0;width:min(55%,335px);max-width:none;margin:0 0 0 auto;flex:none;height:36px;padding:0 8px;border:1px solid #c7d5df;border-radius:7px;background-color:white;color:#18344c;font:400 14px/1.4 system-ui,sans-serif;text-overflow:ellipsis}
+body>header>nav>.theme-toggle{display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;width:36px;height:36px;margin:0;padding:0;border:1px solid #4d6077;border-radius:7px;background:#1d3850;color:#fff;font:500 15px/1 system-ui,sans-serif;cursor:pointer}
+body>header>nav>.theme-toggle:hover{border-color:#70a7ff;background:#274764}
+
+/* Dark theme */
+html[data-theme="dark"]{color-scheme:dark}
+html[data-theme="dark"] body{background:#0b1220;color:#e6edf7}
+html[data-theme="dark"] body>header{background:#091322;border-bottom:1px solid #1e2f47}
+html[data-theme="dark"] body>header>nav>#switch{background-color:#162338;border-color:#365070;color:#e6edf7}
+html[data-theme="dark"] aside,html[data-theme="dark"] section,html[data-theme="dark"] details,html[data-theme="dark"] dialog,html[data-theme="dark"] .controls,html[data-theme="dark"] .heat{background:#111c2e;border-color:#253752;color:#e6edf7}
+html[data-theme="dark"] a{color:#60a5fa}
+html[data-theme="dark"] body>header>nav>a{color:#fff}
+html[data-theme="dark"] small,html[data-theme="dark"] figcaption,html[data-theme="dark"] .note,html[data-theme="dark"] details p,html[data-theme="dark"] #matrix,html[data-theme="dark"] .ticks button{color:#9ab0c9}
+html[data-theme="dark"] output,html[data-theme="dark"] #score,html[data-theme="dark"] strong{color:#2dd4bf}
+html[data-theme="dark"] button,html[data-theme="dark"] select{background:#162338;border-color:#2f4564;color:#e6edf7}
+html[data-theme="dark"] .ticks button,html[data-theme="dark"] td button{background:none;border:0}
+html[data-theme="dark"] button:hover,html[data-theme="dark"] select:hover{border-color:#38bdf8}
+html[data-theme="dark"] .tabs button[aria-pressed=true]{background:#0f766e;border-color:#14b8a6;color:#fff}
+html[data-theme="dark"] hr{border-top-color:#253752}
+html[data-theme="dark"] img,html[data-theme="dark"] dialog img{background:#0f1a2b}
+html[data-theme="dark"] th{background:#162338;color:#cbd5e1;border-bottom-color:#253752}
+html[data-theme="dark"] td{border-bottom-color:#1f3047}
+html[data-theme="dark"] tr.active{background:#123632;color:#5eead4}
+html[data-theme="dark"] #matrix button[aria-pressed=true]{outline-color:#60a5fa}
 </style></head>
-<body><header><nav><a href="../?library">← 返回实验库</a><select id="switch" aria-label="切换实验"></select></nav></header>
+<body><header><nav><a href="../?library">← 返回实验库</a><select id="switch" aria-label="切换实验"></select><button id="themeToggle" type="button" class="theme-toggle" aria-label="切换深浅色模式"></button></nav></header>
+<script>(()=>{const k='cathorn_experiments_theme',b=document.getElementById('themeToggle');if(!b)return;const apply=t=>{document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t;const d=t==='dark';b.innerHTML=d?'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>':'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';b.title=d?'切换为浅色模式':'切换为夜间模式';b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',String(d))};apply(document.documentElement.dataset.theme==='dark'?'dark':'light');b.onclick=()=>{const n=document.documentElement.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem(k,n)}catch{};apply(n)};try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',e=>{const s=localStorage.getItem(k);if(s!=='dark'&&s!=='light')apply(e.matches?'dark':'light')});addEventListener('storage',e=>{if(e.key===k&&(e.newValue==='dark'||e.newValue==='light'))apply(e.newValue)})}catch{}})()</script>
 <main><h1>拍摄距离和相机间距如何影响玻璃测距？</h1><p id="summary"></p>
 <div class="layout"><aside>
 <div class="controls">
@@ -67,7 +92,7 @@ body>header>nav>#switch{display:block;box-sizing:border-box;min-width:0;width:mi
 <p>LabUtopia 001 局部场景由 Mitsuba 渲染，分辨率 640 × 384。拍摄距离从两个相机光心的中点量到器皿组参考点。相机间距是两个光心之间的直线距离，专业上叫“基线长度”。相机沿固定方向移动，焦距按距离等比调整，使参考平面的成像尺度保持一致。局部场景没有房间围墙，5 m 结果未验证真实房间的安装空间。</p>
 <p>参考点视差 = 焦距 × 相机间距 ÷ 拍摄距离。相机间距固定时，参考点视差保持不变，但相同像素误差在远处对应更大的深度误差。不同玻璃表面到相机的距离会有差异。</p>
 <p>三种自动流程均以双目 RGB 为输入，统一用 FoundationStereo 测距。自动掩码来自 Trans4Trans 和 SAM 3，SeeClear 固定种子 42。每个组合只有一个视角，均值对 16 组等权，结果仅适用于本次布置。</p></details>
-</div></div><p>SeeClear 使用合并掩码。<a href="depths.csv">测距 CSV</a> · <a href="masks.csv">分割 CSV</a></p></main>
+</div></div><p>SeeClear 使用合并掩码。<a href="depths.csv">测距 CSV</a> · <a href="masks.csv">分割 CSV</a> · <a href="../summary.html">交互式全景总结</a></p></main>
 <dialog id="zoom"><div class="row"><b id="zoomTitle"></b><button onclick="this.closest('dialog').close()">关闭</button></div><img alt="" id="zoomImage"></dialog>
 
 <script>
