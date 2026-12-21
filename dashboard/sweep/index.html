@@ -56,15 +56,48 @@ body>header>nav{width:100%;max-width:1360px;margin:auto;height:60px;min-height:6
 body>header>nav>a{font:500 14px/20px system-ui,sans-serif;white-space:nowrap;color:white;text-decoration:none}
 body>header>nav>a:hover{text-decoration:underline}
 body>header>nav>#switch{display:block;box-sizing:border-box;min-width:0;width:min(60%,335px);max-width:none;margin:0;height:36px;padding:0 8px;border:1px solid #c7d5df;border-radius:7px;background-color:white;color:#18344c;font:400 14px/1.4 system-ui,sans-serif;text-overflow:ellipsis}
-</style></head>
+#frames55 .trio{grid-template-columns:repeat(3,minmax(0,1fr))}#transfer .mini button{padding:6px 0;font-size:12px}#transfer select,#fewshot select{max-width:100%}#transfer,#fewshot{scroll-margin-top:5px}#transfer .conclusion,#fewshot .conclusion{padding:12px;background:#e4f6ef;border-left:4px solid #037c66}#transfer .maps>div{min-width:0}#transfer img,#fewshot img{min-width:0}#transfer .scroll,#fewshot .scroll{max-width:100%}@media(max-width:560px){#frames55 .trio{gap:3px}#transfer .mini button{font-size:10px}}</style></head>
 <body><header><nav><a href="../?library">← 返回实验库</a><select id="switch" aria-label="切换实验"></select></nav></header>
-<main><h1>透明和不透明器皿，双目测距能有多准？</h1><section id="material"><h2>原图直测 · 只换器皿材质</h2>
+<main><h1>透明和不透明器皿，双目测距能有多准？</h1><p><a href="#transfer">双目重绘一致性</a>　<a href="#fewshot">少样本与三维中心</a>　<a href="#material">不透明基线</a>　<a href="#overview">原十组对照</a></p><section id="material"><h2>原图直测 · 只换器皿材质</h2>
 <p>在 LabUtopia 001 的同一布景里，用 Mitsuba 将三件透明玻璃器皿（折射率 1.5）换成无纹理、不透光的灰色漫反射表面（线性 RGB 反射率均为 0.5），重新计算光照和阴影。沿用相机、背景、几何和随机种子。每眼 640 × 384，96 采样/像素。7 个距离 × 6 种相机间距 × 4 个视角，逐对匹配原透明组。</p>
 <p>两组都只将校正后的左右 RGB 原图交给 FoundationStereo ViT-Small（11-33-40，FP16 混合精度，32 次迭代）。无文字提示、分割、图像改写、CAD 拟合或回退。左眼光轴深度（mm）= 焦距（px）× 相机间距（mm）÷ 预测视差（px）。透明组复用原始视差，不透明组重新推理。</p>
 <p>两组首个表面的深度和左右轮廓逐像素核对。仅评分时用渲染标签划分区域。保留左眼真值深度有效且投影在右图内的像素，不另剔除遮挡。先在每张图算比例和平均绝对误差，再对 168 张等权平均。全图含背景。<span id="clock53"></span></p>
 <p id="summary"></p><div class="scroll"><table><thead><tr><th>距离</th><th>透明 ≤10 mm</th><th>不透明 ≤10 mm</th><th>不透明 &lt;1 mm</th><th>不透明 MAE (mm)</th><th>不透明最佳间距</th><th>该间距 ≤10 mm</th></tr></thead><tbody id="distance53"></tbody></table></div><p class="note">每行汇总 6 种间距 × 4 个视角。末两列按四视角平均达标率选择本次最好的相机间距，仅供同批比较。点击距离查看该配置的输入和误差图。</p><h3>按器皿和背景分别评分</h3>
 <div class="scroll"><table><thead><tr><th>评分区域</th><th>透明 ≤10 mm</th><th>不透明 ≤10 mm</th><th>透明 &lt;1 mm</th><th>不透明 &lt;1 mm</th><th>透明 MAE (mm)</th><th>不透明 MAE (mm)</th></tr></thead><tbody id="region53"></tbody></table></div>
 <p class="note">MAE 为平均绝对误差。CSV 中三件器皿依次对应 conical_bottle02、graduated_cylinder_03 和 conical_bottle03。无纹理漫反射只代表一种不透明材质，真实表面纹理、反光和相机标定误差均会影响结果。每个距离都调整焦距以维持成像尺度。<a href="#overview">查看两组热图与原图 ↓</a>　<a href="depths.csv" download>逐对及逐件 CSV</a>　<a href="performance.csv" download>耗时 CSV</a></p></section>
+<section id="transfer">
+<h2>左右眼重绘一致，距离就更准吗？</h2>
+<p>CV-004 原 168 对透明图，保持相机和评分区域不变。SAM 3 用 glass beaker 和 glass 两次提示，取分数超过 0.15 的候选并集。固定两眼预测掩码。基线一将掩码内填灰 127，再用 FoundationStereo ViT-Small 11-33-40（32 次迭代）得到初始视差。基线二由 SeeClear（快速模式、10 步、种子 42）各自生成左右图后测距。</p>
+<details open><summary>五种改法与三组真值对照</summary>
+<p>① 只用左眼生成图，将掩码内像素沿同一行向左移一个初始视差，投到右眼原图。右眼预测掩码内没覆盖的部分填灰。② 改成由右眼 SeeClear 补未覆盖区域，掩码外也沿用右眼生成结果。③ 在②的基础上，将左眼掩码内换成固定随机灰度纹理，按同一视差传给右眼。纹理只附在左眼可见表面，不是完整三维模型。</p>
+<p>投影按亚像素位置向左右相邻像素分配权重，深度冲突时保留距最大视差 1 px 内的贡献。仅改写右眼掩码内权重大于 0.05 的像素。④ 不用 SeeClear，在填灰图上重复③。⑤ 同样不用 SeeClear，两眼各自生成独立纹理，不用视差投影。纹理取随机灰度 30–225，经 5×5 高斯滤波，左右独立种子分别为 55 和 56。五组都再用同一 FoundationStereo 求视差，按焦距 × 基线 ÷ 视差求光轴深度。对①②③另做三个诊断组，唯一变化是投影时用真值视差。这些组已提前得到正确几何，不能部署，也不能算模型自己恢复了深度。</p>
+<p>每对在左眼器皿表面、真值可投到右图的像素上先算绝对误差，再将 168 对等权平均。MAE 为平均绝对误差。逐对 CSV 还含最小、最大、中位、P95、逐件结果和计时。回填方式、遮挡、掩码外改动也会影响结果，不能将差异全部归因于左右一致性。</p></details>
+<p class="conclusion" id="why55"></p><div class="scroll" id="total55"></div>
+<p class="note">每对耗时单位为秒。分割含合并；初测含填灰；重投影含保存。生成列为原双眼缓存生成的实测时间，①只读左眼，未单独计左眼生成。新推理有并发负载，与原先独占 GPU 的耗时不可直接比较。诊断组不计获取真值的成本。填灰行的末次双目就是初测，填灰本身的时间见原表。改善列按每对 MAE 严格低于填灰初测计数。</p>
+<details open><summary>重测后，初测的错误消失了多少？</summary>
+<p>用相同的有效器皿像素，比较填灰初测和最后输出。纠正率只看初测误差超过 10 mm 的像素，其中多少在重测后回到 10 mm 以内。新增错误率只看初测已经达标的像素。两者分母不同，不能相减。每对先计算，再对 168 对等权平均。输出接近初测并不能单独证明复制了先验。</p>
+<div id="corr55" class="scroll"></div><a id="dlCorr55" download="paired-errors.csv">下载逐对误差变化 CSV</a></details>
+<div class="row"><h3>同一配置两组对照</h3><select id="metric55" aria-label="对照指标"><option value="mae">MAE · mm ↓</option><option value="acc10">≤10 mm · % ↑</option><option value="acc1">&lt;1 mm · % ↑</option></select></div>
+<p id="scale55" class="note"></p>
+<div class="maps" id="maps55"></div><div class="tabs" id="angles55"></div>
+<p id="desc55"></p><div class="scroll" id="obj55"></div>
+<p class="note">每行依次为左右输入和左眼器皿深度误差图。黑色为零，红色为 ≥30 mm，灰色不计分。新图为 320×192 预览，评分使用原分辨率。</p>
+<div id="frames55"></div><a id="dlDense55" download="CV004-reprojection.csv">下载重绘逐对及逐件 CSV</a>
+</section>
+<section id="fewshot">
+<h2>少样本改善轮廓后，能抓得更准吗？</h2>
+<p>另外渲染 20 张单眼训练图，器皿取自同一场景库的 beaker1、beaker2、beaker3、conical_bottle01 和 conical_bottle04，测试三款均未参与训练。前 5 张和全部 20 张分别训练，标签是器皿并集。测试用原 168 对三件同框图。训练测试共享渲染器和场景布局，不等同于跨实物验证。</p>
+<details open><summary>模型、定位与失败口径</summary>
+<p>沿用 CAD 拟合基线的 SAM 3 双文字提示，保留分数 ≥0.35、面积大于 64 像素且小于画面 70% 的实例，重合超过或等于 0.55 去重。这与上面的全图并集口径不同。内部微调只训练掩码头末层的 256 维共享偏置，冻结检测和其他权重。对候选最大掩码分数做二元交叉熵训练，Adam 160 步。零样本同步复跑。另一路冻结 SAM 3，用 RGB、掩码和有符号距离训练三层卷积网络，240 步修正边界，新像素分给最近实例。</p>
+<p>走原 CV-004-CAD 七款模型库拟合。按双眼框位置和大小配对，结合两眼轮廓与透明原图 FoundationStereo 深度软约束选姿态。原版轮廓支撑值补半像素；另测旧版在此基础上再外扩 1 px，包括叠加到新掩码上的失败。真值实例替换只作诊断。表面深度在拟合未覆盖或被拒处回退原图双目。中心位置不回退，按左眼实例交并比 ≥0.5 一对一匹配，拒绝和漏检都算失败。</p>
+<p>每个目标取 CAD 包围盒中心作为半高抓取参考点，按三维欧氏距离 &lt;1 mm 统计。三件 × 168 对等权，包含重复视角。这里未测工具末端、碰撞或接触误差。拟合接受只代表通过原模型检查，不能用来授权机械臂动作。没有连接实机，未验证真实液体、手眼漂移或镜头畸变。</p></details>
+<p class="conclusion" id="whyMask55"></p><div class="scroll" id="totalMask55"></div>
+<p class="note">掩码指标按 336 眼平均，边界 F1 容差 1 px。中心误差只统计有输出的目标。零样本复跑的 336 眼实例与历史缓存逐像素相同。旧补偿、5 张与 20 张的差异只代表一次固定训练划分，不能推出最优标注量。原组分割计时来自缓存，卷积组另含 CPU 修正。内部微调三个版本共享一次前向，计时是三个版本整组运行时间。拟合时间独立。<span id="clock55"></span></p>
+<div class="row"><select id="choose55" aria-label="掩码比较"></select><button id="worst55">查看中心误差最大的一例</button></div>
+<p id="case55"></p><div class="scroll" id="pose55"></div><div class="maps" id="seg55"></div>
+<p class="note">上图随前一节热图、视角联动。左、右眼分别以青色标正确、红色标多圈、黄色标漏圈。外扩仅用于拟合，图中保留输入掩码。</p>
+<div class="tabs"><a id="dlMask55" download="masks.csv">逐眼分割 CSV</a><a id="dlPose55" download="centers.csv">逐件中心 CSV</a><a id="dlPair55" download="fit.csv">拟合测距 CSV</a></div>
+</section>
 <h2>透明器皿的其他处理方法</h2><p id="context" class="note">下方分割检查仅展示透明组。CSV 中 glass 沿用器皿区域的字段名，opaque 为不透明原图，base 为透明原图。SAM 3 文字组只用左右照片和文字找玻璃，无 CAD、DINO 或 Trans4Trans。CAD 掩码组复用 <a href="../lab.html?mask">CV-006</a> 的 DINO 找框 → SAM 3 描边 → 7 款 CAD 双目对齐。只把投影的黑白掩码交给改图步骤，模型位姿、尺寸和渲染深度均不传给测距模型。两眼分别合并检测区域，填灰只将掩码内 RGB 设为 127。SeeClear 生成不透明外观，融合时也可能改变掩码外像素，内外改动数见耗时 CSV。FoundationStereo 估计左图视差，深度（mm）= 焦距（px）× 相机间距（mm）÷ 视差（px）。仿真真值仅供评分与最后两组对照。SeeClear 采用合并掩码，未按论文逐件生成。<a href="#segmentation" id="jumpSeg">比较四种玻璃分割方法 ↓</a>　<a href="#performance" id="speedlink"></a></p>
 <section><h2>同一改图方法下，换掩码有什么影响？</h2><div class="scroll"><table><thead><tr><th>改图</th><th>≤10 mm 变化<br>百分点</th><th>&lt;1 mm 变化<br>百分点</th><th>平均误差变化<br>mm</th><th>耗时变化<br>秒 / 对</th><th>达标率提高<br>照片对</th><th>达标率提高<br>配置</th></tr></thead><tbody id="delta41"></tbody></table></div><p class="note">变化 = CAD 掩码组减 SAM 3 文字组。误差和用时为负代表改善。提高按 ≤10 mm 比例严格增加计算，配置按四视角均值比较。两组找框、分割提示和左右配对也不同，差异不能单独归因于 CAD。只测试了同一布置的三件器皿。</p></section><section><h2>全部 168 对 · 器皿区域</h2><div class="scroll"><table><thead><tr><th>流程</th><th>≤10 mm</th><th>&lt;1 mm</th><th>平均绝对误差 mm</th><th>中位误差 mm</th><th>秒 / 对</th></tr></thead><tbody id="all40"></tbody></table></div><p class="note">每张左图在有效器皿像素上统计绝对误差，再将 168 张图等权平均。中位误差列为各图中位数的均值。末两行为已知真实轮廓的辅助对照。</p></section><section id="overview">
 <div class="row"><h2>测距方法对比</h2><div class="tabs" style="margin:0"><button id="cr">达标率 ↑</button><button id="ce">平均绝对误差 ↓</button><select id="transform" aria-label="误差色标"><option value="log">对数色标</option><option value="linear">线性色标</option></select></div></div>
@@ -335,4 +368,69 @@ document.addEventListener('click',enlarge)
 document.addEventListener('keydown',enlarge)
 $('zoom').onclick=e=>{if(e.target===$('zoom'))$('zoom').close()}
 draw()
+{
+const raw=DATA[0].study55, read=(id)=>{
+ const csv=raw[id];$('dl'+id+'55').href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}))
+ const [head,...lines]=csv.trim().split('\n'),fields=head.split(',')
+ return lines.map(line=>Object.fromEntries(line.split(',').map((v,i)=>[fields[i],v!==''&&isFinite(+v)?+v:v])))
+}
+const dense=read('Dense'),mask=read('Mask'),pose=read('Pose'),pair=read('Pair')
+const methods={textgray:'填灰初测',textsee:'双眼独立生成',single:'① 左眼投影',warp:'② 投影 + 右眼补图',texture:'③ 共享纹理',cheap:'④ 共享纹理 + 灰底',random:'⑤ 独立纹理 + 灰底',oraclesingle:'诊断① 真值投影',oraclewarp:'诊断② 真值投影 + 右眼补图',oracletexture:'诊断③ 真值纹理'}
+const heads={cycle32:'原 SAM 3',bias0:'微调前复跑',bias5:'内部微调 5',bias20:'内部微调 20',few5:'卷积修正 5',few20:'卷积修正 20',plus32:'原版 +1 px',bias5plus:'内部 5 +1 px',bias20plus:'内部 20 +1 px',few5plus:'卷积 5 +1 px',few20plus:'卷积 20 +1 px',gt55:'诊断 · 真值',gt55plus:'诊断 · 真值 +1 px'}
+const fmt=(v,n=2)=>Number(v).toFixed(n),mu=(a,k)=>avg(a,x=>x[k]),rows=(a,k)=>a.filter(r=>r.method===k)
+const table=(id,h,a)=>$(id).innerHTML='<table><thead><tr>'+h.split('|').map(s=>'<th>'+s+'</th>').join('')+'</tr></thead><tbody>'+a.map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+const eye=dense.filter(x=>x.object==='all'),base=rows(eye,'textgray')
+const scores=k=>rows(eye,k),dist=k=>fmt(mu(scores(k),'mae'))
+$('why55').textContent='填灰初测 MAE 为 '+dist('textgray')+' mm，双眼独立生成为 '+dist('textsee')+' mm。用估计视差传递同一份纹理得到 '+dist('texture')+' mm，换成真值视差为 '+dist('oracletexture')+' mm。去掉 SeeClear 后，投影纹理为 '+dist('cheap')+' mm，两眼各自生成随机纹理为 '+dist('random')+' mm。真值组的优势依赖预先知道几何。'
+table('total55','处理|MAE mm|&lt;1 mm|≤10 mm|改善 /168|右眼覆盖|分割|初测|生成|重投影|末次双目',Object.entries(methods).map(([k,v])=>{
+ const a=scores(k),s=h=>mu(a,h)>0?fmt(mu(a,h),3):'—'
+ return [v,dist(k),pct(mu(a,'acc1')),pct(mu(a,'acc10')),k==='textgray'?'—':a.filter((x,i)=>x.mae<base[i].mae).length,mu(a,'coverage_pct')?pct(mu(a,'coverage_pct')):'—',s('seg_s'),s('prior_s'),k.endsWith('single')?'单眼未计':s('see_pair_s'),s('edit_s'),s('fs_s')]
+}))
+const ctrl=read('Corr')
+table('corr55','方法|相对初测变化 <1 mm|有符号误差相关系数|纠正率|新增错误率',Object.entries(methods).map(([k,v])=>{
+ const a=rows(ctrl,k)
+ return [v,pct(mu(a,'within1')),fmt(mu(a,'corr'),3),pct(mu(a,'toward')),pct(mu(a,'away'))]
+}))
+const passed=k=>rows(pose,k).filter(x=>x.passed).length
+$('whyMask55').textContent='504 件中，原版有 '+passed('cycle32')+' 件中心误差小于 1 mm，20 张内部微调后为 '+passed('bias20')+' 件。额外外扩 1 px 在原版上有 '+passed('plus32')+' 件达标，叠加到 20 张卷积修正后只剩 '+passed('few20plus')+' 件。'
+table('totalMask55','方法|交并比|边界 F1|中心均误差 mm|中心 &lt;1 mm /504|接受但超差|拒绝或漏检|表面 MAE mm|表面 ≤10 mm|分割秒/对|拟合秒/对',Object.entries(heads).map(([k,v])=>{
+ const a=rows(mask,k),b=rows(pose,k),c=rows(pair,k),ok=b.filter(x=>x.accepted)
+ return [v,pct(mu(a,'iou')),pct(mu(a,'bf')),fmt(mu(ok,'error')),passed(k),ok.length-passed(k),504-ok.length,fmt(mu(c,'mae')),pct(mu(c,'acc')),k.startsWith('gt')?'—':fmt(mu(a,'seg_s'),3),fmt(mu(c,'fit_s'),3)]
+}))
+$('clock55').textContent='内部微调 5/20 张优化分别耗时 0.66/0.52 秒，卷积修正 1.01/0.45 秒，均不含数据准备与训练特征提取。'
+function fill(id,opts,k){Object.entries(opts).forEach(([s,n])=>$(id).add(new Option(n,s)));$(id).value=k;$(id).onchange=paint}
+let index=0,angle55=0,serial=0
+for(let j=0;j<2;j++)$('maps55').insertAdjacentHTML('beforeend','<div style="min-width:0"><select style="max-width:100%" aria-label="重绘方法 '+j+'" id="m55'+j+'"></select><div class="mini" id="grid55'+j+'"></div></div>')
+fill('m550',methods,'textsee');fill('m551',methods,'warp');fill('choose55',heads,'bias20')
+$('metric55').onchange=paint
+$('worst55').onclick=()=>{const r=rows(pose,$('choose55').value).reduce((a,b)=>+b.error>+a.error?b:a),i=DATA.findIndex(x=>x.id===r.id);index=Math.floor(i/4);angle55=i%4;paint()}
+async function paint(){
+ const token=++serial,metric=$('metric55').value,err=metric==='mae',arms=[$('m550').value,$('m551').value],tag=$('choose55').value,r=DATA[index*4+angle55]
+ const val=Object.fromEntries(Object.keys(methods).map(k=>{let a=scores(k);return [k,groups.map((_,i)=>mu(a.slice(i*4,i*4+4),metric))]}))
+ const max=Math.max(...Object.values(val).flat())
+ $('scale55').textContent='行是距离 m，列是间距 mm。每格为四视角均值，十组共用 0–'+fmt(max)+(err?' mm':'%')+' 色标，越深越好。点击格子同步下方样本。'
+ arms.forEach((k,j)=>{
+ const g=$('grid55'+j);g.innerHTML=['m',...B].map(v=>'<span>'+v+'</span>').join('')
+ val[k].forEach((v,i)=>{if(i%6===0)g.insertAdjacentHTML('beforeend','<span>'+D[i/6]+'</span>')
+ const b=document.createElement('button'),t=err?1-v/max:v/max;b.textContent=fmt(v);b.style.background='hsl(174,55%,'+(96-75*t)+'%)';b.style.color=t>.62?'white':'#132936';b.setAttribute('aria-pressed',i===index);b.onclick=()=>{index=i;paint()};g.append(b)})
+ })
+ $('angles55').replaceChildren();A.forEach((v,i)=>{let b=document.createElement('button');b.textContent=v+'°';b.setAttribute('aria-pressed',i===angle55);b.onclick=()=>{angle55=i;paint()};$('angles55').append(b)})
+ $('desc55').textContent=r.id+' · '+r.d+' m · '+r.b+' mm · '+r.angle+'°'
+ const obj={all:'三件合计',conical_bottle02:'锥形瓶 02',graduated_cylinder_03:'量筒 03',conical_bottle03:'锥形瓶 03'}
+ table('obj55','处理|器皿|Min|Max|Avg|Median|P95|&lt;1 mm|≤10 mm',arms.flatMap(k=>dense.filter(x=>x.id===r.id&&x.method===k).map(x=>[methods[k],obj[x.object],...['min','max','mae','median','p95'].map(h=>fmt(x[h])),pct(x.acc1),pct(x.acc10)])))
+ $('case55').textContent=$('desc55').textContent+' · '+heads[tag]
+ table('pose55','器皿|模型选择|拟合接受|中心误差 mm|&lt;1 mm',pose.filter(x=>x.id===r.id&&x.method===tag).map(x=>[obj[x.name],obj[x.guess]||'未匹配',x.accepted?'是':'否',x.accepted?fmt(x.error,3):'—',x.passed?'是':'否']))
+ $('frames55').replaceChildren();$('seg55').replaceChildren()
+ const urls=await Promise.all([...arms.flatMap(k=>['left','right','error'].map(s=>picture(r.id,k+'-'+s+'.png'))),...['L','R'].map(s=>picture(r.id,'adapt'+(tag==='plus32'?'cycle32':tag.replace('plus',''))+s))])
+ if(token!==serial)return
+ for(const [i,k] of arms.entries()){
+  const h=document.createElement('h3');h.textContent=methods[k];const d=document.createElement('div');d.className='trio';$('frames55').append(h,d)
+  for(let j=0;j<3;j++){const im=new Image();im.src=urls[i*3+j];im.alt=['左眼','右眼','误差'][j];im.style.width='100%';d.append(im)}
+ }
+ for(const u of urls.slice(6)){const im=new Image();im.src=u;im.style.width='100%';$('seg55').append(im)}
+}
+paint()
+if(['#transfer','#fewshot'].includes(location.hash))requestAnimationFrame(()=>$(location.hash.slice(1)).scrollIntoView())
+}
+
 </script></body></html>
