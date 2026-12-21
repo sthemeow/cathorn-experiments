@@ -21,7 +21,8 @@ summary{cursor:pointer;font-weight:650;display:flex;align-items:center;justify-c
 .tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 .tag{font-size:12px;color:#0e5a52;background:#e3f6f2;padding:4px 9px;border-radius:6px;font-weight:650}
 .mono{font:13px ui-monospace,SFMono-Regular,Consolas,monospace}
-.siblings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.siblings{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+@media(max-width:1160px){.siblings{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .siblings button{text-align:left;padding:11px 13px;line-height:1.48;border-radius:10px;min-width:0}
 .siblings button[aria-pressed=true]{background:#e6f6f2;color:#094e45;border-color:#0f8273;font-weight:600}
 .siblings button b{display:block;font-size:14px}
@@ -216,6 +217,10 @@ function renderExperiment() {
 
   const siblingHtml = `
     <div class="siblings" role="navigation" aria-label="关联实验切换">
+      <button type="button" data-sib="CV-010" aria-pressed="${code === 'CV-010'}">
+        <b>CV-010 · 多边缘拟合与主动选视角</b>
+        <small>四方向配对验证：无垫多边缘、FIM/MLP 选视角、先验复读与少样本</small>
+      </button>
       <button type="button" data-sib="CV-009" aria-pressed="${code === 'CV-009'}">
         <b>CV-009 · 路线 A / B / C 硬件闭环仿真</b>
         <small>24 组吹制形变场景 × 5 套传感器 + 6 轴 UR5e 闭环选型</small>
@@ -264,7 +269,7 @@ function renderExperiment() {
   const sensorCompareSection = d.sensor_scenes?.length ? `
     <section id="sensor-panel">
       <div class="line">
-        <h2>三种传感器芯片级仿真成像同台对照</h2>
+        <h2>${esc(d.sensor_title || '三种传感器芯片级仿真成像同台对照')}</h2>
         <div class="tools" id="sensorTabs"></div>
       </div>
       <p class="muted" id="sensorDesc"></p>
@@ -328,6 +333,7 @@ function renderExperiment() {
     <section id="solution">
       <div class="line">
         <h2>一、${esc(d.section1_title || ('技术方案与物理原理（' + d.architecture.heading + '）'))}</h2>
+        ${code === 'CV-010' ? '<div class="tools"><a class="dl" href="./sweep/index.html#transfer">对照 CV-004 双目重绘一致性 →</a><a class="dl" href="./sweep/index.html#fewshot">对照 CV-004 SAM 3 少样本 →</a></div>' : ''}
         ${code === 'CV-008' ? '<button type="button" data-sib="CV-007-T">查看 CV-007-T：稠密双目 5–15 mm 天花板严格数学证明 →</button>' : ''}
         ${code === 'CV-007-T' ? '<div class="tools"><a class="dl" href="./lab.html?depth">← 对照 CV-007 受控掩码实验</a><button type="button" data-sib="CV-008">进入 CV-008 三层闭环新架构 →</button></div>' : ''}
       </div>
@@ -344,11 +350,11 @@ function renderExperiment() {
       <div class="steps3">
         ${d.steps.map(([h, body], idx) => `<div><b>0${idx + 1}　${esc(h)}</b><span>${esc(body)}</span></div>`).join('')}
       </div>
-      <h3>开环基线 vs 闭环方案：Input、Output 与物理真值严格隔离对照</h3>
+      <h3>${esc(d.io_spec.heading || '开环基线 vs 闭环方案：Input、Output 与物理真值严格隔离对照')}</h3>
       <p class="muted">${esc(d.io_spec.lead)}</p>
       <div class="scroll">
         <table class="wrap-table">
-          <thead><tr><th>链路环节</th><th>开环基线（${esc(d.io_spec.open_name)}）</th><th>闭环方案（${esc(d.io_spec.closed_name)}）</th><th>物理仿真真值世界（对所有算法保密，仅用于物理成像与最终打分）</th></tr></thead>
+          <thead><tr><th>链路环节</th><th>${esc(d.io_spec.col1_title || ('开环基线（' + d.io_spec.open_name + '）'))}</th><th>${esc(d.io_spec.col2_title || ('闭环方案（' + d.io_spec.closed_name + '）'))}</th><th>${esc(d.io_spec.col3_title || '物理仿真真值世界（对所有算法保密，仅用于物理成像与最终打分）')}</th></tr></thead>
           <tbody>${ioRowsHtml}</tbody>
         </table>
       </div>

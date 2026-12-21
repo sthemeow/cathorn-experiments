@@ -32,6 +32,7 @@ with sync_playwright() as p:
    assert q.evaluate('document.body.scrollWidth')<=w,(w,code)
    if code=='CV-005' and w==402:q.screenshot(path='/tmp/mobile38.png')
   print(w,positions[0],ids,flush=True)
+  q.select_option('#switch',label='CV-010 · 多边缘拟合与主动选视角');q.wait_for_url('**/servo.html?experiment=CV-010');q.wait_for_selector('#inspector #fullTable tbody tr:nth-child(24)')
   q.select_option('#switch',label='CV-009 · 硬件选型与机械臂闭环仿真');q.wait_for_url('**/servo.html?experiment=CV-009');q.wait_for_selector('#inspector #fullTable tbody tr:nth-child(24)')
   q.select_option('#switch',label='CV-008 · 三层闭环架构与多工况仿真');q.wait_for_url('**/servo.html?experiment=CV-008');q.wait_for_selector('#inspector #fullTable tbody tr:nth-child(57)')
   q.select_option('#switch',label='CV-007-T · 稠密双目物理上限证明');q.wait_for_url('**/servo.html?experiment=CV-007-T');q.wait_for_selector('#inspector #fullTable tbody tr:nth-child(42)');q.wait_for_selector('#calc-wall1');q.wait_for_selector('#calc-wall3')
