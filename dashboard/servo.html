@@ -21,8 +21,8 @@ summary{cursor:pointer;font-weight:650;display:flex;align-items:center;justify-c
 .tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 .tag{font-size:12px;color:#0e5a52;background:#e3f6f2;padding:4px 9px;border-radius:6px;font-weight:650}
 .mono{font:13px ui-monospace,SFMono-Regular,Consolas,monospace}
-.siblings{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
-@media(max-width:1160px){.siblings{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.siblings{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:14px 0}
+@media(max-width:1240px){.siblings{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .siblings button{text-align:left;padding:11px 13px;line-height:1.48;border-radius:10px;min-width:0}
 .siblings button[aria-pressed=true]{background:#e6f6f2;color:#094e45;border-color:#0f8273;font-weight:600}
 .siblings button b{display:block;font-size:14px}
@@ -217,6 +217,10 @@ function renderExperiment() {
 
   const siblingHtml = `
     <div class="siblings" role="navigation" aria-label="关联实验切换">
+      <button type="button" data-sib="CV-011" aria-pressed="${code === 'CV-011'}">
+        <b>CV-011 · 零 CAD 极速流式融合</b>
+        <small>&lt;45 ms 解析掠射圆锥 + 连续接近融合，8 类器皿无 CAD 定位</small>
+      </button>
       <button type="button" data-sib="CV-010" aria-pressed="${code === 'CV-010'}">
         <b>CV-010 · 多边缘拟合与主动选视角</b>
         <small>四方向配对验证：无垫多边缘、FIM/MLP 选视角、先验复读与少样本</small>
@@ -333,6 +337,7 @@ function renderExperiment() {
     <section id="solution">
       <div class="line">
         <h2>一、${esc(d.section1_title || ('技术方案与物理原理（' + d.architecture.heading + '）'))}</h2>
+        ${code === 'CV-011' ? '<div class="tools"><a class="dl" href="./sweep/index.html#light">对照 CV-004 轻量快速定位 (#light) →</a><button type="button" data-sib="CV-010">对照 CV-010 已知 CAD 主动选视角 →</button></div>' : ''}
         ${code === 'CV-010' ? '<div class="tools"><a class="dl" href="./sweep/index.html#transfer">对照 CV-004 双目重绘一致性 →</a><a class="dl" href="./sweep/index.html#fewshot">对照 CV-004 SAM 3 少样本 →</a></div>' : ''}
         ${code === 'CV-008' ? '<button type="button" data-sib="CV-007-T">查看 CV-007-T：稠密双目 5–15 mm 天花板严格数学证明 →</button>' : ''}
         ${code === 'CV-007-T' ? '<div class="tools"><a class="dl" href="./lab.html?depth">← 对照 CV-007 受控掩码实验</a><button type="button" data-sib="CV-008">进入 CV-008 三层闭环新架构 →</button></div>' : ''}
