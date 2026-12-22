@@ -49,6 +49,18 @@ html[data-theme="dark"] #failure{color:#f87171}
 <main>
 <h1 id="title"></h1><div id="scope" class="note"></div><p id="failure"></p>
 <section><h2>测试方法</h2><div id="steps"></div><details open><summary>模型、设置与评分口径</summary><div id="recipe"></div></details><h2>实验结论</h2><p class="conclusion" id="result"></p><p class="note" id="limit"></p></section>
+<section id="blind70" hidden><div class="row"><h2>换布景后，逐框筛选还能纠错吗？</h2><a id="csv70" download="mask70.csv">下载逐眼 CSV · 96 行</a></div>
+<p>① LabUtopia 原三件玻璃器皿，Mitsuba 3 每像素 16 次采样。固定随机种子 221226，生成 24 组新排列，随机前后位置、背景纹理、机位距离（0.36–1.02 m）和方向（±42° 内）。640×384，焦距 500 px，基线 80 mm。双眼各自分割。每眼另加一个固定框 (220,5)–(325,110) 做压力测试，模型不看真值。</p>
+<p>② Grounding DINO Tiny 输入 glass flask. graduated cylinder. glass bottle. glass beaker.，框和文字门槛均 0.20，NMS 0.50，前十框去掉边长小于 8 px 或面积超过画面 70% 的框。SAM 3 原图分别用 glass beaker 和 glass，阈值 0.15，取并集。纯文字和文字加框各跑一次。</p>
+<p>③ 两掩码 IoU 低于 50% 或无框就用纯文字。否则删掉文字掩码覆盖不足 30% 的框，框有变化才重跑加框分割并再次检查 50%，删空用纯文字。对照组保留只做整图检查、先删框再查整图两种顺序。输出二值掩码，不改图、不测距。真值由像素中心射线首次碰到器皿确定。逐眼计算交并比和 1 px 容差边界 F1，再等权平均。两眼相关，独立布局只有 24 组。</p>
+<p>④ 含首帧和文件读写，不含模型加载。渲染 447 ms/对，检测 422 ms/对。每眼纯文字 263 ms，加框 248–251 ms，整图比较 0.04–0.06 ms，逐框检查 0.09–0.14 ms。按实际触发计，额外分割自然图 0、加框图平均 216 ms/眼。对照分支复用相同框集的输出。</p>
+<h3>自然图没有改善。人为加框时，先检查整图再筛框能减少误圈。</h3>
+<div style="overflow:auto"><table><thead><tr><th>各 48 眼</th><th>纯文字 IoU</th><th>仅整图</th><th>先删框</th><th>先查整图再筛框</th><th>边界 F1 原→新</th></tr></thead><tbody>
+<tr><td>自然检测</td><td>95.60%</td><td>95.83%</td><td>95.54%</td><td>95.83%</td><td>87.49→87.49%</td></tr>
+<tr><td>固定加框</td><td>95.60%</td><td>76.19%</td><td>95.21%</td><td>95.49%</td><td>74.09→87.98%</td></tr></tbody></table></div>
+<p>自然图中 27 眼超过三框，5 眼原本就回退。先删框会让 5 眼退步，先回退则没有触发重跑。加框图中 41 眼改善，7 眼持平。按真值事后拆开，30 个纯背景框 75.87→96.08%，18 个碰到器皿的框 76.72→94.52%。这只能说明能修复部分人为干扰，不能证明自然误检已解决。</p>
+<p>最差的 random08 右眼，纯文字已误圈，五个自然框的文字覆盖率均超过 66%，最终仍错收 21,082 个像素。追加框也获 99% 支持，误圈扩大。下一步需要独立于文字掩码的核验信号。</p>
+<select id="pick70" style="max-width:100%" aria-label="布景和眼别"></select><p id="detail70"></p><div id="pics70" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px"></div></section>
 <section hidden id="review66"><div class="row"><h2>多框分割 · 先回退还是先删框？</h2><a download="CV006-review.csv" id="csv66">逐眼 CSV · 496 行</a></div>
 <details open><summary>输入、判断顺序与耗时</summary>
 <p>同一仿真布景和三件玻璃器皿，640×384 原图。CV-003 网格 16 对，CV-004 四方向 168 对，另用固定焦距 500 px、基线 80 mm 的 24 对（标称 0.5–1 m，四方向）。后者部分机位与前者重合。左右眼分别评分。两个干扰组在原框列表末尾追加 [5,5,110,110) 或 [220,5,325,110)，同图重复，不能据此估计自然误检率。</p>
@@ -268,6 +280,23 @@ if(!depth){
  pick.onchange()
 }
 {
+ {
+ const {pics,rows,csv}=meta.blind70,p=$('pick70')
+ $('blind70').hidden=false
+ $('csv70').href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}))
+ rows.forEach((r,i)=>p.add(new Option(r.id+' '+r.eye+(r.group==='extra'?' 加框':' 自然')+' · '+Number(r.safe_iou).toFixed(2)+'%',i)))
+ p.onchange=()=>{
+ const r=rows[p.value],m=pics[r.id+r.eye],j=r.group==='extra'?6:3
+ $('detail70').textContent='各框文字覆盖率 '+JSON.parse(r.coverage).map(x=>(100*x).toFixed(1)+'%').join(' / ')+' · 误收 '+r.safe_fp+' px · 漏掉 '+r.safe_fn+' px'
+ $('pics70').replaceChildren()
+ ;[0,1,2,j,j+1,j+2].forEach((k,i)=>{
+ const f=document.createElement('div'),im=new Image()
+ f.textContent=['原图预览','真值','纯文字','仅整图','先删框','先查整图再筛框'][i]+(i<2?'':' · '+Number(r[['text_iou','base_iou','first_iou','safe_iou'][i-2]]).toFixed(2)+'%')
+ im.src=m[k];im.style.width='100%';im.style.aspectRatio='5/3';f.append(im);$('pics70').append(f)})
+ }
+ p.onchange()
+ if(location.hash==='#blind70')requestAnimationFrame(()=>$('blind70').scrollIntoView())
+}
  const {rows,csv,pics}=meta.review66,pick=$('pick66')
  $('review66').hidden=false
  $('csv66').href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}))
