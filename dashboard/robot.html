@@ -1,0 +1,284 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>机器人闭环靠近与抓取 · Cathorn 实验室</title>
+<script>(()=>{try{const k='cathorn_experiments_theme',s=localStorage.getItem(k),m=matchMedia('(prefers-color-scheme: dark)'),t=s==='dark'||s==='light'?s:(m.matches?'dark':'light');document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t}catch{}})()</script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f8;color:#172740;font:15px/1.6 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{width:100%;max-width:1320px;margin:auto;padding:0 clamp(12px,3vw,32px) 48px}
+a{color:#155c93;text-underline-offset:3px}
+button,select,input{font:inherit;font-size:14px;border:1px solid #cfdbe4;color:inherit;background:#fff;border-radius:7px;padding:7px 11px;cursor:pointer;max-width:100%}
+button:hover,select:hover{border-color:#0b7a6b}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #5998ff}
+button.on,button[aria-pressed=true]:not(.theme-toggle){background:#135d66;color:#fff;border-color:#135d66}
+h1,h2,h3,p,figure{margin:0}
+h1{font-size:clamp(21px,2.8vw,30px);letter-spacing:-.4px;margin:6px 0;line-height:1.3}
+h2{font-size:19px;color:#122b40}
+h3{font-size:16px;color:#134b5f;margin-bottom:6px}
+p{margin-top:8px}
+small,.muted{font-size:13px;color:#52647b}
+section,details{padding:20px;margin:15px 0;background:#fff;border:1px solid #dce5ee;border-radius:13px;box-shadow:0 2px 4px #12233a05}
+details{padding:14px 18px}
+summary{cursor:pointer;font-weight:650;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.intro{margin-top:22px}
+.line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.tag{font-size:12px;color:#0e5a52;background:#e3f6f2;padding:4px 9px;border-radius:6px;font-weight:650}
+.mono{font:13px ui-monospace,SFMono-Regular,Consolas,monospace}
+.siblings{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:14px 0}
+@media(max-width:1240px){.siblings{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.siblings button{text-align:left;padding:11px 13px;line-height:1.48;border-radius:10px;min-width:0}
+.siblings button[aria-pressed=true]{background:#e6f6f2;color:#094e45;border-color:#0f8273;font-weight:600}
+.siblings button b{display:block;font-size:14px}
+.eq-box{background:#f8fafc;border:1px solid #d7e2ec;border-left:4px solid #1565c0;border-radius:8px;padding:12px 16px;margin:11px 0;overflow-x:auto;max-width:100%}
+.eq-box.green{border-left-color:#0f766e;background:#f3fbf9}
+.eq-box.amber{border-left-color:#d97706;background:#fffbf2}
+.eq-row{display:flex;align-items:center;justify-content:space-between;gap:14px;min-width:max-content}
+.math{font:15.8px/1.88 "Cambria Math","STIX Two Math","Times New Roman",serif;color:#0f172a}
+.math i{font-style:italic}
+.eq-num{font:600 12.8px/1 system-ui,sans-serif;color:#64748b;white-space:nowrap}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px;line-height:1.25}
+.frac>.num{border-bottom:1.2px solid #1e293b;padding:0 5px 1px}
+.frac>.den{padding:1px 5px 0}
+.ubrace{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 4px}
+.ubrace>.expr{border-bottom:2px solid #64748b;border-radius:0 0 6px 6px;padding:0 6px 2px}
+.ubrace>.sub{font:600 11.5px/1.3 system-ui,sans-serif;color:#475569;margin-top:3px}
+.calc-box{background:#102338;color:#e8f1f8;border-radius:10px;padding:14px 16px;margin:11px 0;font:13.6px/1.72 ui-monospace,SFMono-Regular,Consolas,monospace;overflow-x:auto;max-width:100%;white-space:pre}
+.calc-box b{color:#6ee7b7}
+.calc-box em{color:#fcd34d;font-style:normal}
+.widget{background:#f5f9fc;border:1px solid #cfe0ec;border-radius:11px;padding:15px;margin:13px 0}
+.widget-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:11px;margin-top:9px}
+.widget label{display:block;font-size:13px;font-weight:600;color:#2c465e;min-width:0}
+.widget input[type=range]{width:100%;margin-top:5px;accent-color:#0f766e;padding:0;border:0;background:transparent}
+.w-out{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:9px;margin-top:11px}
+.w-card{background:#fff;border:1px solid #d7e3ec;border-radius:8px;padding:9px 11px;min-width:0}
+.w-card small{display:block;font-size:11.8px;color:#5a7084}
+.w-card b{font-size:17px;color:#0b5d56}
+.w-card.bad b{color:#b91c1c}
+.hero{display:grid;grid-template-columns:1fr 1.15fr;gap:26px;align-items:start}
+.insight{border-right:1px solid #e3e9f0;padding-right:22px}
+.insight h2{font-size:19.5px;line-height:1.45;margin-top:8px}
+.green{color:#007c6b;font-weight:700;font-size:13px}
+.bar{display:flex;align-items:center;gap:10px;margin-top:11px}
+.bar span{width:148px;font-size:13.5px;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.track{flex:1;min-width:48px;background:#edf1f6;border-radius:4px;overflow:hidden;height:13px}
+.track i{display:block;height:100%;border-radius:4px}
+.bar b{min-width:78px;text-align:right;font-size:13.5px}
+.bar em{font-style:normal;font-size:12px;color:#087460;min-width:28px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
+.kpi{background:#f4faf8;border:1px solid #cbe5df;border-radius:10px;padding:13px 14px;min-width:0}
+.kpi b{display:block;font-size:22px;color:#0a685e;line-height:1.25}
+.kpi span{display:block;font-size:12.8px;color:#465f6d;margin-top:4px}
+.steps3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}
+.steps3>div{border-left:3px solid #168a7a;background:#f2f9f7;padding:12px 14px;border-radius:0 9px 9px 0;min-width:0}
+.steps3 b{display:block;color:#076359;margin-bottom:4px;font-size:14.5px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:14px 0}
+.card{border:1px solid #d7e4ec;border-radius:10px;padding:14px;background:#fafcfe;min-width:0}
+.card.rec{border:2px solid #0f766e;background:#f2fbf9}
+.card.warn{border:2px solid #d97706;background:#fffcf2}
+.callout{border-left:4px solid #168a7a;background:#eef9f6;padding:12px 15px;margin:12px 0;border-radius:0 8px 8px 0;font-size:14px}
+.callout.warn{border-left-color:#c85a28;background:#fdf4ef}
+.scroll{overflow-x:auto;max-width:100%;margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:13.6px;white-space:nowrap}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid #e5ecf2}
+th{background:#f1f6fa;color:#465c73;font-weight:600}
+td:first-child,th:first-child{text-align:left}
+table.wrap-table{white-space:normal}
+table.wrap-table th,table.wrap-table td{text-align:left;vertical-align:top;min-width:130px}
+tr.sel td{background:#e6f7f3}
+tr.clickable:hover td{background:#f0f7ff;cursor:pointer}
+.ok{display:inline-block;padding:1px 7px;border-radius:99px;background:#daf5ec;color:#08634c;font-weight:700;font-size:12px}
+.bad{display:inline-block;padding:1px 7px;border-radius:99px;background:#fde5dc;color:#a63615;font-weight:700;font-size:12px}
+.mid{display:inline-block;padding:1px 7px;border-radius:99px;background:#fef3c7;color:#92400e;font-weight:700;font-size:12px}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:12px}
+.figs.one{grid-template-columns:minmax(0,1fr)}
+.figs3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+figure{background:#f8fafc;border:1px solid #e1e9f0;border-radius:10px;padding:9px;min-width:0}
+figure img{display:block;width:100%;height:auto;border-radius:6px;cursor:zoom-in;background:#e7edf3}
+figcaption{font-size:12.8px;color:#4b6075;margin-top:7px;line-height:1.5}
+.rnumbers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+.rnumbers div{padding:10px 12px;border-radius:8px;background:#eff5f9;min-width:0}
+.rnumbers small{display:block;font-size:12px}
+.rnumbers b{font-size:15px;color:#102a42}
+.dl{display:inline-flex;align-items:center;gap:4px;padding:6px 11px;border:1px solid #c5d6e2;border-radius:7px;background:#f7fafc;text-decoration:none;font-size:13px;font-weight:600;color:#134e6f}
+.dl:hover{border-color:#0f766e;background:#ecf8f6}
+code{background:#edf2f7;padding:1px 5px;border-radius:4px;font-size:.92em;word-break:break-word}
+dialog{border:0;border-radius:12px;width:min(1120px,95vw);padding:14px;color:inherit}
+dialog::backdrop{background:#0d2136cc}
+dialog img{display:block;width:100%;max-height:78vh;object-fit:contain;margin-top:10px;border-radius:6px;background:#fff}
+#failure{color:#b02a2a;font-weight:600}
+footer{font-size:12.5px;color:#596d84;margin-top:22px}
+@media(max-width:960px){
+  .hero{grid-template-columns:1fr;gap:18px}
+  .insight{border-right:0;padding-right:0;border-bottom:1px solid #e3e9f0;padding-bottom:16px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .steps3,.figs,.figs3,.siblings{grid-template-columns:1fr}
+  .rnumbers{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+  main{padding:0 10px 36px}
+  section,details{padding:13px}
+  .kpis{grid-template-columns:1fr}
+  .bar{gap:6px}
+  .bar span{width:106px;font-size:12.2px}
+  .bar b{min-width:64px;font-size:12.2px}
+  .bar em{display:none}
+  th,td{padding:6px 7px;font-size:12.2px}
+  .cards{grid-template-columns:1fr}
+  button,select,input{font-size:13px;padding:6px 8px}
+}
+
+/* Shared experiment navigation & theme */
+body>header{background:#102b41;color:white}
+body>header>nav{width:100%;max-width:1360px;margin:auto;height:60px;min-height:60px;padding:0 clamp(12px,3vw,32px);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap}
+body>header>nav>a{font:500 14px/20px system-ui,sans-serif;white-space:nowrap;color:white;text-decoration:none}
+body>header>nav>a:hover{text-decoration:underline}
+body>header>nav>#switch{display:block;box-sizing:border-box;min-width:0;width:min(55%,335px);max-width:none;margin:0 0 0 auto;flex:none;height:36px;padding:0 8px;border:1px solid #c7d5df;border-radius:7px;background-color:white;color:#18344c;font:400 14px/1.4 system-ui,sans-serif;text-overflow:ellipsis}
+body>header>nav>.theme-toggle{display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;width:36px;height:36px;margin:0;padding:0;border:1px solid #4d6077;border-radius:7px;background:#1d3850;color:#fff;font:500 15px/1 system-ui,sans-serif;cursor:pointer}
+body>header>nav>.theme-toggle:hover{border-color:#70a7ff;background:#274764}
+td.best{color:#007965;font-weight:700;background:#edfaf6}
+.case-box{border:1px solid #d9e5ee;border-radius:10px;padding:14px;background:#fbfdff}
+
+/* Dark theme */
+html[data-theme="dark"]{color-scheme:dark}
+html[data-theme="dark"] body{background:#0b1220;color:#e6edf7}
+html[data-theme="dark"] body>header{background:#091322;border-bottom:1px solid #1e2f47}
+html[data-theme="dark"] body>header>nav>#switch{background-color:#162338;border-color:#365070;color:#e6edf7}
+html[data-theme="dark"] section,html[data-theme="dark"] details,html[data-theme="dark"] dialog{background:#111c2e;border-color:#253752;color:#e6edf7;box-shadow:0 2px 8px #0004}
+html[data-theme="dark"] button,html[data-theme="dark"] select,html[data-theme="dark"] input{background:#162338;border-color:#2f4564;color:#e6edf7}
+html[data-theme="dark"] button:hover,html[data-theme="dark"] select:hover{border-color:#38bdf8}
+html[data-theme="dark"] button.on,html[data-theme="dark"] button[aria-pressed=true]:not(.theme-toggle){background:#0f766e;color:#fff;border-color:#14b8a6}
+html[data-theme="dark"] a{color:#60a5fa}
+html[data-theme="dark"] body>header>nav>a{color:#fff}
+html[data-theme="dark"] h2{color:#f1f5f9}
+html[data-theme="dark"] h3{color:#5eead4}
+html[data-theme="dark"] small,html[data-theme="dark"] .muted,html[data-theme="dark"] figcaption,html[data-theme="dark"] footer{color:#9ab0c9}
+html[data-theme="dark"] .tag{background:#13314a;color:#7dd3fc}
+html[data-theme="dark"] .siblings button[aria-pressed=true]{background:#123632;color:#5eead4;border-color:#2dd4bf}
+html[data-theme="dark"] .eq-box{background:#162338;border-color:#2c4363;border-left-color:#38bdf8}
+html[data-theme="dark"] .eq-box.green{background:#112b2a;border-left-color:#2dd4bf}
+html[data-theme="dark"] .eq-box.amber{background:#2b2112;border-left-color:#f59e0b}
+html[data-theme="dark"] .math{color:#e6edf7}
+html[data-theme="dark"] .frac>.num{border-bottom-color:#cbd5e1}
+html[data-theme="dark"] .eq-num,html[data-theme="dark"] .ubrace>.sub{color:#9ab0c9}
+html[data-theme="dark"] .ubrace>.expr{border-bottom-color:#64748b}
+html[data-theme="dark"] .calc-box{background:#08111f;border:1px solid #243752}
+html[data-theme="dark"] .widget{background:#142236;border-color:#29405e}
+html[data-theme="dark"] .widget label{color:#cbd5e1}
+html[data-theme="dark"] .w-card{background:#0f1a2b;border-color:#253752}
+html[data-theme="dark"] .w-card small{color:#9ab0c9}
+html[data-theme="dark"] .w-card b{color:#2dd4bf}
+html[data-theme="dark"] .w-card.bad b{color:#f87171}
+html[data-theme="dark"] .insight{border-color:#253752}
+html[data-theme="dark"] .green,html[data-theme="dark"] .bar em{color:#2dd4bf}
+html[data-theme="dark"] .track{background:#1d2d44}
+html[data-theme="dark"] .kpi{background:#112b2a;border-color:#1f4f4b}
+html[data-theme="dark"] .kpi b{color:#2dd4bf}
+html[data-theme="dark"] .kpi span{color:#9ab0c9}
+html[data-theme="dark"] .steps3>div{background:#122a2e;border-left-color:#2dd4bf}
+html[data-theme="dark"] .steps3 b{color:#5eead4}
+html[data-theme="dark"] .card{background:#162338;border-color:#29405e}
+html[data-theme="dark"] .card.rec{background:#112b2a;border-color:#2dd4bf}
+html[data-theme="dark"] .card.warn{background:#2b2112;border-color:#f59e0b}
+html[data-theme="dark"] .callout{background:#112b2a;border-left-color:#2dd4bf}
+html[data-theme="dark"] .callout.warn{background:#2c1b16;border-left-color:#f97316}
+html[data-theme="dark"] th{background:#162338;color:#cbd5e1;border-bottom-color:#253752}
+html[data-theme="dark"] td{border-bottom-color:#1f3047}
+html[data-theme="dark"] td.best{background:#123632;color:#5eead4}
+html[data-theme="dark"] tr.sel td{background:#123632}
+html[data-theme="dark"] tr.clickable:hover td{background:#1a2d45}
+html[data-theme="dark"] .ok{background:#113b31;color:#5eead4}
+html[data-theme="dark"] .bad{background:#3f1d19;color:#fca5a5}
+html[data-theme="dark"] .mid{background:#3d2c11;color:#fcd34d}
+html[data-theme="dark"] figure{background:#142236;border-color:#253752}
+html[data-theme="dark"] figure img,html[data-theme="dark"] dialog img{background:#0f1a2b}
+html[data-theme="dark"] .rnumbers div{background:#162338}
+html[data-theme="dark"] .rnumbers b{color:#f1f5f9}
+html[data-theme="dark"] .case-box{background:#142236;border-color:#29405e}
+html[data-theme="dark"] .dl{background:#162338;border-color:#2f4564;color:#7dd3fc}
+html[data-theme="dark"] .dl:hover{background:#1a334d;border-color:#2dd4bf}
+html[data-theme="dark"] code{background:#1b2b42;color:#e2e8f0}
+html[data-theme="dark"] #failure{color:#f87171}
+
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;margin-top:12px}.two img{width:100%;display:block;border-radius:8px;aspect-ratio:5/3}
+ol.pipe{padding-left:22px;margin:10px 0}ol.pipe li{margin:7px 0}
+svg text{fill:currentColor;font-size:12px}.gridl{stroke:currentColor;opacity:.14}.ghost{fill:none;stroke:currentColor;opacity:.28;stroke-width:1.5}
+.hot{fill:none;stroke:#0f766e;stroke-width:2.5}.hotp{fill:#0f766e}html[data-theme="dark"] .hot{stroke:#2dd4bf}html[data-theme="dark"] .hotp{fill:#2dd4bf}
+input[type=range]{width:100%;padding:0;accent-color:#0f766e}#where{min-height:3.2em}tbody tr[data-m]{cursor:pointer}
+@media(max-width:760px){.two{grid-template-columns:1fr}}
+</style></head>
+<body>
+<header><nav><a href="./?library">← 返回实验库</a><select id="switch" aria-label="切换实验"></select><button id="themeToggle" type="button" class="theme-toggle" aria-label="切换深浅色模式"></button></nav></header>
+<script>(()=>{const k='cathorn_experiments_theme',b=document.getElementById('themeToggle');if(!b)return;const apply=t=>{document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t;const d=t==='dark';b.innerHTML=d?'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>':'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';b.title=d?'切换为浅色模式':'切换为夜间模式';b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',String(d))};apply(document.documentElement.dataset.theme==='dark'?'dark':'light');b.onclick=()=>{const n=document.documentElement.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem(k,n)}catch{};apply(n)};try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',e=>{const s=localStorage.getItem(k);if(s!=='dark'&&s!=='light')apply(e.matches?'dark':'light')});addEventListener('storage',e=>{if(e.key===k&&(e.newValue==='dark'||e.newValue==='light'))apply(e.newValue)})}catch{}})()</script>
+<main>
+<p id="failure" role="alert"></p>
+<div class="intro"><small>CV-012 · 2026-12-23 · 仿真闭环</small><h1>机械臂只靠双目，能边看边靠近并抓住透明容器吗？</h1>
+<p><strong>在本次仿真条件下可以。</strong>五种轮廓方法在 24 个新起点上全部满足几何抓取条件。有准确 CAD 时，多帧拟合最终误差中位 0.32 mm。没有 CAD 时，多帧轮廓为 1.58 mm。填灰后用 FoundationStereo 测距只有 7/24，不建议用来做最后定位。</p></div>
+<section><h2>完整流程</h2><ol class="pipe"><li><b>场景。</b>LabUtopia lab_001 的实验台和玻璃容器，用 Mitsuba 3 渲染（折射率 1.5，每像素 16 次采样）。台面上放一个目标和两个干扰容器，位置随机。</li>
+<li><b>机器人。</b>相机和机械臂合成一个无体积的点，状态只有 xyz 和 pitch / roll / yaw 六个数。左右相机在该点两侧各 40 mm，1280×768，焦距 800 px。起点离目标约 0.55–0.80 m，朝向带随机偏差。</li>
+<li><b>找目标。</b>每走一步按当前位姿重新渲染双目图。SAM 3 用文字 glass 分割，置信度 0.35，重叠超过 55% 的去重。第一帧由真值投影模拟人点一下目标，之后用上一次估计投影回画面来跟踪，左右眼按行高和大小配对。</li>
+<li><b>定位。</b>掩码只用于取轮廓或选像素。目标是对称轴上、离底部 35% 高度的抓取点。假设容器直立，不输入桌面高度。
+<br>掩码中轴：左右轮廓中线的视差求深度。
+<br>CAD 轮廓：从 7 个 LabUtopia 模型中按高度取最近 3 个，拟合左右轮廓，残差最小者胜出。多帧版本把沿途所有画面一起拟合。
+<br>无 CAD 多帧轮廓：把容器当作未知的直立旋转体，用沿途所有轮廓一起求位置、高度和 12 个半径。
+<br>CV-011 M4 / M5：读取原图边缘和掩码，单帧求解或逐帧融合。代码由 Dahua 提供，跑正式起点前已冻结。
+<br>填灰 + FoundationStereo：两眼掩码内填灰度 127，用 11-33-40 权重算视差，取瓶身中部深度，再加掩码量出的半径。它是唯一修改图像的方法。</li>
+<li><b>移动。</b>每步向抓取线靠近约 50 mm，转动不超过 12°，画面对准估计的容器中部，最终俯角 15°。每一步都按最新估计重算路线。</li>
+<li><b>最后一段。</b>离估计抓取点约 250 mm 时停止看图，直接走完。目标贴到画面边缘时，除 M4 / M5 外都沿用上一次估计。连续三步没有可用结果就中断，本次没有发生。</li>
+<li><b>评分。</b>夹爪按 LabUtopia 使用的 Franka 算，最大开口 80 mm。三项都满足才算几何抓取成功：开合方向上容器能放进夹爪，前进方向误差不超过 10 mm，高度误差不超过 10 mm。后两个门槛是本次自定的。</li>
+<li><b>防止调参泄漏。</b>轮廓外扩量只在 8 个调试起点上调整，然后冻结，再跑 24 个新起点。容器种类相同，所以这不是对新器型的检验。</li></ol></section>
+<section><h2>结果</h2><p class="muted">24 个新起点，每种容器 6 个。点一行，下面的曲线和回放会切换到该方法。</p>
+<div class="scroll"><table><thead><tr><th>方法</th><th>几何抓取成功</th><th>到达</th><th>最终误差中位</th><th>P95</th><th>最差</th><th>&lt;1 mm</th><th>&lt;3 mm</th><th>夹爪开合方向</th><th>前进方向</th><th>高度</th></tr></thead><tbody id="main"></tbody></table></div>
+<p class="muted">最终误差为抓取点三维距离，按到达的起点统计。后三列是分方向误差绝对值的中位数，单位 mm。</p>
+<h3 style="margin-top:18px">按容器看：成功数和误差中位</h3><div class="scroll"><table><thead id="objh"></thead><tbody id="obj"></tbody></table></div>
+<div class="callout"><b>最难的是中锥形瓶。</b>抓取高度外径 74.2 mm，两侧各只剩 2.9 mm。双目左右方向误差很小，五种轮廓方法都能放进去。</div>
+<div class="callout warn"><b>CAD 必须对。</b>在 24 条 CAD 多帧轨迹上，从模型库里去掉真实型号后离线重算，成功数从 24 降到 12，误差中位从 0.32 mm 升到 19.13 mm。中锥形瓶和量筒全部失败。没有准确模型时应改用无 CAD 方法。</div>
+<div class="callout warn"><b>单帧怕裁边。</b>M4 的 5 次失败全是量筒。量筒高 272 mm，靠近后上下都出画面。M5 保留了前面的信息，6 次全部满足条件。</div></section>
+<section><h2>越靠近越准吗？</h2><p id="curvecap" class="muted"></p><div id="chart"></div></section>
+<section><h2>逐步回放</h2><p class="muted">四个起点附左眼画面。黄线是所用掩码，品红十字是估计的抓取点。右图是俯视路径，圆圈是目标外径。</p>
+<div class="tools"><select id="pm" aria-label="方法"></select><select id="ps" aria-label="起点"></select><button id="prev" type="button" aria-label="上一步">←</button><button id="next" type="button" aria-label="下一步">→</button></div>
+<input id="k" type="range" min="0" value="0" aria-label="步数"><p id="where"></p><div class="two"><img id="shot" alt="左眼画面、掩码轮廓和估计抓取点"><div id="map"></div></div></section>
+<section><h2>加入标定误差</h2><p>同样 24 个起点重新跑闭环。每条轨迹的相机安装位置有固定偏差（三轴合计约 1 mm）和固定转角偏差（约 0.2°），每一步再加约 0.5 mm / 0.1° 的随机误差，机器人不知道这些偏差。三种多帧方法仍全部满足条件，但中锥形瓶最小单侧余量从约 2.8 mm 降到约 1.5 mm。</p><div class="scroll"><table><thead><tr><th>方法</th><th>几何抓取成功</th><th>无误差时</th><th>误差中位</th><th>P95</th><th>最差</th></tr></thead><tbody id="noise"></tbody></table></div></section>
+<section><h2>各阶段耗时</h2><div class="scroll"><table><thead><tr><th>阶段</th><th>每步中位耗时</th></tr></thead><tbody><tr><td>渲染双目图（仅仿真需要）</td><td>约 1200 ms</td></tr><tr><td>SAM 3 分割两眼</td><td>约 370 ms</td></tr><tr><td>FoundationStereo（仅该方法）</td><td>约 1510 ms</td></tr><tr><td>掩码中轴</td><td>1 ms</td></tr><tr><td>CAD 单帧 / 多帧</td><td>30 / 87 ms</td></tr><tr><td>无 CAD 多帧</td><td>20 ms</td></tr><tr><td>M4 / M5</td><td>18 / 19 ms</td></tr></tbody></table></div><p>RTX 3090，不含模型加载。渲染和两个网络取低负载调试时的耗时，求解在空闲 CPU 上用正式轨迹重测。无 CAD 多帧每步约 0.4 秒，主要花在分割。每条轨迹看图 8–14 次。CSV 中的耗时来自多条轨迹并行运行，会偏大。</p></section>
+<section><h2>这次没有证明什么</h2><ul><li>没有模拟接触力、打滑、夹碎、手指碰到旁边容器，也没有机械臂关节限制。锥形瓶侧壁倾斜，实机更容易滑。</li><li>只测了 35% 高度处能放进 80 mm 夹爪的四种容器。LabUtopia 另外三种（大烧杯、两种大锥形瓶）在该高度外径 91–113 mm，需要改抓瓶颈或换夹爪。</li><li>容器都直立、静止、空瓶，背景纹理丰富，彼此基本不遮挡。第一帧目标由人指定。</li><li>没有测试实拍图像。LabUtopia 原生的 Isaac Sim 物理也没有运行。</li></ul><p><b>下一步：</b>先用无 CAD 多帧轮廓做主方案，有准确型号时切换到 CAD 多帧。接着在 Isaac Sim 中加入真实夹爪、摩擦和碰撞，再测倾斜、遮挡和装液体。</p></section>
+<section><div class="line"><h2>数据</h2><div class="tools"><a class="dl" id="c1" download="CV012-trials.csv">逐次结果 CSV</a><a class="dl" id="c2" download="CV012-steps.csv">逐步位姿和估计 CSV</a></div></div></section>
+<footer>LabUtopia 场景（CC BY-NC 4.0），Mitsuba 3 光线追踪。<a href="./summary.html">交互式全景总结</a></footer></main>
+<script type="module">
+const $=i=>document.getElementById(i),f=(v,n=2)=>v==null||!isFinite(v)?'—':Number(v).toFixed(n)
+try{
+const [cat,all]=await Promise.all(['catalog.json','sweep/batch.json'].map(async u=>{const r=await fetch(u);if(!r.ok)throw Error('数据加载失败 '+r.status);return r.json()}))
+const D=all['CV-012'],sw=$('switch');sw.replaceChildren(...cat.map(e=>new Option(e.id+' · '+e.kind,e.id)));sw.value='CV-012'
+sw.onchange=()=>location.href='./?experiment='+encodeURIComponent(sw.value);addEventListener('pageshow',()=>sw.value='CV-012')
+let m=[...D.table].sort((a,b)=>b.grasp-a.grasp||a.median-b.median)[0].method,s=D.replay.find(r=>r.f[0].im).scene,k=0
+const el=(rows)=>rows.map(r=>'<tr'+(r.m?' data-m="'+r.m+'"':'')+(r.m===m?' class="sel"':'')+'>'+r.c.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')
+function tables(){
+ $('main').innerHTML=el(D.table.map(t=>({m:t.method,c:[t.name,'<b>'+t.grasp+' / '+t.n+'</b>',t.arrive+' / '+t.n,f(t.median)+' mm',f(t.p95),f(t.max),t.lt1,t.lt3,f(t.jaw),f(t.approach),f(t.height)]})))
+ $('objh').innerHTML='<tr><th>方法</th>'+Object.values(D.objects).map(x=>'<th>'+x+'</th>').join('')+'</tr>'
+ $('obj').innerHTML=el(D.table.map(t=>({m:t.method,c:[t.name,...Object.keys(D.objects).map(o=>t.objects[o][0]+' / '+t.objects[o][1]+' · '+f(t.objects[o][2])+' mm')]})))
+ $('noise').innerHTML=el(D.noise.map(t=>{const o=D.table.find(x=>x.method===t.method);return{c:[t.name,'<b>'+t.grasp+' / '+t.n+'</b>',o.grasp+' / '+o.n,f(t.median)+' mm',f(t.p95),f(t.max)]}}))
+ document.querySelectorAll('tr[data-m]').forEach(r=>r.onclick=()=>{m=r.dataset.m;k=0;draw()})
+}
+function chart(){
+ const W=Math.max(320,$('chart').clientWidth),H=270,x=d=>46+(800-d)/550*(W-66),y=e=>H-34-(Math.log10(Math.max(.2,Math.min(50,e)))-Math.log10(.2))/(Math.log10(50)-Math.log10(.2))*(H-52)
+ let g=[.3,1,3,10,30].map(v=>'<line class="gridl" x1="46" x2="'+(W-20)+'" y1="'+y(v)+'" y2="'+y(v)+'"/><text x="38" y="'+(y(v)+4)+'" text-anchor="end">'+v+'</text>').join('')+[800,650,500,350,250].map(v=>'<text x="'+x(v)+'" y="'+(H-14)+'" text-anchor="middle">'+v+'</text>').join('')
+ for(const pass of [0,1])for(const [n,c] of Object.entries(D.curve)){if((n===m)!==!!pass)continue
+  const pts=c.filter(p=>p[0]<=800&&p[0]>=250);g+='<path class="'+(pass?'hot':'ghost')+'" d="M'+pts.map(p=>x(p[0])+' '+y(p[1])).join('L')+'"/>'
+  g+=pts.map(p=>'<circle class="'+(pass?'hotp':'')+'" cx="'+x(p[0])+'" cy="'+y(p[1])+'" r="'+(pass?4:7)+'" '+(pass?'':'fill="transparent"')+'><title>'+D.names[n]+' · '+p[0]+' mm · 误差中位 '+f(p[1])+' mm · '+p[2]+' 帧</title></circle>').join('')}
+ $('chart').innerHTML='<svg width="100%" height="'+H+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="误差随距离变化">'+g+'</svg>'
+ $('curvecap').textContent='绿线：'+D.names[m]+'。灰线：其余方法。横轴是离抓取点的真实距离（mm，向右靠近），纵轴是当步误差中位（mm，对数刻度）。悬停可看数值。'
+}
+function replay(){
+ const ss=[...new Set(D.replay.map(r=>r.scene))],r=D.replay.find(r=>r.scene===s&&r.method===m)
+ $('pm').replaceChildren(...D.table.map(t=>new Option(t.name,t.method)));$('pm').value=m
+ $('ps').replaceChildren(...ss.map(n=>{const q=D.replay.find(r=>r.scene===n&&r.method===m);return new Option(n.replace('run','起点 ')+' · '+D.objects[q.object]+' · '+(q.end==='grasp'?f(q.err)+' mm':'中断')+(q.f[0].im?' · 有图':''),n)}));$('ps').value=s
+ k=Math.max(0,Math.min(k,r.f.length-1));$('k').max=r.f.length-1;$('k').value=k;const q=r.f[k]
+ $('shot').hidden=!q.im;if(q.im)$('shot').src=q.im
+ const why={cropped:'目标贴到画面边缘，沿用上一次估计'}[q.w]||(q.w?'本步没有可用估计（'+q.w+'）':'')
+ $('where').textContent='第 '+(k+1)+' / '+r.f.length+' 步 · xyz '+q.P.join(', ')+' mm · pitch / roll / yaw '+q.a.join(', ')+'° · 离抓取点 '+q.d+' mm · '+(q.e==null?why:'当步误差 '+f(q.e)+' mm')+' · 最终 '+(r.end==='grasp'?f(r.err)+' mm，'+(r.grasp?'抓取条件满足':'抓取条件不满足'):'中断')
+ const P=r.f.map(a=>a.P),X=[r.g[0]-430,r.g[0]+430],Y=[r.g[1]-830,r.g[1]+160],W=430,H=430*(Y[1]-Y[0])/(X[1]-X[0]),sx=v=>(v-X[0])/(X[1]-X[0])*W,sy=v=>H-(v-Y[0])/(Y[1]-Y[0])*H,sc=W/(X[1]-X[0])
+ const a=q.a[2]*Math.PI/180
+ $('map').innerHTML='<svg width="100%" viewBox="0 0 '+W+' '+H+'" style="max-height:420px" role="img" aria-label="俯视路径"><circle class="ghost" cx="'+sx(r.g[0])+'" cy="'+sy(r.g[1])+'" r="'+38*sc+'"/>'+r.others.map(o=>'<circle class="ghost" stroke-dasharray="3 3" cx="'+sx(o[0])+'" cy="'+sy(o[1])+'" r="'+45*sc+'"/>').join('')+'<path class="hot" d="M'+P.map(p=>sx(p[0])+' '+sy(p[1])).join('L')+'"/><path class="ghost" stroke-dasharray="5 4" d="M'+sx(P.at(-1)[0])+' '+sy(P.at(-1)[1])+'L'+sx(r.g[0])+' '+sy(r.g[1])+'"/>'+P.map((p,i)=>'<circle class="hotp" cx="'+sx(p[0])+'" cy="'+sy(p[1])+'" r="'+(i===k?7:3)+'"/>').join('')+'<line class="hot" x1="'+sx(q.P[0])+'" y1="'+sy(q.P[1])+'" x2="'+(sx(q.P[0])+Math.cos(a)*45)+'" y2="'+(sy(q.P[1])-Math.sin(a)*45)+'"/><text x="8" y="18">虚线：最后 250 mm 不再看图</text></svg>'
+}
+function draw(){tables();chart();replay()}
+$('pm').onchange=()=>{m=$('pm').value;draw()};$('ps').onchange=()=>{s=$('ps').value;k=0;replay()};$('k').oninput=()=>{k=+$('k').value;replay()};$('prev').onclick=()=>{k--;replay()};$('next').onclick=()=>{k++;replay()}
+for(const [i,t] of [['c1',D.csv],['c2',D.steps]])$(i).href=URL.createObjectURL(new Blob([t],{type:'text/csv'}))
+addEventListener('resize',chart);draw()
+}catch(e){$('failure').textContent=e.message}
+</script></body></html>

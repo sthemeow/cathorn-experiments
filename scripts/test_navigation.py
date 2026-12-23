@@ -32,6 +32,7 @@ with sync_playwright() as p:
    assert q.evaluate('document.body.scrollWidth')<=w,(w,code)
    if code=='CV-005' and w==402:q.screenshot(path='/tmp/mobile38.png')
   print(w,positions[0],ids,flush=True)
+  q.select_option('#switch',label='CV-012 · 机器人闭环靠近与抓取');q.wait_for_url('**/robot.html');q.wait_for_selector('#main tr:nth-child(7)')
   q.select_option('#switch',label='CV-011 · 零 CAD 极速流式融合');q.wait_for_url('**/servo.html?experiment=CV-011');q.wait_for_selector('#inspector #fullTable tbody tr:nth-child(32)')
   q.select_option('#switch',label='CV-010 · 多边缘拟合与主动选视角');q.wait_for_url('**/servo.html?experiment=CV-010');q.wait_for_selector('#inspector #fullTable tbody tr:nth-child(24)')
   q.select_option('#switch',label='CV-009 · 硬件选型与机械臂闭环仿真');q.wait_for_url('**/servo.html?experiment=CV-009');q.wait_for_selector('#inspector #fullTable tbody tr:nth-child(24)')

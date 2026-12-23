@@ -87,6 +87,14 @@ for e in catalog:
                             source = {"0": "dinotext", "1": "sam3_text_union"}[row["fallback"]]
                         if not masks[source+suffix].startswith("data:image/"):
                             raise ValueError("Missing preview")
+    if e.get("viewer") == "robot":
+        import csv, io
+        robot = json.loads((data / "sweep/batch.json").read_text())[e["id"]]
+        trials = list(csv.DictReader(io.StringIO(robot["csv"])))
+        if len({(x["condition"], x["scene"], x["method"]) for x in trials}) != len(trials):
+            raise ValueError("Duplicate robot trial")
+        if len(trials) != sum(t["n"] for t in robot["table"] + robot["noise"]) or not robot["steps"]:
+            raise ValueError("Incomplete robot trials")
     if e.get("viewer") == "sweep":
         records = json.loads((data / "sweep/data.json").read_text())
         groups = {r["id"].split("_")[0] for r in records}
@@ -156,6 +164,9 @@ if (root / "dashboard/summary.html").is_file():
 if any(e.get("viewer") == "servo" for e in catalog):
     pages.add("servo.html")
     shutil.copyfile(root / "dashboard/servo.html", dest / "servo.html")
+if any(e.get("viewer") == "robot" for e in catalog):
+    pages.add("robot.html")
+    shutil.copyfile(root / "dashboard/robot.html", dest / "robot.html")
 if any(e.get("viewer") == "lab" for e in catalog):
     pages.add("lab.html")
     shutil.copyfile(root / "dashboard/lab.html", dest / "lab.html")
