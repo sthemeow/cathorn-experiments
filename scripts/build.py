@@ -49,6 +49,8 @@ for e in catalog:
                 raise ValueError(f"Row count mismatch in {cf['filename']}: {len(crows)} != {cf['expected_rows']}")
     if e.get("viewer") == "lab":
         import csv, io, math
+        if e["id"] == "CV-006":
+            assets.add("sweep/pair72.json")
         lab = json.loads((data / "sweep/batch.json").read_text())[e["id"]]
         if not all(lab.get(k) for k in ("steps","notes","conclusion","limits","timing","labels","csv")):
             raise ValueError("Missing method, interpretation, timing or detailed data")

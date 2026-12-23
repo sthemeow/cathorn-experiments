@@ -49,6 +49,18 @@ html[data-theme="dark"] #failure{color:#f87171}
 <main>
 <h1 id="title"></h1><div id="scope" class="note"></div><p id="failure"></p>
 <section><h2>测试方法</h2><div id="steps"></div><details open><summary>模型、设置与评分口径</summary><div id="recipe"></div></details><h2>实验结论</h2><p class="conclusion" id="result"></p><p class="note" id="limit"></p></section>
+<section id="pair72" hidden><div class="row"><h2>一只眼圈错时，能靠另一只眼发现吗？</h2><a id="csv72" download="CV006-pair72.csv">下载逐眼 CSV · 192 行</a></div>
+<p>① LabUtopia 原三件玻璃器皿，Mitsuba 3 每像素 16 次采样。种子 231226，96 组新布景，随机位置、纹理、机位距离（0.36–1.02 m）和方向（±42° 内）。640×384，焦距 500 px，基线 80 mm，共 192 张单眼图。</p>
+<p>② SAM 3 在原图上分别用 glass beaker 和 glass 分割，阈值 0.15，保留每个区域。对每个区域，在另一只眼里左右平移找形状最像的区域，只允许 0.25–2 m 对应的平移量。最高重合度低于 40% 就删掉，剩下的取并集。40% 是在上一批 24 组布景上选定后冻结的。</p>
+<p>③ 对照：纯文字不筛选、只把置信度门槛提到 0.35、上次的 DINO 加框规则（Grounding DINO Tiny 找框，整图重合度低于 50% 退回纯文字，再删文字覆盖不足 30% 的框），以及加框规则再加左右眼核对。都输出二值掩码，不改图、不测距。</p>
+<p>④ 真值由像素中心射线首次碰到器皿确定。逐眼算交并比（IoU）和 1 px 容差边界 F1，再等权平均。</p>
+<p>⑤ 左右眼核对每对图约 16 ms（CPU）。文字分割约 263 ms/眼，DINO 约 422 ms/对，加框分割约 250 ms/眼，这三项取上一批单独运行时的数值，不含模型加载。渲染 418 ms/对。</p>
+<h3>能发现，但提高置信度门槛几乎同样有效，而且更简单。</h3>
+<div class="scroll"><table><thead><tr><th>192 眼</th><th>平均 IoU</th><th>最差 IoU</th><th>低于 90% 的图</th><th>平均边界 F1</th><th>误收像素</th><th>漏掉像素</th></tr></thead><tbody><tr><td>纯文字</td><td>95.70%</td><td>39.83%</td><td>3</td><td>91.15%</td><td>129,519</td><td>202,498</td></tr><tr><td>纯文字，门槛 0.35</td><td>96.32%</td><td>93.40%</td><td>0</td><td>91.67%</td><td>11,534</td><td>206,235</td></tr><tr><td>纯文字 + 左右眼核对</td><td>96.34%</td><td>93.52%</td><td>0</td><td>91.72%</td><td>11,820</td><td>202,935</td></tr><tr><td>DINO 加框规则</td><td>95.97%</td><td>39.83%</td><td>3</td><td>90.44%</td><td>145,073</td><td>98,632</td></tr><tr><td>加框规则 + 左右眼核对</td><td>95.92%</td><td>89.24%</td><td>3</td><td>89.65%</td><td>97,580</td><td>119,247</td></tr></tbody></table></div>
+<p>纯文字有 3 张严重误圈（39.83%、50.11%、77.78%），左右眼核对和 0.35 门槛都全部修好，升到 93% 以上。平均 IoU 的提升几乎全部来自这 3 张。与纯文字相比，左右眼核对有 7 张变好、5 张变差，最多降 0.29 个百分点。0.35 门槛有 11 张变好、35 张变差，最多降 4.00 个百分点。</p>
+<p>1263 个区域共删掉 15 个，其中 7 个其实在玻璃上，另有 2 个误圈没被发现。严重误圈只有 3 例，还不能断定左右眼核对比 0.35 门槛更好。</p>
+<p>DINO 加框没有带来好处：漏掉的像素变少，但平均 IoU 和边界都不如筛过的纯文字。加框规则叠加左右眼核对后，平均 IoU 反而从 95.97% 降到 95.92%。建议去掉 DINO 加框，用纯文字加 0.35 门槛或左右眼核对。</p>
+<select id="pick72" style="max-width:100%" aria-label="布景和眼别"></select><p id="detail72"></p><p class="note">灰色正确，红色误收，蓝色漏掉。只附有区域被删或任一方法低于 90% 的图。</p><div id="pics72" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px"></div></section>
 <section id="blind70" hidden><div class="row"><h2>换布景后，逐框筛选还能纠错吗？</h2><a id="csv70" download="mask70.csv">下载逐眼 CSV · 96 行</a></div>
 <p>① LabUtopia 原三件玻璃器皿，Mitsuba 3 每像素 16 次采样。固定随机种子 221226，生成 24 组新排列，随机前后位置、背景纹理、机位距离（0.36–1.02 m）和方向（±42° 内）。640×384，焦距 500 px，基线 80 mm。双眼各自分割。每眼另加一个固定框 (220,5)–(325,110) 做压力测试，模型不看真值。</p>
 <p>② Grounding DINO Tiny 输入 glass flask. graduated cylinder. glass bottle. glass beaker.，框和文字门槛均 0.20，NMS 0.50，前十框去掉边长小于 8 px 或面积超过画面 70% 的框。SAM 3 原图分别用 glass beaker 和 glass，阈值 0.15，取并集。纯文字和文字加框各跑一次。</p>
@@ -280,7 +292,16 @@ if(!depth){
  pick.onchange()
 }
 {
- {
+ if(!depth)load('sweep/pair72.json').then(({csv,samples})=>{
+ const p=$('pick72'),names=["纯文字", "纯文字，门槛 0.35", "纯文字 + 左右眼核对", "DINO 加框规则", "加框规则 + 左右眼核对"]
+ $('pair72').hidden=false;$('csv72').href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}))
+ samples.forEach((r,i)=>p.add(new Option(r.id+' '+r.eye+' · 纯文字 '+r.iou[0].toFixed(2)+'% → 核对 '+r.iou[2].toFixed(2)+'%',i)))
+ p.onchange=()=>{const r=samples[p.value]
+  $('detail72').textContent='各区域在另一只眼的最高重合度 '+r.partner.map((v,i)=>(100*v).toFixed(0)+'%'+(v<.4?'（删）':'')).join(' / ')
+  $('pics72').replaceChildren(...r.im.map((s,i)=>{const f=document.createElement('div'),m=new Image();f.textContent=i?names[i-1]+' · '+r.iou[i-1].toFixed(2)+'% · 误收 '+r.fp[i-1]+' · 漏掉 '+r.fn[i-1]:'原图';m.src=s;m.alt=f.textContent;m.style.width='100%';m.style.aspectRatio='5/3';f.append(m);return f}))}
+ p.onchange();if(location.hash==='#pair72')requestAnimationFrame(()=>$('pair72').scrollIntoView())
+}).catch(e=>{$('failure').textContent=e.message})
+{
  const {pics,rows,csv}=meta.blind70,p=$('pick70')
  $('blind70').hidden=false
  $('csv70').href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}))
