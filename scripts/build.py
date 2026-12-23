@@ -89,7 +89,8 @@ for e in catalog:
                             raise ValueError("Missing preview")
     if e.get("viewer") == "robot":
         import csv, io
-        robot = json.loads((data / "sweep/batch.json").read_text())[e["id"]]
+        robot = json.loads((data / "robot/data.json").read_text())
+        assets.add("robot/data.json")
         trials = list(csv.DictReader(io.StringIO(robot["csv"])))
         if len({(x["condition"], x["scene"], x["method"]) for x in trials}) != len(trials):
             raise ValueError("Duplicate robot trial")

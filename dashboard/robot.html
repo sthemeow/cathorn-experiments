@@ -243,8 +243,8 @@ input[type=range]{width:100%;padding:0;accent-color:#0f766e}#where{min-height:3.
 <script type="module">
 const $=i=>document.getElementById(i),f=(v,n=2)=>v==null||!isFinite(v)?'—':Number(v).toFixed(n)
 try{
-const [cat,all]=await Promise.all(['catalog.json','sweep/batch.json'].map(async u=>{const r=await fetch(u);if(!r.ok)throw Error('数据加载失败 '+r.status);return r.json()}))
-const D=all['CV-012'],sw=$('switch');sw.replaceChildren(...cat.map(e=>new Option(e.id+' · '+e.kind,e.id)));sw.value='CV-012'
+const [cat,all]=await Promise.all(['catalog.json','robot/data.json'].map(async u=>{const r=await fetch(u);if(!r.ok)throw Error('数据加载失败 '+r.status);return r.json()}))
+const D=all,sw=$('switch');sw.replaceChildren(...cat.map(e=>new Option(e.id+' · '+e.kind,e.id)));sw.value='CV-012'
 sw.onchange=()=>location.href='./?experiment='+encodeURIComponent(sw.value);addEventListener('pageshow',()=>sw.value='CV-012')
 let m=[...D.table].sort((a,b)=>b.grasp-a.grasp||a.median-b.median)[0].method,s=D.replay.find(r=>r.f[0].im).scene,k=0
 const el=(rows)=>rows.map(r=>'<tr'+(r.m?' data-m="'+r.m+'"':'')+(r.m===m?' class="sel"':'')+'>'+r.c.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')
