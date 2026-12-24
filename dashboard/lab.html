@@ -49,6 +49,20 @@ html[data-theme="dark"] #failure{color:#f87171}
 <main>
 <h1 id="title"></h1><div id="scope" class="note"></div><p id="failure"></p>
 <section><h2>测试方法</h2><div id="steps"></div><details open><summary>模型、设置与评分口径</summary><div id="recipe"></div></details><h2>实验结论</h2><p class="conclusion" id="result"></p><p class="note" id="limit"></p></section>
+<section id="clutter74" hidden><div class="row"><h2>旁边有钢罐、瓷杯时，还能只圈出玻璃吗？</h2><span><a id="csv74" download="CV006-clutter74-validation.csv">验证 CSV · 256 行</a> · <a id="dev74" download="CV006-clutter74-dev.csv">选规则 CSV · 256 行</a></span></div>
+<p>① 输入：LabUtopia 三件玻璃器皿，Mitsuba 3 渲染，每像素 16 次采样，640×384，焦距 500 px，基线 80 mm，机位距离 0.50–1.02 m，方向 ±42° 内。每组布景拍两遍：只有玻璃，以及从钢罐、白瓷杯、蓝色塑料瓶、镜面球中选三件放在旁边，可能互相遮挡。干扰物是自建的简单几何体。</p>
+<p>② 分割：SAM 3 在原图上分别用 glass beaker 和 glass 分割，保留置信度 0.15 以上的每个区域，再按各方法的提示词和门槛取并集。左右眼核对是在另一只眼里平移找同形区域，最高重合度低于 40% 就删。DINO 加框规则与上次完全相同。没有保留区域时输出空掩码，不回退。</p>
+<p>③ 选规则与验证分开：第一批 64 组（种子 7474）先检验旧规则，再从中选出新规则“只用 glass beaker，门槛 0.60”。规则固定后，另渲染 64 组（种子 247400）验证。每批 256 张单眼图。</p>
+<p>④ 真值由像素中心射线首次碰到的物体确定，被干扰物挡住的玻璃不算。逐眼算交并比（IoU）和 1 px 容差边界 F1，再等权平均。只评二值掩码，不改图、不测距。</p>
+<p>⑤ 耗时：两个词合计分割约 234 ms/眼，只用一个词的耗时没有单独测。左右眼核对约 48 ms/对，DINO 约 399 ms/对。加干扰物时渲染 538 ms/对。均不含模型加载。</p>
+<h3>旧规则会把不透明物体也圈进来。只用 glass beaker 并提高门槛，可以基本解决。</h3>
+<h4>新布景验证</h4><div class="scroll"><table><thead><tr><th>布景</th><th>方法</th><th>平均 IoU</th><th>最差 IoU</th><th>低于 90% 的图</th><th>平均边界 F1</th><th>误收像素</th><th>漏掉像素</th></tr></thead><tbody><tr><td>只有玻璃</td><td>两词并集，门槛 0.15</td><td>96.24%</td><td>93.83%</td><td>0</td><td>93.52%</td><td>8,987</td><td>97,418</td></tr><tr><td>只有玻璃</td><td>两词并集，门槛 0.35</td><td>96.27%</td><td>94.73%</td><td>0</td><td>93.59%</td><td>8,184</td><td>97,632</td></tr><tr><td>只有玻璃</td><td>只用 glass beaker，门槛 0.35</td><td>96.22%</td><td>94.62%</td><td>0</td><td>93.38%</td><td>7,803</td><td>99,563</td></tr><tr><td>只有玻璃</td><td>只用 glass beaker，门槛 0.60</td><td>96.22%</td><td>94.62%</td><td>0</td><td>93.38%</td><td>7,803</td><td>99,563</td></tr><tr><td>只有玻璃</td><td>只用 glass beaker，0.60 + 左右眼核对</td><td>96.22%</td><td>94.62%</td><td>0</td><td>93.38%</td><td>7,803</td><td>99,563</td></tr><tr><td>加干扰物</td><td>两词并集，门槛 0.15</td><td>69.81%</td><td>26.86%</td><td>128</td><td>76.14%</td><td>1,140,321</td><td>88,398</td></tr><tr><td>加干扰物</td><td>两词并集，门槛 0.35</td><td>82.26%</td><td>54.42%</td><td>91</td><td>84.32%</td><td>568,599</td><td>92,059</td></tr><tr><td>加干扰物</td><td>只用 glass beaker，门槛 0.35</td><td>93.43%</td><td>70.76%</td><td>20</td><td>90.77%</td><td>98,644</td><td>96,318</td></tr><tr><td>加干扰物</td><td>只用 glass beaker，门槛 0.60</td><td>95.54%</td><td>71.04%</td><td>3</td><td>91.68%</td><td>15,906</td><td>110,331</td></tr><tr><td>加干扰物</td><td>只用 glass beaker，0.60 + 左右眼核对</td><td>95.54%</td><td>71.04%</td><td>3</td><td>91.68%</td><td>15,906</td><td>110,331</td></tr></tbody></table></div>
+<p>加干扰物后，两词并集加 0.35 门槛的平均 IoU 只有 82.26%，新规则为 95.54%，平均高 13.28 个百分点（按布景重抽样的 95% 区间 10.97–15.57）。误收的干扰物像素从 553,810 降到 6,222。没有干扰物时，新规则只低 0.05 个百分点。</p>
+<p>代价是会漏：128 张干扰图里有 2 张漏圈：一张整件漏掉，另一张漏掉一件的一半以上。对应区域的置信度约 0.59 和 0.56，刚好低于门槛。layout45 左眼因此只有 71.04%。</p>
+<h4>旧规则在第一批布景上的表现</h4><div class="scroll"><table><thead><tr><th>布景</th><th>方法</th><th>平均 IoU</th><th>最差 IoU</th><th>低于 90% 的图</th><th>平均边界 F1</th><th>误收像素</th><th>漏掉像素</th></tr></thead><tbody><tr><td>只有玻璃</td><td>两词并集，门槛 0.15</td><td>96.18%</td><td>83.30%</td><td>2</td><td>94.12%</td><td>13,642</td><td>94,884</td></tr><tr><td>只有玻璃</td><td>两词并集，门槛 0.35</td><td>96.34%</td><td>95.08%</td><td>0</td><td>94.23%</td><td>8,667</td><td>95,216</td></tr><tr><td>只有玻璃</td><td>门槛 0.15 + 左右眼核对</td><td>96.35%</td><td>95.08%</td><td>0</td><td>94.23%</td><td>8,689</td><td>95,077</td></tr><tr><td>只有玻璃</td><td>门槛 0.35 + 左右眼核对</td><td>96.34%</td><td>95.08%</td><td>0</td><td>94.23%</td><td>8,667</td><td>95,216</td></tr><tr><td>只有玻璃</td><td>DINO 加框规则</td><td>96.01%</td><td>84.28%</td><td>2</td><td>91.21%</td><td>66,634</td><td>37,670</td></tr><tr><td>只有玻璃</td><td>加框规则 + 左右眼核对</td><td>95.92%</td><td>84.28%</td><td>2</td><td>90.73%</td><td>69,836</td><td>36,637</td></tr><tr><td>加干扰物</td><td>两词并集，门槛 0.15</td><td>70.86%</td><td>27.78%</td><td>128</td><td>76.95%</td><td>1,114,198</td><td>88,256</td></tr><tr><td>加干扰物</td><td>两词并集，门槛 0.35</td><td>81.76%</td><td>51.22%</td><td>95</td><td>83.98%</td><td>614,041</td><td>92,547</td></tr><tr><td>加干扰物</td><td>门槛 0.15 + 左右眼核对</td><td>71.41%</td><td>50.45%</td><td>128</td><td>77.58%</td><td>1,038,305</td><td>89,160</td></tr><tr><td>加干扰物</td><td>门槛 0.35 + 左右眼核对</td><td>81.87%</td><td>51.22%</td><td>94</td><td>84.11%</td><td>608,988</td><td>92,707</td></tr><tr><td>加干扰物</td><td>DINO 加框规则</td><td>71.12%</td><td>27.78%</td><td>128</td><td>76.03%</td><td>1,161,234</td><td>41,367</td></tr><tr><td>加干扰物</td><td>加框规则 + 左右眼核对</td><td>71.71%</td><td>50.83%</td><td>128</td><td>76.53%</td><td>1,086,522</td><td>42,640</td></tr></tbody></table></div>
+<p>左右眼核对对干扰物几乎没用：两只眼都会把同一个钢罐圈成玻璃，形状也对得上。DINO 加框同样挡不住。</p>
+<p>限制：干扰物只有四类，两批都一样。三件玻璃也相同，换成别的玻璃器皿时，glass beaker 这个词和 0.60 门槛是否仍合适还没有验证。</p>
+<select id="pick74" style="max-width:100%" aria-label="干扰布景和眼别"></select><p class="note">灰色正确，红色误收，蓝色漏掉。附新规则低于 92% 或漏掉玻璃的图，以及每 8 组抽 1 张左眼图。</p><div id="pics74" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px"></div></section>
 <section id="pair72" hidden><div class="row"><h2>一只眼圈错时，能靠另一只眼发现吗？</h2><a id="csv72" download="CV006-pair72.csv">下载逐眼 CSV · 192 行</a></div>
 <p>① LabUtopia 原三件玻璃器皿，Mitsuba 3 每像素 16 次采样。种子 231226，96 组新布景，随机位置、纹理、机位距离（0.36–1.02 m）和方向（±42° 内）。640×384，焦距 500 px，基线 80 mm，共 192 张单眼图。</p>
 <p>② SAM 3 在原图上分别用 glass beaker 和 glass 分割，阈值 0.15，保留每个区域。对每个区域，在另一只眼里左右平移找形状最像的区域，只允许 0.25–2 m 对应的平移量。最高重合度低于 40% 就删掉，剩下的取并集。40% 是在上一批 24 组布景上选定后冻结的。</p>
@@ -292,7 +306,15 @@ if(!depth){
  pick.onchange()
 }
 {
- if(!depth)load('sweep/pair72.json').then(({csv,samples})=>{
+ if(!depth)load('sweep/pair72.json').then(({clutter:{csv,dev,samples}})=>{
+ const p=$('pick74'),names=["两词并集，门槛 0.15", "两词并集，门槛 0.35", "只用 glass beaker，门槛 0.35", "只用 glass beaker，门槛 0.60"],file=s=>URL.createObjectURL(new Blob([s],{type:'text/csv'}))
+ $('clutter74').hidden=false;$('csv74').href=file(csv);$('dev74').href=file(dev)
+ samples.forEach((r,i)=>p.add(new Option(r.id.slice(0,8)+' '+r.eye+' · 旧 '+r.iou[1].toFixed(2)+'% → 新 '+r.iou[3].toFixed(2)+'%',i)))
+ p.onchange=()=>{const r=samples[p.value]
+  $('pics74').replaceChildren(...r.im.map((s,i)=>{const f=document.createElement('div'),m=new Image();f.textContent=i?names[i-1]+' · '+r.iou[i-1].toFixed(2)+'% · 误收 '+r.fp[i-1]+' · 漏掉 '+r.fn[i-1]:'原图';m.src=s;m.alt=f.textContent;m.style.width='100%';m.style.aspectRatio='5/3';f.append(m);return f}))}
+ p.onchange();if(location.hash==='#clutter74')requestAnimationFrame(()=>$('clutter74').scrollIntoView())
+}).catch(e=>{$('failure').textContent=e.message})
+if(!depth)load('sweep/pair72.json').then(({csv,samples})=>{
  const p=$('pick72'),names=["纯文字", "纯文字，门槛 0.35", "纯文字 + 左右眼核对", "DINO 加框规则", "加框规则 + 左右眼核对"]
  $('pair72').hidden=false;$('csv72').href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}))
  samples.forEach((r,i)=>p.add(new Option(r.id+' '+r.eye+' · 纯文字 '+r.iou[0].toFixed(2)+'% → 核对 '+r.iou[2].toFixed(2)+'%',i)))
