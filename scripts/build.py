@@ -109,7 +109,7 @@ for e in catalog:
         assets.update(f"grid/grid_{i:04}.json" for i in range(16))
         assets.update("grid/" + n for n in ("data.json","depths.csv","masks.csv"))
     if e.get("viewer") == "rimgrid":
-        assets.update(f"rimgrid/p{i}.json" for i in range(21))
+        assets.update(f"rimgrid/p{i}.json" for i in range(7))
         assets.update("rimgrid/" + n for n in ("data.json","pairs.csv","objects.csv"))
     if e.get("viewer") == "size":
         assets.update(f"size/v{i}.json" for i in range(12))
@@ -192,4 +192,6 @@ files = {
 (dest / "release.json").write_text(
     json.dumps({"commit": rev, "sha256": files}, indent=2)
 )
+if len(files) > 500:
+    raise ValueError(f"{len(files)} files: the Raft Artifact copy holds at most 500, pages included")
 print(rev, len(files), "files")

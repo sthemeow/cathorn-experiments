@@ -170,7 +170,7 @@ function draw(){
  $('stats').innerHTML=keys.map(k=>{let x=r.data[k];return '<tr class="'+(methods.includes(k)?'active':'')+'"><td>'+labels[k]+'</td><td>'+pct(x.acc)+'</td><td>'+pct(x.coverage)+'</td>'+['min','max','mae','median'].map(m=>'<td>'+fmt(x[m])+'</td>').join('')+'</tr>'}).join('')
  $('objects').innerHTML=r.objects.map(x=>'<tr><td>'+({'conical_bottle02':'锥形瓶 02','conical_bottle03':'锥形瓶 03','graduated_cylinder_03':'量筒 03'})[x.name]+'</td><td>'+(x.trusted?'通过':x.found?'拒测':'无位姿')+'</td>'+[fmt(x.rim3d),fmt(x.rimZ),pct(x.rim_acc),pct(x.rim_coverage),fmt(x.rim_mae),fmt(x.rim_median)].map(t=>'<td>'+t+'</td>').join('')+'</tr>').join('')
  $('time').textContent='本对耗时（秒）　'+['FS','SAM 3','粗定位与匹配','精定位及其余','总计'].map((n,i)=>n+' '+fmt(Object.values(r.times)[i])).join('　')
- const id=++token,chunk=Math.floor(ix/2)
+ const id=++token,chunk=Math.floor(ix/6)
  $('photos').innerHTML=['left','right',...methods,'outline'].map((k,i)=>'<figure><figcaption>'+(['左目','右目',labels[methods[0]],labels[methods[1]],'005 拟合轮廓'][i])+'</figcaption><img data-k="'+k+'" alt="'+k+'"></figure>').join('')
  cache[chunk]??=fetch('p'+chunk+'.json').then(x=>x.json())
  cache[chunk].then(p=>{if(id===token)for(let img of $('photos').querySelectorAll('img'))img.src=p[r.id][img.dataset.k]}).catch(()=>{if(id===token)$('photos').textContent='预览载入失败，请刷新页面'})
