@@ -89,6 +89,15 @@ for e in catalog:
                             source = {"0": "dinotext", "1": "sam3_text_union"}[row["fallback"]]
                         if not masks[source+suffix].startswith("data:image/"):
                             raise ValueError("Missing preview")
+    if e.get("viewer") == "real":
+        import csv, io, statistics
+        real = json.loads((data / "real/data.json").read_text())
+        assets.add("real/data.json")
+        last = [x for x in csv.DictReader(io.StringIO(real["csv"])) if x["step"] == "8" and x["mask"] != "reference"]
+        t = real["seq"]["g35/all"]["fuse8"]
+        errors = [float(x["error_mm"]) if x["error_mm"] else float("inf") for x in last]
+        if len(last) != t["n"] or abs(statistics.median(errors) - t["med"]) > 0.02 or len(real["replay"]) != 20:
+            raise ValueError("Real-photo summary does not match trials")
     if e.get("viewer") == "stress":
         import csv, io
         stress = json.loads((data / "stress/data.json").read_text())
@@ -177,6 +186,9 @@ if (root / "dashboard/summary.html").is_file():
 if any(e.get("viewer") == "servo" for e in catalog):
     pages.add("servo.html")
     shutil.copyfile(root / "dashboard/servo.html", dest / "servo.html")
+if any(e.get("viewer") == "real" for e in catalog):
+    pages.add("real.html")
+    shutil.copyfile(root / "dashboard/real.html", dest / "real.html")
 if any(e.get("viewer") == "stress" for e in catalog):
     pages.add("stress.html")
     shutil.copyfile(root / "dashboard/stress.html", dest / "stress.html")

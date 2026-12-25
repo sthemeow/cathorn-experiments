@@ -1,0 +1,259 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>真实照片验证 · Cathorn 实验室</title>
+<script>(()=>{try{const k='cathorn_experiments_theme',s=localStorage.getItem(k),m=matchMedia('(prefers-color-scheme: dark)'),t=s==='dark'||s==='light'?s:(m.matches?'dark':'light');document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t}catch{}})()</script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f8;color:#172740;font:15px/1.6 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{width:100%;max-width:1320px;margin:auto;padding:0 clamp(12px,3vw,32px) 48px}
+a{color:#155c93;text-underline-offset:3px}
+button,select,input{font:inherit;font-size:14px;border:1px solid #cfdbe4;color:inherit;background:#fff;border-radius:7px;padding:7px 11px;cursor:pointer;max-width:100%}
+button:hover,select:hover{border-color:#0b7a6b}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #5998ff}
+button.on,button[aria-pressed=true]:not(.theme-toggle){background:#135d66;color:#fff;border-color:#135d66}
+h1,h2,h3,p,figure{margin:0}
+h1{font-size:clamp(21px,2.8vw,30px);letter-spacing:-.4px;margin:6px 0;line-height:1.3}
+h2{font-size:19px;color:#122b40}
+h3{font-size:16px;color:#134b5f;margin-bottom:6px}
+p{margin-top:8px}
+small,.muted{font-size:13px;color:#52647b}
+section,details{padding:20px;margin:15px 0;background:#fff;border:1px solid #dce5ee;border-radius:13px;box-shadow:0 2px 4px #12233a05}
+details{padding:14px 18px}
+summary{cursor:pointer;font-weight:650;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.intro{margin-top:22px}
+.line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.tag{font-size:12px;color:#0e5a52;background:#e3f6f2;padding:4px 9px;border-radius:6px;font-weight:650}
+.mono{font:13px ui-monospace,SFMono-Regular,Consolas,monospace}
+.siblings{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:14px 0}
+@media(max-width:1240px){.siblings{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.siblings button{text-align:left;padding:11px 13px;line-height:1.48;border-radius:10px;min-width:0}
+.siblings button[aria-pressed=true]{background:#e6f6f2;color:#094e45;border-color:#0f8273;font-weight:600}
+.siblings button b{display:block;font-size:14px}
+.eq-box{background:#f8fafc;border:1px solid #d7e2ec;border-left:4px solid #1565c0;border-radius:8px;padding:12px 16px;margin:11px 0;overflow-x:auto;max-width:100%}
+.eq-box.green{border-left-color:#0f766e;background:#f3fbf9}
+.eq-box.amber{border-left-color:#d97706;background:#fffbf2}
+.eq-row{display:flex;align-items:center;justify-content:space-between;gap:14px;min-width:max-content}
+.math{font:15.8px/1.88 "Cambria Math","STIX Two Math","Times New Roman",serif;color:#0f172a}
+.math i{font-style:italic}
+.eq-num{font:600 12.8px/1 system-ui,sans-serif;color:#64748b;white-space:nowrap}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px;line-height:1.25}
+.frac>.num{border-bottom:1.2px solid #1e293b;padding:0 5px 1px}
+.frac>.den{padding:1px 5px 0}
+.ubrace{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 4px}
+.ubrace>.expr{border-bottom:2px solid #64748b;border-radius:0 0 6px 6px;padding:0 6px 2px}
+.ubrace>.sub{font:600 11.5px/1.3 system-ui,sans-serif;color:#475569;margin-top:3px}
+.calc-box{background:#102338;color:#e8f1f8;border-radius:10px;padding:14px 16px;margin:11px 0;font:13.6px/1.72 ui-monospace,SFMono-Regular,Consolas,monospace;overflow-x:auto;max-width:100%;white-space:pre}
+.calc-box b{color:#6ee7b7}
+.calc-box em{color:#fcd34d;font-style:normal}
+.widget{background:#f5f9fc;border:1px solid #cfe0ec;border-radius:11px;padding:15px;margin:13px 0}
+.widget-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:11px;margin-top:9px}
+.widget label{display:block;font-size:13px;font-weight:600;color:#2c465e;min-width:0}
+.widget input[type=range]{width:100%;margin-top:5px;accent-color:#0f766e;padding:0;border:0;background:transparent}
+.w-out{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:9px;margin-top:11px}
+.w-card{background:#fff;border:1px solid #d7e3ec;border-radius:8px;padding:9px 11px;min-width:0}
+.w-card small{display:block;font-size:11.8px;color:#5a7084}
+.w-card b{font-size:17px;color:#0b5d56}
+.w-card.bad b{color:#b91c1c}
+.hero{display:grid;grid-template-columns:1fr 1.15fr;gap:26px;align-items:start}
+.insight{border-right:1px solid #e3e9f0;padding-right:22px}
+.insight h2{font-size:19.5px;line-height:1.45;margin-top:8px}
+.green{color:#007c6b;font-weight:700;font-size:13px}
+.bar{display:flex;align-items:center;gap:10px;margin-top:11px}
+.bar span{width:148px;font-size:13.5px;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.track{flex:1;min-width:48px;background:#edf1f6;border-radius:4px;overflow:hidden;height:13px}
+.track i{display:block;height:100%;border-radius:4px}
+.bar b{min-width:78px;text-align:right;font-size:13.5px}
+.bar em{font-style:normal;font-size:12px;color:#087460;min-width:28px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
+.kpi{background:#f4faf8;border:1px solid #cbe5df;border-radius:10px;padding:13px 14px;min-width:0}
+.kpi b{display:block;font-size:22px;color:#0a685e;line-height:1.25}
+.kpi span{display:block;font-size:12.8px;color:#465f6d;margin-top:4px}
+.steps3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}
+.steps3>div{border-left:3px solid #168a7a;background:#f2f9f7;padding:12px 14px;border-radius:0 9px 9px 0;min-width:0}
+.steps3 b{display:block;color:#076359;margin-bottom:4px;font-size:14.5px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:14px 0}
+.card{border:1px solid #d7e4ec;border-radius:10px;padding:14px;background:#fafcfe;min-width:0}
+.card.rec{border:2px solid #0f766e;background:#f2fbf9}
+.card.warn{border:2px solid #d97706;background:#fffcf2}
+.callout{border-left:4px solid #168a7a;background:#eef9f6;padding:12px 15px;margin:12px 0;border-radius:0 8px 8px 0;font-size:14px}
+.callout.warn{border-left-color:#c85a28;background:#fdf4ef}
+.scroll{overflow-x:auto;max-width:100%;margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:13.6px;white-space:nowrap}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid #e5ecf2}
+th{background:#f1f6fa;color:#465c73;font-weight:600}
+td:first-child,th:first-child{text-align:left}
+table.wrap-table{white-space:normal}
+table.wrap-table th,table.wrap-table td{text-align:left;vertical-align:top;min-width:130px}
+tr.sel td{background:#e6f7f3}
+tr.clickable:hover td{background:#f0f7ff;cursor:pointer}
+.ok{display:inline-block;padding:1px 7px;border-radius:99px;background:#daf5ec;color:#08634c;font-weight:700;font-size:12px}
+.bad{display:inline-block;padding:1px 7px;border-radius:99px;background:#fde5dc;color:#a63615;font-weight:700;font-size:12px}
+.mid{display:inline-block;padding:1px 7px;border-radius:99px;background:#fef3c7;color:#92400e;font-weight:700;font-size:12px}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:12px}
+.figs.one{grid-template-columns:minmax(0,1fr)}
+.figs3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+figure{background:#f8fafc;border:1px solid #e1e9f0;border-radius:10px;padding:9px;min-width:0}
+figure img{display:block;width:100%;height:auto;border-radius:6px;cursor:zoom-in;background:#e7edf3}
+figcaption{font-size:12.8px;color:#4b6075;margin-top:7px;line-height:1.5}
+.rnumbers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+.rnumbers div{padding:10px 12px;border-radius:8px;background:#eff5f9;min-width:0}
+.rnumbers small{display:block;font-size:12px}
+.rnumbers b{font-size:15px;color:#102a42}
+.dl{display:inline-flex;align-items:center;gap:4px;padding:6px 11px;border:1px solid #c5d6e2;border-radius:7px;background:#f7fafc;text-decoration:none;font-size:13px;font-weight:600;color:#134e6f}
+.dl:hover{border-color:#0f766e;background:#ecf8f6}
+code{background:#edf2f7;padding:1px 5px;border-radius:4px;font-size:.92em;word-break:break-word}
+dialog{border:0;border-radius:12px;width:min(1120px,95vw);padding:14px;color:inherit}
+dialog::backdrop{background:#0d2136cc}
+dialog img{display:block;width:100%;max-height:78vh;object-fit:contain;margin-top:10px;border-radius:6px;background:#fff}
+#failure{color:#b02a2a;font-weight:600}
+footer{font-size:12.5px;color:#596d84;margin-top:22px}
+@media(max-width:960px){
+  .hero{grid-template-columns:1fr;gap:18px}
+  .insight{border-right:0;padding-right:0;border-bottom:1px solid #e3e9f0;padding-bottom:16px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .steps3,.figs,.figs3,.siblings{grid-template-columns:1fr}
+  .rnumbers{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+  main{padding:0 10px 36px}
+  section,details{padding:13px}
+  .kpis{grid-template-columns:1fr}
+  .bar{gap:6px}
+  .bar span{width:106px;font-size:12.2px}
+  .bar b{min-width:64px;font-size:12.2px}
+  .bar em{display:none}
+  th,td{padding:6px 7px;font-size:12.2px}
+  .cards{grid-template-columns:1fr}
+  button,select,input{font-size:13px;padding:6px 8px}
+}
+
+/* Shared experiment navigation & theme */
+body>header{background:#102b41;color:white}
+body>header>nav{width:100%;max-width:1360px;margin:auto;height:60px;min-height:60px;padding:0 clamp(12px,3vw,32px);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap}
+body>header>nav>a{font:500 14px/20px system-ui,sans-serif;white-space:nowrap;color:white;text-decoration:none}
+body>header>nav>a:hover{text-decoration:underline}
+body>header>nav>#switch{display:block;box-sizing:border-box;min-width:0;width:min(55%,335px);max-width:none;margin:0 0 0 auto;flex:none;height:36px;padding:0 8px;border:1px solid #c7d5df;border-radius:7px;background-color:white;color:#18344c;font:400 14px/1.4 system-ui,sans-serif;text-overflow:ellipsis}
+body>header>nav>.theme-toggle{display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;width:36px;height:36px;margin:0;padding:0;border:1px solid #4d6077;border-radius:7px;background:#1d3850;color:#fff;font:500 15px/1 system-ui,sans-serif;cursor:pointer}
+body>header>nav>.theme-toggle:hover{border-color:#70a7ff;background:#274764}
+td.best{color:#007965;font-weight:700;background:#edfaf6}
+.case-box{border:1px solid #d9e5ee;border-radius:10px;padding:14px;background:#fbfdff}
+
+/* Dark theme */
+html[data-theme="dark"]{color-scheme:dark}
+html[data-theme="dark"] body{background:#0b1220;color:#e6edf7}
+html[data-theme="dark"] body>header{background:#091322;border-bottom:1px solid #1e2f47}
+html[data-theme="dark"] body>header>nav>#switch{background-color:#162338;border-color:#365070;color:#e6edf7}
+html[data-theme="dark"] section,html[data-theme="dark"] details,html[data-theme="dark"] dialog{background:#111c2e;border-color:#253752;color:#e6edf7;box-shadow:0 2px 8px #0004}
+html[data-theme="dark"] button,html[data-theme="dark"] select,html[data-theme="dark"] input{background:#162338;border-color:#2f4564;color:#e6edf7}
+html[data-theme="dark"] button:hover,html[data-theme="dark"] select:hover{border-color:#38bdf8}
+html[data-theme="dark"] button.on,html[data-theme="dark"] button[aria-pressed=true]:not(.theme-toggle){background:#0f766e;color:#fff;border-color:#14b8a6}
+html[data-theme="dark"] a{color:#60a5fa}
+html[data-theme="dark"] body>header>nav>a{color:#fff}
+html[data-theme="dark"] h2{color:#f1f5f9}
+html[data-theme="dark"] h3{color:#5eead4}
+html[data-theme="dark"] small,html[data-theme="dark"] .muted,html[data-theme="dark"] figcaption,html[data-theme="dark"] footer{color:#9ab0c9}
+html[data-theme="dark"] .tag{background:#13314a;color:#7dd3fc}
+html[data-theme="dark"] .siblings button[aria-pressed=true]{background:#123632;color:#5eead4;border-color:#2dd4bf}
+html[data-theme="dark"] .eq-box{background:#162338;border-color:#2c4363;border-left-color:#38bdf8}
+html[data-theme="dark"] .eq-box.green{background:#112b2a;border-left-color:#2dd4bf}
+html[data-theme="dark"] .eq-box.amber{background:#2b2112;border-left-color:#f59e0b}
+html[data-theme="dark"] .math{color:#e6edf7}
+html[data-theme="dark"] .frac>.num{border-bottom-color:#cbd5e1}
+html[data-theme="dark"] .eq-num,html[data-theme="dark"] .ubrace>.sub{color:#9ab0c9}
+html[data-theme="dark"] .ubrace>.expr{border-bottom-color:#64748b}
+html[data-theme="dark"] .calc-box{background:#08111f;border:1px solid #243752}
+html[data-theme="dark"] .widget{background:#142236;border-color:#29405e}
+html[data-theme="dark"] .widget label{color:#cbd5e1}
+html[data-theme="dark"] .w-card{background:#0f1a2b;border-color:#253752}
+html[data-theme="dark"] .w-card small{color:#9ab0c9}
+html[data-theme="dark"] .w-card b{color:#2dd4bf}
+html[data-theme="dark"] .w-card.bad b{color:#f87171}
+html[data-theme="dark"] .insight{border-color:#253752}
+html[data-theme="dark"] .green,html[data-theme="dark"] .bar em{color:#2dd4bf}
+html[data-theme="dark"] .track{background:#1d2d44}
+html[data-theme="dark"] .kpi{background:#112b2a;border-color:#1f4f4b}
+html[data-theme="dark"] .kpi b{color:#2dd4bf}
+html[data-theme="dark"] .kpi span{color:#9ab0c9}
+html[data-theme="dark"] .steps3>div{background:#122a2e;border-left-color:#2dd4bf}
+html[data-theme="dark"] .steps3 b{color:#5eead4}
+html[data-theme="dark"] .card{background:#162338;border-color:#29405e}
+html[data-theme="dark"] .card.rec{background:#112b2a;border-color:#2dd4bf}
+html[data-theme="dark"] .card.warn{background:#2b2112;border-color:#f59e0b}
+html[data-theme="dark"] .callout{background:#112b2a;border-left-color:#2dd4bf}
+html[data-theme="dark"] .callout.warn{background:#2c1b16;border-left-color:#f97316}
+html[data-theme="dark"] th{background:#162338;color:#cbd5e1;border-bottom-color:#253752}
+html[data-theme="dark"] td{border-bottom-color:#1f3047}
+html[data-theme="dark"] td.best{background:#123632;color:#5eead4}
+html[data-theme="dark"] tr.sel td{background:#123632}
+html[data-theme="dark"] tr.clickable:hover td{background:#1a2d45}
+html[data-theme="dark"] .ok{background:#113b31;color:#5eead4}
+html[data-theme="dark"] .bad{background:#3f1d19;color:#fca5a5}
+html[data-theme="dark"] .mid{background:#3d2c11;color:#fcd34d}
+html[data-theme="dark"] figure{background:#142236;border-color:#253752}
+html[data-theme="dark"] figure img,html[data-theme="dark"] dialog img{background:#0f1a2b}
+html[data-theme="dark"] .rnumbers div{background:#162338}
+html[data-theme="dark"] .rnumbers b{color:#f1f5f9}
+html[data-theme="dark"] .case-box{background:#142236;border-color:#29405e}
+html[data-theme="dark"] .dl{background:#162338;border-color:#2f4564;color:#7dd3fc}
+html[data-theme="dark"] .dl:hover{background:#1a334d;border-color:#2dd4bf}
+html[data-theme="dark"] code{background:#1b2b42;color:#e2e8f0}
+html[data-theme="dark"] #failure{color:#f87171}
+
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;margin-top:12px}.two img{width:100%;display:block;border-radius:8px;aspect-ratio:5/3}
+ol.pipe{padding-left:22px;margin:10px 0}ol.pipe li{margin:7px 0}
+svg text{fill:currentColor;font-size:12px}.gridl{stroke:currentColor;opacity:.14}.ghost{fill:none;stroke:currentColor;opacity:.28;stroke-width:1.5}
+.hot{fill:none;stroke:#0f766e;stroke-width:2.5}.hotp{fill:#0f766e}html[data-theme="dark"] .hot{stroke:#2dd4bf}html[data-theme="dark"] .hotp{fill:#2dd4bf}
+input[type=range]{width:100%;padding:0;accent-color:#0f766e}#where{min-height:3.2em}tbody tr[data-m]{cursor:pointer}
+@media(max-width:760px){.two{grid-template-columns:1fr}}
+</style></head>
+<body>
+<header><nav><a href="./?library">← 返回实验库</a><select id="switch" aria-label="切换实验"></select><button id="themeToggle" type="button" class="theme-toggle" aria-label="切换深浅色模式"></button></nav></header>
+<script>(()=>{const k='cathorn_experiments_theme',b=document.getElementById('themeToggle');if(!b)return;const apply=t=>{document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t;const d=t==='dark';b.innerHTML=d?'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>':'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';b.title=d?'切换为浅色模式':'切换为夜间模式';b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',String(d))};apply(document.documentElement.dataset.theme==='dark'?'dark':'light');b.onclick=()=>{const n=document.documentElement.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem(k,n)}catch{};apply(n)};try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',e=>{const s=localStorage.getItem(k);if(s!=='dark'&&s!=='light')apply(e.matches?'dark':'light')});addEventListener('storage',e=>{if(e.key===k&&(e.newValue==='dark'||e.newValue==='light'))apply(e.newValue)})}catch{}})()</script>
+<main>
+<p id="failure" role="alert"></p>
+<div class="intro"><small>CV-014 · 2026-12-25 · 真实照片</small><h1>换成真实照片，玻璃容器还能圈准、定位准吗？</h1><p><strong>基本可以，但一帧不够。</strong>直接沿用仿真里的模型和参数，SAM 3 能找到 97.5% 的可见容器。只看一帧时误差中位数约 9 mm，把 8 帧轮廓一起拟合后降到 3.2 mm，334 组里有 226 组（68%）不超过 5 mm。剩下的误差主要来自掩码：换成参考掩码后只有 0.6 mm。</p></div>
+<section><h2>完整流程</h2><ol class="pipe"><li><b>照片。</b>TTD 公开数据：4 种桌面各 150 对，共 600 对真实双目照片，1024×768，左右相机间距 117.3 mm，焦距 808 px。桌上有水杯、小瓶、高脚杯、带把手的咖啡杯和方形烛台，还有盘子、植物和饮料瓶。相机离容器约 0.72–1.65 m，多数从斜上方约 45° 俯视，很多照片明显歪斜。</li>
+<li><b>参考答案。</b>数据作者用桌上的 AprilTag 标记算相机位置，再给出每个容器的位置和掩码。参考掩码与 CAD 模型按标注位置投影的形状一致，被挡住的部分也算在内。只统计左右眼都标为可见（遮挡大约不超过一半）的容器。</li>
+<li><b>得到掩码。</b>SAM 3 对左右眼原图分别用文字 glass 分割，置信度 0.35，重叠超过 55% 的去重。另测了上次仿真里选出的规则：glass beaker，置信度 0.60。</li>
+<li><b>选目标。</b>第一帧用标注的抓取点模拟人点一下目标，之后用上一次估计投影回画面来跟踪。左右眼按行高和大小配对。</li>
+<li><b>定位。</b>轮廓方法只用掩码的外轮廓，不修改图像，也不用 CAD。它把容器当作旋转体，求位置、高度、倾角和 12 个半径，并判断有没有一侧被挡。桌面高度取标注值。多帧时，把所有帧的轮廓放在一起拟合，相机位置也来自标注。
+<br>对照一：左右眼掩码中线的视差。对照二：FoundationStereo（11-33-40 权重）直接看原图，或者先把两眼掩码内填成灰度 127，再取瓶身中部深度加上掩码量出的半径。填灰是唯一修改图像的方法。</li>
+<li><b>回退。</b>容器贴到画面边缘就跳过这一帧；跟丢、配不上或结果不合理时，沿用上一次估计。</li>
+<li><b>评分。</b>抓取点在对称轴上、离底部 35% 高度处，算它与标注点的三维距离。没有输出的按失败计入，不会从分母里去掉。</li>
+<li><b>没有重新调参。</b>所有模型、提示词、阈值和拟合参数都是仿真里冻结的版本，只换了相机参数。</li></ol></section>
+<section><h2>一、掩码：SAM 3 圈得准不准</h2><p class="muted">每只眼里找与参考掩码重叠最多的区域。只统计标注为可见的容器。IoU 是交并比。</p><div class="scroll"><table><thead><tr><th>容器 / 场景</th><th>单眼样本</th><th>IoU 中位</th><th>IoU 平均</th><th>IoU ≥ 50%</th><th>IoU ≥ 90%</th></tr></thead><tbody id="mask"></tbody></table></div><div class="callout warn"><b>glass beaker 规则在这里完全失效。</b>仿真干扰物测试里最好的规则（glass beaker，0.60），在 5648 个可见容器上一个都没圈到。它认的是烧杯，不能用于杯子和瓶子。提示词要跟着容器类型换。</div>
+<div class="callout"><b>最常见的偏差是把底部的影子和光斑一起圈进去，</b>浅色和花纹桌布上更明显。咖啡杯最差，IoU 中位数 82.3%。</div>
+<p class="muted">参考掩码不是人工描边，所以 IoU 里也混有标注位置的误差。平均每张图还有约 1 个区域对不上这 5 件容器，其中有的是没标注的其他玻璃，因此没有当作误圈。</p></section>
+<section><h2>二、定位：多看几帧，误差降多少</h2><p class="muted">每组取同一容器的 8 个可见机位。每格是误差中位数，下一行是误差不超过 5 mm 的组数，以及 90% 的组不超过的误差。</p><div class="scroll"><table><thead><tr><th>容器</th><th>1 帧</th><th>2 帧</th><th>4 帧</th><th>8 帧</th><th>8 帧，只从一侧看</th><th>8 帧逐帧估计取中位数</th><th>8 帧，换成参考掩码</th></tr></thead><tbody id="main"></tbody></table></div><img id="chart" alt="误差中位数随帧数的变化" style="width:100%;max-width:860px;border-radius:8px;background:#fff;display:block;margin:14px auto 0"><div class="callout"><b>一起拟合比取平均好。</b>同样 8 帧，逐帧估计取中位数是 7.1 mm，一起拟合是 3.2 mm，334 组里有 241 组更准。</div>
+<div class="callout"><b>只从一侧看也有效。</b>机械臂不会绕桌子走一圈，所以另测了 360 组方位最接近的 8 帧，机位左右夹角中位约 12°，误差从 9.7 mm 降到 4.0 mm。这组测试是看到主结果后补的，照片与主测试有重叠。</div>
+<div class="callout warn"><b>容易跟错目标。</b>几件容器挨在一起时，第一帧估偏后会跟到旁边的容器上，误差能到 100 mm 以上。所以 8 帧拟合的 90% 分位是 16.2 mm，反而比逐帧取中位数的 14.2 mm 差。</div>
+<div class="callout warn"><b>带把手的咖啡杯没解决。</b>8 帧仍有 10.0 mm，连参考掩码也有 4.0 mm，因为它不是旋转体。</div></section>
+<section><h2>三、只看一帧时，各方法对比</h2><p class="muted">每 5 对照片取 1 对，所有方法用同一批照片和同一套 SAM 3 掩码。每格是误差中位数和误差不超过 10 mm 的次数。</p><div class="scroll"><table><thead id="fh"></thead><tbody id="fs"></tbody></table></div><div class="callout"><b>修深度的路线在这批照片上差很多。</b>原图加 FoundationStereo 常常看到玻璃后面，中位误差 84.5 mm；填灰后降到 32.9 mm，仍远大于轮廓方法。检查过接线：在没有玻璃的桌面上，71%–85% 的点视差误差小于 1 像素。</div>
+<p class="muted">填灰时把同一张图里选中的 5 件容器一起填灰，仿真里只填目标一件。</p></section>
+<section><h2>逐帧查看</h2><p class="muted">左眼局部放大。黄线是 SAM 3 掩码，绿线是参考掩码，绿十字是标注的抓取点，品红十字是到这一帧为止的估计。每种容器各取较好、中等、较差和最差的一组。</p><div class="tools"><select id="ps" aria-label="样本"></select><button id="prev" aria-label="上一帧">‹</button><input id="k" type="range" min="0" max="7" value="0" aria-label="第几帧"><button id="next" aria-label="下一帧">›</button></div><div id="views" style="max-width:520px;margin-top:12px"></div></section>
+<section><h2>耗时</h2><div class="scroll"><table><thead><tr><th>阶段</th><th>中位数</th><th>95% 不超过</th></tr></thead><tbody><tr><td>SAM 3 分割两眼（一个提示词，40 对）</td><td>399 ms</td><td>425 ms</td></tr><tr><td>轮廓拟合，1 帧</td><td>56 ms</td><td>84 ms</td></tr><tr><td>轮廓拟合，累计 8 帧</td><td>140 ms</td><td>216 ms</td></tr><tr><td>FoundationStereo（仅对照方法）</td><td>1184 ms</td><td>—</td></tr></tbody></table></div><p>RTX 3090，单独运行，不含模型加载和读图。</p></section>
+<section><h2>这个结果不能说明什么</h2><ul><li><b>没有机械臂，也没有抓取。</b>这里只验证掩码和定位误差。</li><li><b>标注本身不是毫米级真值。</b>数据说明没有给出标注精度。FoundationStereo 在桌面上与标注相差约 0.5–0.7 像素，在 1.1 m 处相当于 6–9 mm，分不清是模型还是标注造成的。所以 3.2 mm 里可能含有标注误差。</li><li><b>多帧用的相机位置与参考答案来自同一套标记，</b>实机上要靠机械臂读数和手眼标定，误差会更大。</li><li>只有 4 种摆放、5 件餐具，没有实验室烧杯和锥形瓶，5 件目标容器都是空的。8 帧来自分散的机位，不是机械臂连续靠近的画面。</li><li>第一帧由标注模拟人工点选，桌面高度也是已知的。</li></ul><p><b>下一步：</b>解决挨在一起时跟错目标的问题，再处理带把手的容器。</p></section>
+<section><h2>数据下载</h2><div class="tools"><a id="c1" download="cv014-fusion.csv">多帧结果 CSV</a><a id="c4" download="cv014-one-side.csv">单侧机位结果 CSV</a><a id="c2" download="cv014-single.csv">单帧结果 CSV</a><a id="c3" download="cv014-masks.csv">掩码结果 CSV</a></div></section>
+<footer>照片和标注来自 <a href="https://zenodo.org/records/10776841">TTD: Transparent Tableware Dataset</a>（Donadi 与 Pretto，RA-L 2024，CC BY 4.0），本页裁剪、提亮并叠加了线条。<a href="./summary.html">交互式全景总结</a></footer></main>
+<style>#views img{width:100%;border-radius:8px;display:block}#views figure{margin:0}#views figcaption{font-size:14px;margin-top:8px}.pipe li{margin:8px 0}#k{flex:1;max-width:300px;min-width:90px;width:auto}</style>
+<script type="module">
+const $=i=>document.getElementById(i),f=(v,n=1)=>v==null||v===''||!isFinite(v)?'—':Number(v).toFixed(n),pc=(a,b)=>(100*a/b).toFixed(1)+'%'
+try{
+const [cat,D]=await Promise.all(['catalog.json','real/data.json'].map(async u=>{const r=await fetch(u);if(!r.ok)throw Error('数据加载失败 '+r.status);return r.json()}))
+const sw=$('switch');sw.replaceChildren(...cat.map(e=>new Option(e.id+' · '+e.kind,e.id)));sw.value='CV-014'
+sw.onchange=()=>location.href='./?experiment='+encodeURIComponent(sw.value);addEventListener('pageshow',()=>sw.value='CV-014')
+const row=c=>'<tr>'+c.map(x=>'<td>'+x+'</td>').join('')+'</tr>',obj=[...Object.entries(D.names),['all','合计']]
+$('mask').innerHTML=[...Object.entries(D.names),...Object.entries(D.scenes),['all','合计']].map(([k,n])=>{const m=D.mask[k];return row([n,m.n,pc(m.med,1),pc(m.mean,1),pc(m.half,m.n),pc(m.nine,m.n)])}).join('')
+const cell=t=>'<b>'+f(t.med)+' mm</b><br><small>'+t.le5+' / '+t.n+' · '+f(t.p90)+'</small>'
+$('main').innerHTML=obj.map(([k,n])=>row([n,...['fuse1','fuse2','fuse4','fuse8'].map(m=>cell(D.seq['g35/'+k][m])),cell(D.sector[k]),cell(D.seq['g35/'+k].median8),cell(D.seq['ref/'+k].fuse8)])).join('')
+const FM={robust:'改进版轮廓拟合',nocad1:'旧单帧轮廓拟合',axis:'左右中线视差',fsgray:'填灰 + FoundationStereo',fsraw:'原图 + FoundationStereo'}
+$('fh').innerHTML='<tr><th>容器</th>'+Object.values(FM).map(n=>'<th>'+n+'</th>').join('')+'</tr>'
+$('fs').innerHTML=obj.map(([k,n])=>row([n,...Object.keys(FM).map(m=>{const t=D.fs[k][m];return '<b>'+(t.med==null?'过半无输出':f(t.med)+' mm')+'</b><br><small>'+t.le10+' / '+t.n+'</small>'})])).join('')
+$('chart').src=D.chart
+const WY={cropped:'容器贴到画面边缘，跳过这一帧',track_lost:'跟丢，沿用上次估计',no_pair:'左右眼没配上，沿用上次估计',no_mask:'没有掩码，沿用上次估计',implausible:'估计不合理，沿用上次估计'}
+let s=1,k=0;$('ps').replaceChildren(...D.replay.map((r,i)=>new Option(r.name,i)));$('ps').value=s
+function draw(){const F=D.replay[s].f;k=Math.max(0,Math.min(k,F.length-1));$('k').max=F.length-1;$('k').value=k;const x=F[k]
+ $('views').innerHTML='<figure><img alt="左眼局部画面" src="'+x.im+'"><figcaption>第 '+(k+1)+' / '+F.length+' 帧，已融合 '+x.u+' 帧 · <b>误差 '+f(x.e)+' mm</b>'+(x.i==null?'':' · 选中区域与参考的 IoU '+pc(x.i,1))+(x.w?'<br>'+(WY[x.w]||'这一帧没有可用估计'):'')+(x.i!=null&&x.i<.1?'<br>选中的是别的物体':'')+'</figcaption></figure>'}
+$('ps').onchange=()=>{s=+$('ps').value;k=0;draw()};$('k').oninput=()=>{k=+$('k').value;draw()};$('prev').onclick=()=>{k--;draw()};$('next').onclick=()=>{k++;draw()}
+for(const [i,t] of [['c1',D.csv],['c2',D.single],['c3',D.masks],['c4',D.sectorcsv]])$(i).href=URL.createObjectURL(new Blob([t],{type:'text/csv'}))
+draw()
+}catch(e){$('failure').textContent=e.message}
+</script></body></html>
