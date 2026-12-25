@@ -89,6 +89,16 @@ for e in catalog:
                             source = {"0": "dinotext", "1": "sam3_text_union"}[row["fallback"]]
                         if not masks[source+suffix].startswith("data:image/"):
                             raise ValueError("Missing preview")
+    if e.get("viewer") == "stress":
+        import csv, io
+        stress = json.loads((data / "stress/data.json").read_text())
+        assets.add("stress/data.json")
+        trials = list(csv.DictReader(io.StringIO(stress["csv"])))
+        if len({(x["scene"], x["method"]) for x in trials}) != 800 or len(trials) != 800:
+            raise ValueError("Incomplete stress trials")
+        for m, t in stress["table"]["all"].items():
+            if t["ok"] != sum(int(x["grasp"]) for x in trials if x["method"] == m):
+                raise ValueError("Stress summary does not match trials: " + m)
     if e.get("viewer") == "robot":
         import csv, io
         robot = json.loads((data / "robot/data.json").read_text())
@@ -167,6 +177,9 @@ if (root / "dashboard/summary.html").is_file():
 if any(e.get("viewer") == "servo" for e in catalog):
     pages.add("servo.html")
     shutil.copyfile(root / "dashboard/servo.html", dest / "servo.html")
+if any(e.get("viewer") == "stress" for e in catalog):
+    pages.add("stress.html")
+    shutil.copyfile(root / "dashboard/stress.html", dest / "stress.html")
 if any(e.get("viewer") == "robot" for e in catalog):
     pages.add("robot.html")
     shutil.copyfile(root / "dashboard/robot.html", dest / "robot.html")

@@ -144,6 +144,7 @@ function library(){
 function route(i){
  const x=catalog[i]
  if(x.viewer==='servo')location.replace('servo.html?experiment='+encodeURIComponent(x.id))
+ else if(x.viewer==='stress')location.replace('stress.html')
  else if(x.viewer==='robot')location.replace('robot.html')
  else if(x.viewer==='lab')location.replace('lab.html?'+(x.id==='CV-007'?'depth':'mask'))
  else if(['grid','sweep','rimgrid','size'].includes(x.viewer))location.replace(x.viewer+'/index.html')
@@ -151,6 +152,7 @@ function route(i){
 }
 function openExp(i){
  if(catalog[i].viewer==='servo'){location.href='servo.html?experiment='+encodeURIComponent(catalog[i].id);return}
+ if(catalog[i].viewer==='stress'){location.href='stress.html';return}
  if(catalog[i].viewer==='robot'){location.href='robot.html';return}
  if(catalog[i].viewer==='lab'){location.href='lab.html?'+(catalog[i].id==='CV-007'?'depth':'mask');return}
  if(['grid','sweep','rimgrid','size'].includes(catalog[i].viewer)){location.href=catalog[i].viewer+'/index.html';return}
